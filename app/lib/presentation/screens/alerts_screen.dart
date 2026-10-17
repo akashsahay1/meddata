@@ -16,8 +16,8 @@ import '../widgets/desktop_kit.dart';
 
 /// Soft border tints from the design handoff (not part of the core palette:
 /// a low-alpha version of each status hue used only for the alert tile edges).
-const Color _redBorder = Color(0xFFF4CCCE);
-const Color _amberBorder = Color(0xFFF3D9C6);
+const Color _redBorder = Color(0x59E5484D); // red at 35%: light and dark
+const Color _amberBorder = Color(0x4DEA8C1F);
 
 class AlertsScreen extends StatelessWidget {
   const AlertsScreen({super.key});
@@ -149,7 +149,7 @@ class _Header extends StatelessWidget {
     final Widget title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text(
+        Text(
           'Alerts',
           style: TextStyle(
             fontSize: 22,
@@ -161,7 +161,7 @@ class _Header extends StatelessWidget {
         const SizedBox(height: 3),
         Text(
           'Items that need restocking or attention',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: AppColors.muted,
@@ -177,7 +177,7 @@ class _Header extends StatelessWidget {
         IconButton(
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back, color: AppColors.ink),
         ),
         const SizedBox(width: 4),
         Expanded(child: title),
@@ -230,7 +230,7 @@ class _AlertSection extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: AppColors.ink,
@@ -257,7 +257,7 @@ class _AlertSection extends StatelessWidget {
           ),
         ),
         if (items.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Text(
               'Nothing here right now.',
@@ -358,7 +358,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'All good',
               style: TextStyle(
                 fontSize: 18,
@@ -368,7 +368,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Nothing is expiring, expired or low on stock right now.',
               textAlign: TextAlign.center,
               style: TextStyle(

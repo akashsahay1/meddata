@@ -15,7 +15,8 @@ import '../../widgets/ui_kit.dart';
 import '../billing/billing_widgets.dart';
 import 'accounts_widgets.dart';
 import 'payment_screen.dart';
-import 'return_screen.dart';
+import 'return_screen.dart';
+
 import '../../widgets/adaptive_layout.dart';
 
 /// One supplier bill: its items (batches received), input GST and what is
@@ -184,7 +185,7 @@ builder: (_) => PaymentScreen(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(p.supplierName,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
                         InfoLine('Invoice ${p.invoiceNo} · ${DateFormat('dd MMM yyyy').format(p.invoiceDate)}'),
                         if (p.supplierGstin != null) InfoLine('GSTIN ${p.supplierGstin}'),
                         const SizedBox(height: 8),
@@ -281,18 +282,18 @@ builder: (_) => PaymentScreen(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(i.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(i.name, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
                 Text(
                   '${i.batchNo == null ? 'No batch no.' : 'Batch ${i.batchNo}'}'
                   '${i.expiryDate == null ? '' : ' · Exp ${DateFormat('MM/yy').format(i.expiryDate!)}'}'
                   '${i.hsn == null ? '' : ' · HSN ${i.hsn}'}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 Text(
                   '${i.qty}${i.freeQty > 0 ? ' + ${i.freeQty} free' : ''} × ${Inr.format(i.ratePaise)}'
                   '${i.discountBp > 0 ? ' · ${Inr.percent(i.discountBp)} off' : ''} · GST ${Inr.percent(i.gstRateBp)}'
                   '${i.unitsPerPack > 1 ? ' · ${i.stockUnits} units' : ''}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 if (i.returnedQty > 0)
                   Text('${i.returnedQty} returned',
@@ -300,7 +301,7 @@ builder: (_) => PaymentScreen(
               ],
             ),
           ),
-          Text(Inr.format(i.totalPaise), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+          Text(Inr.format(i.totalPaise), style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
         ],
       ),
     );

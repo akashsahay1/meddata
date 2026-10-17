@@ -39,7 +39,7 @@ class ReportNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.5,
           height: 1.4,
           fontWeight: FontWeight.w500,
@@ -107,7 +107,7 @@ class ValueBar extends StatelessWidget {
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink,
@@ -129,7 +129,7 @@ class ValueBar extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 detail!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.muted,
@@ -150,9 +150,9 @@ class ValueBar extends StatelessWidget {
                     width: c.maxWidth * f,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: negative ? null : AppColors.navy,
+                      color: negative ? null : AppColors.ink,
                       border: negative
-                          ? Border.all(color: AppColors.navy, width: 1.5)
+                          ? Border.all(color: AppColors.ink, width: 1.5)
                           : null,
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
@@ -219,7 +219,7 @@ class ColumnChart extends StatelessWidget {
                         children: <Widget>[
                           _bar(max == 0 ? 0 : c.total / max, AppColors.page),
                           _bar(max == 0 ? 0 : math.max(0, c.part) / max,
-                              AppColors.navy),
+                              AppColors.ink),
                         ],
                       ),
                     ),
@@ -238,7 +238,7 @@ class ColumnChart extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.clip,
                     softWrap: false,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                       color: AppColors.muted,
@@ -317,7 +317,7 @@ class ReportMessage extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
@@ -327,7 +327,7 @@ class ReportMessage extends StatelessWidget {
           Text(
             body,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.45,
               fontWeight: FontWeight.w500,
@@ -429,7 +429,7 @@ class BatchLine extends StatelessWidget {
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
@@ -446,7 +446,7 @@ class BatchLine extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         value,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,

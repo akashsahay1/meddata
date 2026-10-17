@@ -118,7 +118,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
               },
               decoration: InputDecoration(
                 hintText: 'Search name, phone or GSTIN',
-                prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.muted),
+                prefixIcon: Icon(Icons.search, size: 20, color: AppColors.muted),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
@@ -176,7 +176,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
                         if (_loading && _parties.isEmpty)
                           const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
                         else if (_parties.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: 36),
                             child: Column(
                               children: <Widget>[
@@ -238,13 +238,13 @@ class _PartyTile extends StatelessWidget {
                     Text(party.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
                     const SizedBox(height: 2),
                     Text(
                       <String>[party.type.label, if (party.phone != null) party.phone!].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                   ],
                 ),

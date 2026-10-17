@@ -62,7 +62,7 @@ class SyncIssuesScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   ago == null ? 'Not synced yet' : 'Last synced ${_ago(ago)}',
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: AppColors.muted),
                 ),
               ),
               TextButton.icon(
@@ -73,7 +73,7 @@ class SyncIssuesScreen extends StatelessWidget {
             ],
           ),
           if (sync.status == SyncStatus.offline)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
                 'No internet. Changes made here are kept on this device and '
@@ -83,7 +83,7 @@ class SyncIssuesScreen extends StatelessWidget {
             ),
           const SizedBox(height: 16),
           if (sync.issues.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 40),
               child: Center(
                 child: Text('Nothing needs your attention.',
@@ -135,7 +135,7 @@ class SyncIssuesScreen extends StatelessWidget {
               Table(
                 columnWidths: const <int, TableColumnWidth>{0: IntrinsicColumnWidth()},
                 children: <TableRow>[
-                  const TableRow(children: <Widget>[
+                  TableRow(children: <Widget>[
                     SizedBox(),
                     Padding(
                         padding: EdgeInsets.only(left: 12, bottom: 4),

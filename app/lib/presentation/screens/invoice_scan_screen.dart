@@ -877,7 +877,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 32),
       children: <Widget>[
-        const _Notice(
+        _Notice(
           icon: Icons.document_scanner_outlined,
           color: AppColors.navy,
           bg: AppColors.card,
@@ -1045,7 +1045,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
                     : draft.supplierName.isEmpty
                     ? 'Supplier not found on the bill'
                     : draft.supplierName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppColors.ink,
@@ -1054,19 +1054,19 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
               if (draft.supplierGstin.isNotEmpty)
                 Text(
                   'GSTIN ${draft.supplierGstin}',
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: AppColors.muted),
                 ),
               if (header.isNotEmpty)
                 Text(
                   header.join(' · '),
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: AppColors.muted),
                 ),
               const SizedBox(height: 8),
               Text(
                 counts.join(' · '),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: toFix > 0 ? AppColors.statusRed : AppColors.navy,
+                  color: toFix > 0 ? AppColors.statusRed : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 4),
@@ -1075,7 +1075,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
                     ? 'Add each medicine on the bill as it is printed: packs, '
                         'free packs, rate and MRP per pack. Tap an item to fix it.'
                     : 'Check each item against the bill. Tap an item to fix it.',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 12.5, color: AppColors.muted),
               ),
             ],
           ),
@@ -1136,7 +1136,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
                   ? 'No items yet. Tap "Add item" for each medicine on the bill.'
                   : 'All items removed. Scan another invoice, or go back.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted),
             ),
           ),
         if (widget.manual && _stage == _Stage.review)
@@ -1167,7 +1167,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
+          Text(
             'Purchase entry',
             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink),
           ),
@@ -1180,7 +1180,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
                         'Without one, the items are only added to stock.'
                   : 'Items will only be added to stock. Recording the bill '
                         "in a supplier's account needs internet.",
-              style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+              style: TextStyle(fontSize: 12.5, color: AppColors.muted),
             ),
             if (_accountsOnline)
               TextButton.icon(
@@ -1194,7 +1194,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
                 Expanded(
                   child: Text(
                     'Supplier: ${supplier.name}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink,
                     ),
@@ -1241,7 +1241,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
                 onTap: _pickInvoiceDate,
               ),
             ),
-            const Text(
+            Text(
               'Stock is added once, on the server, and reaches every device '
               "by sync. The bill goes into the supplier's account with its input GST.",
               style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -1256,7 +1256,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
     final int count = _draft?.lines.length ?? 0;
     final bool saving = _stage == _Stage.saving;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),
@@ -1334,7 +1334,7 @@ class _Waiting extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,
@@ -1344,7 +1344,7 @@ class _Waiting extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted),
             ),
             if (action != null) ...<Widget>[
               const SizedBox(height: 20),
@@ -1395,14 +1395,14 @@ class _Notice extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(text, style: const TextStyle(color: AppColors.ink)),
+                Text(text, style: TextStyle(color: AppColors.ink)),
                 if (action != null)
                   Align(alignment: Alignment.centerRight, child: action),
               ],
@@ -1428,7 +1428,7 @@ class _Tips extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text(
+        Text(
           'Tips',
           style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink),
         ),
@@ -1439,13 +1439,13 @@ class _Tips extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const ExcludeSemantics(
+                ExcludeSemantics(
                   child: Text('•  ', style: TextStyle(color: AppColors.muted)),
                 ),
                 Expanded(
                   child: Text(
                     tip,
-                    style: const TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                 ),
               ],
@@ -1499,7 +1499,7 @@ class _LineCard extends StatelessWidget {
           '${line.discountPercent > 0 ? ' (−${pct(line.discountPercent)}%)' : ''}',
       if (line.gstPercent != null) 'GST ${pct(line.gstPercent!)}%',
     ].join(' · ');
-    const TextStyle body = TextStyle(fontSize: 13, color: AppColors.ink);
+    final TextStyle body = TextStyle(fontSize: 13, color: AppColors.ink);
 
     return Material(
       color: AppColors.card,
@@ -1525,7 +1525,7 @@ class _LineCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
@@ -1535,14 +1535,14 @@ class _LineCard extends StatelessWidget {
                         product.name.toLowerCase() != line.name.toLowerCase())
                       Text(
                         'On the bill: ${line.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.muted,
                         ),
                       ),
                     const SizedBox(height: 6),
                     product == null
-                        ? const StatusPill(
+                        ? StatusPill(
                             text: 'New medicine',
                             color: AppColors.primary,
                             bg: AppColors.primarySoft,
@@ -1561,7 +1561,7 @@ class _LineCard extends StatelessWidget {
                         'Per ${line.pricePack > 1 ? '${PackSize.packNoun(unit)} of ${line.pricePack}' : unit.toLowerCase()}: '
                         'MRP ${Fmt.money(line.mrpPerUnit)}'
                         ' · cost ${Fmt.money(line.costPerUnit)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: AppColors.muted,
                         ),
@@ -1597,7 +1597,7 @@ class _LineCard extends StatelessWidget {
                 children: <Widget>[
                   IconButton(
                     tooltip: 'Edit $title',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.edit_outlined,
                       color: AppColors.muted,
                     ),
@@ -1787,7 +1787,7 @@ class _LineEditorState extends State<_LineEditor> {
                   Expanded(
                     child: Text(
                       widget.line.name.isEmpty ? 'Add item' : 'Edit item',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
@@ -1951,7 +1951,7 @@ class _LineEditorState extends State<_LineEditor> {
               ),
             ),
             Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: AppColors.divider)),
               ),
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
@@ -1997,7 +1997,7 @@ class _LineEditorState extends State<_LineEditor> {
     padding: const EdgeInsets.only(bottom: 6, left: 2),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
         color: AppColors.muted,
@@ -2033,7 +2033,7 @@ class _LineEditorState extends State<_LineEditor> {
               : TextCapitalization.characters,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: validator,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.ink,
@@ -2057,7 +2057,7 @@ class _LineEditorState extends State<_LineEditor> {
           ),
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w600,
               color: AppColors.ink,
             ),
@@ -2144,7 +2144,7 @@ class _LineEditorState extends State<_LineEditor> {
             ),
             child: Row(
               children: <Widget>[
-                const Icon(
+                Icon(
                   Icons.calendar_today_outlined,
                   size: 16,
                   color: AppColors.muted,
@@ -2165,7 +2165,7 @@ class _LineEditorState extends State<_LineEditor> {
                   InkWell(
                     onTap: onClear,
                     borderRadius: BorderRadius.circular(20),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(2),
                       child: Icon(
                         Icons.close,

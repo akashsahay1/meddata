@@ -53,7 +53,7 @@ builder: (_) => AddEditMedicineScreen(newBatchOf: p.first))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
         children: <Widget>[
-          Text(sub.join(' · '), style: const TextStyle(color: AppColors.muted)),
+          Text(sub.join(' · '), style: TextStyle(color: AppColors.muted)),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(18),
@@ -69,14 +69,14 @@ builder: (_) => AddEditMedicineScreen(newBatchOf: p.first))),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text('${p.totalQty} ${p.unit}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.ink)),
                       const SizedBox(height: 2),
                       Text(
                         '${packs.isEmpty ? '' : '$packs · '}'
                         'in stock across ${p.batches.length} '
                         '${p.batches.length == 1 ? 'batch' : 'batches'}',
-                        style: const TextStyle(color: AppColors.muted),
+                        style: TextStyle(color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -91,12 +91,12 @@ builder: (_) => AddEditMedicineScreen(newBatchOf: p.first))),
           ),
           const SizedBox(height: 8),
           Text('Low-stock alert at ${p.lowStockThreshold} ${p.unit}',
-              style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 22),
-          const Text('Batches',
+          Text('Batches',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
           const SizedBox(height: 4),
-          const Text('Earliest expiry first — sell these first.',
+          Text('Earliest expiry first — sell these first.',
               style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 12),
           for (final Medicine b in p.batches) ...<Widget>[

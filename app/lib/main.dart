@@ -209,6 +209,8 @@ class MedikabizApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
+            builder: (BuildContext context, Widget? child) =>
+                AppColorsScope(child: child!),
             home: const _RootGate(),
           );
         },

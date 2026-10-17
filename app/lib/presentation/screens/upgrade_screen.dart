@@ -72,7 +72,7 @@ class _BackButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(11),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Icon(Icons.chevron_left, size: 22, color: AppColors.ink),
+        child: Icon(Icons.chevron_left, size: 22, color: AppColors.ink),
       ),
     );
   }
@@ -156,7 +156,7 @@ class _PremiumConfirmation extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'You are Premium',
                 style: TextStyle(
                   fontSize: 22,
@@ -166,7 +166,7 @@ class _PremiumConfirmation extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Unlimited medicines and all premium features are '
                 'unlocked. Thank you!',
                 textAlign: TextAlign.center,

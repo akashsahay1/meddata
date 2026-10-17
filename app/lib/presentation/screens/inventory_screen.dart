@@ -54,18 +54,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
         controller: _search,
         onChanged: mp.setQuery,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: AppColors.ink,
         ),
         decoration: InputDecoration(
           hintText: 'Search medicines',
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.muted),
+          prefixIcon: Icon(Icons.search, size: 20, color: AppColors.muted),
           suffixIcon: mp.query.isEmpty
               ? IconButton(
                   tooltip: 'Scan barcode',
-                  icon: const Icon(Icons.qr_code_scanner,
+                  icon: Icon(Icons.qr_code_scanner,
                       size: 20, color: AppColors.muted),
                   onPressed: () => scanAndOpen(context),
                 )
@@ -199,7 +199,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Row(
+                  Row(
                     children: <Widget>[
                       Expanded(
                         child: Text(
@@ -274,7 +274,7 @@ class _FilterChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<(MedicineFilter, String, int, Color)> options =
         <(MedicineFilter, String, int, Color)>[
-      (MedicineFilter.all, 'All', mp.productCount, AppColors.navy),
+      (MedicineFilter.all, 'All', mp.productCount, AppColors.ink),
       (MedicineFilter.lowStock, 'Low stock', mp.lowStockCount,
           AppColors.statusAmber),
       (MedicineFilter.expiring, 'Expiring soon', mp.productsExpiringCount,
@@ -323,7 +323,7 @@ class _FilterChips extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AppColors.ink,
+              color: selected ? AppColors.canvas : AppColors.ink,
             ),
           ),
         ),
@@ -353,7 +353,7 @@ class _EmptyInventory extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               hasAny ? 'No medicines match' : 'No medicines yet',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -368,7 +368,7 @@ class _EmptyInventory extends StatelessWidget {
                   : 'Tap the + button to add your first item, or bring in '
                       'your stock list from a spreadsheet.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted),
             ),
             if (!hasAny) ...<Widget>[
               const SizedBox(height: 20),

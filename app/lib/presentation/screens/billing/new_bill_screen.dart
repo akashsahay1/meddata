@@ -585,7 +585,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
           mouseCursor: WidgetStateMouseCursor.clickable,
           borderRadius: BorderRadius.circular(AppRadii.card),
           onTap: _openShopSettings,
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.all(14),
             child: Row(
               children: <Widget>[
@@ -614,12 +614,12 @@ builder: (_) => ShopSettingsScreen(api: _api)));
       autofocus: AppPlatform.isDesktop,
       textInputAction: TextInputAction.search,
       onSubmitted: _onSubmitted,
-      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink),
+      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink),
       decoration: InputDecoration(
         hintText: AppPlatform.supportsCamera
             ? 'Search medicine or scan barcode'
             : 'Search medicine or scan with USB scanner',
-        prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.muted),
+        prefixIcon: Icon(Icons.search, size: 20, color: AppColors.muted),
         suffixIcon: _search.text.isNotEmpty
             ? IconButton(
                 tooltip: 'Clear search',
@@ -629,7 +629,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
             : AppPlatform.supportsCamera
                 ? IconButton(
                     tooltip: 'Scan barcode',
-                    icon: const Icon(Icons.qr_code_scanner, size: 20, color: AppColors.muted),
+                    icon: Icon(Icons.qr_code_scanner, size: 20, color: AppColors.muted),
                     onPressed: _scan,
                   )
                 : null,
@@ -641,7 +641,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
     if (_search.text.trim().isEmpty) return const <Widget>[];
     final List<ProductStock> found = _matches(mp);
     if (found.isEmpty) {
-      return const <Widget>[
+      return <Widget>[
         Padding(
           padding: EdgeInsets.fromLTRB(4, 12, 4, 0),
           child: Text('No medicine matches.', style: TextStyle(color: AppColors.muted)),
@@ -657,7 +657,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         child: Column(
           children: <Widget>[
@@ -699,12 +699,12 @@ builder: (_) => ShopSettingsScreen(api: _api)));
         style: TextStyle(fontSize: 12, color: canSell ? AppColors.muted : AppColors.statusRed),
       ),
       trailing: Icon(Icons.add_circle_outline,
-          color: canSell ? AppColors.navy : AppColors.border),
+          color: canSell ? AppColors.ink : AppColors.border),
     );
   }
 
   Widget _emptyCart() {
-    return const BillingCard(
+    return BillingCard(
       child: Row(
         children: <Widget>[
           Icon(Icons.receipt_long_outlined, color: AppColors.muted),
@@ -786,7 +786,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
               ),
               ListTile(
                 leading: Icon(item.pinnedBatchId == null ? Icons.radio_button_checked : Icons.radio_button_off,
-                    color: AppColors.navy),
+                    color: AppColors.ink),
                 title: const Text('Earliest expiry first (automatic)'),
                 onTap: () => Navigator.of(ctx).pop(''),
               ),
@@ -799,7 +799,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
                     enabled: selectable,
                     leading: Icon(
                         item.pinnedBatchId == b.id ? Icons.radio_button_checked : Icons.radio_button_off,
-                        color: selectable ? AppColors.navy : AppColors.border),
+                        color: selectable ? AppColors.ink : AppColors.border),
                     title: Text(b.batchNo.isEmpty ? 'No batch no.' : 'Batch ${b.batchNo}',
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(
@@ -844,7 +844,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: <Widget>[
-                      const Icon(Icons.person_outline, size: 20, color: AppColors.navy),
+                      Icon(Icons.person_outline, size: 20, color: AppColors.ink),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -855,7 +855,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
                               : 'Walk-in customer (optional details)',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
+                          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
                         ),
                       ),
                       Icon(_showCustomer || hasAny ? Icons.expand_less : Icons.expand_more,
@@ -938,7 +938,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
                     _cart.isInterState
                         ? 'Inter-state sale to ${GstStates.label(pos)}: IGST'
                         : 'Sale within ${GstStates.label(pos)}: CGST + SGST',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
                   ),
                 ],
               ],
@@ -971,13 +971,13 @@ builder: (_) => ShopSettingsScreen(api: _api)));
     }
     return Row(
       children: <Widget>[
-        const Icon(Icons.badge_outlined, size: 18, color: AppColors.navy),
+        Icon(Icons.badge_outlined, size: 18, color: AppColors.ink),
         const SizedBox(width: 8),
         Expanded(
           child: Text('Account: ${p.name}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+              style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
         ),
         TextButton(onPressed: _chooseParty, child: const Text('Change')),
         IconButton(tooltip: 'Remove customer account', icon: const Icon(Icons.close, size: 18), onPressed: _clearParty),
@@ -1023,7 +1023,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
                   ? '${Inr.format(_cart.balance)} goes on the customer’s account'
                   : 'Leave empty when paid in full',
               helperStyle: _cart.balance > 0
-                  ? const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)
+                  ? TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)
                   : null,
             ),
             onChanged: (String v) {
@@ -1059,7 +1059,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
           const Divider(height: 18),
           AmountRow('Total', Inr.format(t.totalPaise), strong: true, big: true),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Prices include GST. The server re-checks prices and stock when the bill is made.',
             style: TextStyle(fontSize: 11.5, color: AppColors.muted),
           ),
@@ -1074,7 +1074,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
       child: ElevatedButton.icon(
         onPressed: _submitting || _cart.isEmpty ? null : _submit,
         icon: _submitting
-            ? const SizedBox(
+            ? SizedBox(
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.ink),
@@ -1092,9 +1092,9 @@ builder: (_) => ShopSettingsScreen(api: _api)));
   Widget _bottomBar() {
     final GstTotals t = _cart.totals;
     final int n = _cart.items.length;
-    const TextStyle small = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted);
+    final TextStyle small = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
@@ -1172,7 +1172,7 @@ class _PaySwitch extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: m == mode ? AppColors.navy : null,
+                    color: m == mode ? AppColors.ink : null,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(m.label,
@@ -1180,7 +1180,7 @@ class _PaySwitch extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: m == mode ? Colors.white : AppColors.muted,
+                        color: m == mode ? AppColors.canvas : AppColors.muted,
                       )),
                 ),
               ),
@@ -1279,7 +1279,7 @@ class _CartItemCardState extends State<_CartItemCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(item.name,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
                     const SizedBox(height: 2),
                     Text(
                       <String>[
@@ -1287,16 +1287,16 @@ class _CartItemCardState extends State<_CartItemCard> {
                         if (rate != null) 'GST ${Inr.percent(rate)}',
                         if (item.discountBp > 0) '${Inr.percent(item.discountBp)} off',
                       ].join(' · '),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
                     ),
                   ],
                 ),
               ),
               Text(Inr.format(amount),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
               IconButton(
                 tooltip: 'Remove ${item.name}',
-                icon: const Icon(Icons.close, size: 20, color: AppColors.muted),
+                icon: Icon(Icons.close, size: 20, color: AppColors.muted),
                 onPressed: () => cart.remove(item),
               ),
             ],
@@ -1361,7 +1361,7 @@ class _CartItemCardState extends State<_CartItemCard> {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 '= ${PackSize.breakdown(item.qty, item.unit, item.packSize)}',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
               ),
             ),
           const SizedBox(height: 4),
@@ -1370,7 +1370,7 @@ class _CartItemCardState extends State<_CartItemCard> {
               padding: const EdgeInsets.only(top: 2, right: 6),
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.inventory_2_outlined, size: 14, color: AppColors.muted),
+                  Icon(Icons.inventory_2_outlined, size: 14, color: AppColors.muted),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -1379,7 +1379,7 @@ class _CartItemCardState extends State<_CartItemCard> {
                       ' · MRP ${Inr.format(l.batch.mrpPaise)}'
                       '${l.batch.pricePack > 1 ? '/${PackSize.packNoun(l.batch.unit)}' : ''}'
                       ' × ${l.qty}',
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.ink),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.ink),
                     ),
                   ),
                 ],
@@ -1423,8 +1423,8 @@ class _StepButton extends StatelessWidget {
       icon: Icon(icon, size: 18),
       style: IconButton.styleFrom(
         minimumSize: const Size(40, 40),
-        side: const BorderSide(color: AppColors.border, width: 1.5),
-        foregroundColor: AppColors.navy,
+        side: BorderSide(color: AppColors.border, width: 1.5),
+        foregroundColor: AppColors.ink,
       ),
     );
   }

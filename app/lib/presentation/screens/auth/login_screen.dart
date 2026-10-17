@@ -131,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ElevatedButton(
                     onPressed: _busy ? null : _login,
                     child: _busy
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 20,
                             width: 20,
                             // Dark on the disabled (light grey)
@@ -152,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                const Text(
+                Text(
                   'New to Medikabiz? ',
                   style: TextStyle(
                     fontSize: 14,
@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         builder: (_) => const SignupScreen(),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Start free trial',
                       style: TextStyle(
                         fontSize: 14,
@@ -208,7 +208,7 @@ class _PasswordField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 7, left: 2),
           child: Text(
             'Password',

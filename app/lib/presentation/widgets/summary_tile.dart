@@ -25,7 +25,7 @@ class SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = emphasized ? AppColors.statusRed : AppColors.navy;
+    final Color accent = emphasized ? AppColors.statusRed : AppColors.ink;
     final Color chipBg =
         emphasized ? AppColors.statusRedBg : AppColors.canvas;
 
@@ -73,7 +73,7 @@ class SummaryTile extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.muted,

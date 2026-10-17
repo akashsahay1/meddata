@@ -94,7 +94,7 @@ class _StockValueSectionState extends State<StockValueSection> {
           children: <Widget>[
             Text(
               _asOf == null ? 'As of today' : 'As of ${_dmy.format(_asOf!)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,

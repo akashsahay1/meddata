@@ -331,7 +331,7 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'What was due before you started using Medikabiz.',
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),

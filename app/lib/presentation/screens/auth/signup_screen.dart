@@ -129,7 +129,7 @@ class _SignupScreenState extends State<SignupScreen> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                const Text(
+                Text(
                   'Already have an account? ',
                   style: TextStyle(
                     fontSize: 14,
@@ -141,7 +141,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: const Text(
+                    child: Text(
                       'Log in',
                       style: TextStyle(
                         fontSize: 14,
@@ -181,7 +181,7 @@ class _PasswordField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 7, left: 2),
           child: Text(
             'Password',

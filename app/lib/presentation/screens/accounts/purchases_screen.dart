@@ -160,7 +160,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 _debounce?.cancel();
                 _debounce = Timer(const Duration(milliseconds: 350), _load);
               },
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Search supplier or invoice no.',
                 prefixIcon: Icon(Icons.search, size: 20, color: AppColors.muted),
               ),
@@ -208,7 +208,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                         ),
                         const SizedBox(height: 12),
                         if (p != null && _rows.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: 32),
                             child: Text(
                               'No purchases here yet. Add a supplier bill - type it in or scan it - and choose the supplier to record it.',
@@ -225,17 +225,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                               child: ListTile(
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(AppRadii.card),
-                                  side: const BorderSide(color: AppColors.border),
+                                  side: BorderSide(color: AppColors.border),
                                 ),
                                 onTap: () => _open(PurchaseDetailScreen(purchaseId: s.id, api: _api)),
                                 title: Text(s.supplierName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                                    style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
                                 subtitle: Text(
                                   '${s.invoiceNo} · ${DateFormat('dd MMM yyyy').format(s.invoiceDate)} · '
                                   '${s.itemsCount} ${s.itemsCount == 1 ? 'item' : 'items'}',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                                 ),
                                 trailing: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,

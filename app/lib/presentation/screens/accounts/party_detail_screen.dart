@@ -294,7 +294,7 @@ builder: (_) => screen));
                   BalanceLabel(party.balancePaise, big: true),
                   const SizedBox(height: 8),
                   Text(party.type.label,
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
                   for (final String line in <String?>[
                     party.phone,
                     party.gstin == null ? null : 'GSTIN ${party.gstin}',
@@ -418,7 +418,7 @@ builder: (_) => screen));
           const Divider(height: 1),
           _row('Closing balance', null, null, l.closingPaise, strong: true),
           if (l.entries.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
               child: Text('Nothing in this period.', style: TextStyle(color: AppColors.muted)),
             ),
@@ -438,7 +438,7 @@ builder: (_) => screen));
               children: <Widget>[
                 Text(title,
                     style: TextStyle(fontWeight: strong ? FontWeight.w800 : FontWeight.w700, color: AppColors.ink)),
-                if (sub != null) Text(sub, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                if (sub != null) Text(sub, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
           ),
@@ -446,8 +446,8 @@ builder: (_) => screen));
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               if (amount != null)
-                Text(amount, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
-              Text(BalanceText.drCr(balance), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(amount, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+              Text(BalanceText.drCr(balance), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
           ),
         ],

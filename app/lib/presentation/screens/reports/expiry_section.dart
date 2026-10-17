@@ -154,8 +154,8 @@ class _ExpirySectionState extends State<ExpirySection> {
                     label: 'Write off ${r.name}'
                         '${r.batchNo.isEmpty ? '' : ', batch ${r.batchNo}'}',
                     onTap: _busy ? null : () => _writeOff(<StockRow>[r]),
-                    child: const Icon(Icons.delete_sweep_outlined,
-                        color: AppColors.navy),
+                    child: Icon(Icons.delete_sweep_outlined,
+                        color: AppColors.ink),
                   ),
                 ),
             ]),
@@ -236,7 +236,7 @@ class _ExpirySectionState extends State<ExpirySection> {
                 children: <Widget>[
                   Text(
                     'Next ${w.days} days',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink,
@@ -252,7 +252,7 @@ class _ExpirySectionState extends State<ExpirySection> {
               children: <Widget>[
                 Text(
                   Inr.format(w.value.costPaise),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,

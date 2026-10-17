@@ -9,7 +9,8 @@ import '../../../services/auth_service.dart';
 import '../../../services/billing_api.dart';
 import '../../../theme/app_theme.dart';
 import 'accounts_widgets.dart';
-import 'party_form_screen.dart';
+import 'party_form_screen.dart';
+
 import '../../widgets/adaptive_layout.dart';
 
 /// Choose a customer (or supplier) account, or add a new one. Resolves to
@@ -118,7 +119,7 @@ builder: (_) => PartyFormScreen(
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
                 child: Text('Choose $_noun',
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink)),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -135,7 +136,7 @@ builder: (_) => PartyFormScreen(
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.person_add_alt_1_outlined, color: AppColors.navy),
+                leading: Icon(Icons.person_add_alt_1_outlined, color: AppColors.ink),
                 title: Text('Add new $_noun', style: const TextStyle(fontWeight: FontWeight.w700)),
                 onTap: _addNew,
               ),
@@ -152,7 +153,7 @@ builder: (_) => PartyFormScreen(
                             ? Padding(
                                 padding: const EdgeInsets.all(24),
                                 child: Text('No ${_noun}s found.',
-                                    textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
                               )
                             : ListView(
                                 shrinkWrap: true,

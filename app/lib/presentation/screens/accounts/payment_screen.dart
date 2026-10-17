@@ -147,7 +147,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               children: <Widget>[
                 Expanded(
                   child: Text(widget.party.name,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
                 ),
                 BalanceLabel(widget.party.balancePaise),
               ],
@@ -184,7 +184,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             autofocus: doc == null,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: rupeeInput,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink),
             decoration: InputDecoration(labelText: 'Amount (₹)', errorText: _error),
           ),
           const BillingSectionLabel('Mode'),
@@ -213,7 +213,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const SizedBox(height: 4),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_outlined, color: AppColors.navy),
+            leading: Icon(Icons.event_outlined, color: AppColors.ink),
             title: const Text('Date'),
             subtitle: Text(DateFormat('dd MMM yyyy').format(_date)),
             onTap: _pickDate,

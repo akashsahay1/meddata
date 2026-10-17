@@ -116,7 +116,7 @@ class _ReturnScreenState extends State<ReturnScreen> {
                       'They go back into stock and a credit note reverses the GST.'
                   : 'Goods sent back to ${widget.purchase!.supplierName} from invoice ${widget.purchase!.invoiceNo}. '
                       'They leave stock and a debit note reverses the input GST. Free goods are not returned here.',
-              style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
             ),
           ),
           Row(
@@ -129,7 +129,7 @@ class _ReturnScreenState extends State<ReturnScreen> {
             ],
           ),
           if (_draft.lines.isEmpty)
-            const Text('Everything on it has already been returned.', style: TextStyle(color: AppColors.muted)),
+            Text('Everything on it has already been returned.', style: TextStyle(color: AppColors.muted)),
           for (final ReturnLine l in _draft.lines)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -141,11 +141,11 @@ class _ReturnScreenState extends State<ReturnScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(l.name, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                          Text(l.name, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
                           Text(
                             '${l.batchNo == null ? '' : 'Batch ${l.batchNo} · '}up to ${l.maxQty} · '
                             '${Inr.format(l.ratePaise)} ${_sale ? 'MRP' : 'rate'}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            style: TextStyle(fontSize: 12, color: AppColors.muted),
                           ),
                         ],
                       ),
@@ -159,7 +159,7 @@ class _ReturnScreenState extends State<ReturnScreen> {
                       width: 32,
                       child: Text('${l.qty}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
                     ),
                     IconButton(
                       tooltip: 'One more ${l.name}',
@@ -173,7 +173,7 @@ class _ReturnScreenState extends State<ReturnScreen> {
           if (_sale) ...<Widget>[
             const BillingSectionLabel('Money back'),
             if (bill!.paymentMode == PaymentMode.credit)
-              const Text('A credit bill: the amount comes off the customer’s account.',
+              Text('A credit bill: the amount comes off the customer’s account.',
                   style: TextStyle(color: AppColors.muted))
             else
               Wrap(
@@ -207,7 +207,7 @@ class _ReturnScreenState extends State<ReturnScreen> {
                 const Divider(height: 18),
                 AmountRow('$noun total', Inr.format(t.totalPaise), strong: true, big: true),
                 const SizedBox(height: 4),
-                const Text('The server works out the final amounts.',
+                Text('The server works out the final amounts.',
                     style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
               ],
             ),

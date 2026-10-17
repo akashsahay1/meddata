@@ -176,7 +176,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     onPressed: _next,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.primary,
-                                      foregroundColor: Colors.white,
+                                      foregroundColor: AppColors.onPrimary,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(
                                           AppRadii.button,
@@ -284,7 +284,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           onPressed: _next,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            foregroundColor: AppColors.onPrimary,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             shape: RoundedRectangleBorder(
@@ -491,7 +491,7 @@ class _Slide {
                 child: Text(
                   body,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 1.6,
                     fontWeight: FontWeight.w500,

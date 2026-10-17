@@ -53,7 +53,7 @@ class BillingOfflineNotice extends StatelessWidget {
                 Text(
                   offline ? 'Billing needs internet' : "Couldn't reach Medikabiz",
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
@@ -68,7 +68,7 @@ class BillingOfflineNotice extends StatelessWidget {
                           'offline.'
                       : (message ?? 'Please try again in a moment.'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 1.45,
                     fontWeight: FontWeight.w500,
@@ -157,7 +157,7 @@ class BillingSectionLabel extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
         child: Text(
           text.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
@@ -199,15 +199,15 @@ class PillChoice extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? AppColors.navy : AppColors.card,
+            color: selected ? AppColors.ink : AppColors.card,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? AppColors.navy : AppColors.border),
+            border: Border.all(color: selected ? AppColors.ink : AppColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                Icon(icon, size: 16, color: selected ? Colors.white : AppColors.muted),
+                Icon(icon, size: 16, color: selected ? AppColors.canvas : AppColors.muted),
                 const SizedBox(width: 6),
               ],
               Text(
@@ -215,7 +215,7 @@ class PillChoice extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : AppColors.ink,
+                  color: selected ? AppColors.canvas : AppColors.ink,
                 ),
               ),
             ],

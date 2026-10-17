@@ -22,7 +22,7 @@ class LockScreen extends StatelessWidget {
           child: Column(
             children: <Widget>[
               // Brand wordmark.
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
                 child: Row(
                   children: <Widget>[
@@ -97,7 +97,7 @@ class LockScreen extends StatelessWidget {
                               color: const Color(0x2E00B88D),
                               borderRadius: BorderRadius.circular(13),
                             ),
-                            child: const Icon(Icons.lock_outline,
+                            child: Icon(Icons.lock_outline,
                                 size: 22, color: AppColors.primary),
                           ),
                         ],

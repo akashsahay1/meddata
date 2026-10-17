@@ -245,7 +245,7 @@ class _Header extends StatelessWidget {
                   mouseCursor: WidgetStateMouseCursor.clickable,
                   onTap: onNewBill,
                   borderRadius: BorderRadius.circular(14),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -253,7 +253,7 @@ class _Header extends StatelessWidget {
                         Icon(
                           Icons.receipt_long,
                           size: 18,
-                          color: Colors.white,
+                          color: AppColors.onPrimary,
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -261,7 +261,7 @@ class _Header extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: AppColors.onPrimary,
                           ),
                         ),
                       ],
@@ -556,7 +556,7 @@ class _AllGoodCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 13),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -608,7 +608,7 @@ class _TrialBanner extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.timelapse,
                 size: 18,
                 color: AppColors.primaryDark,
@@ -619,7 +619,7 @@ class _TrialBanner extends StatelessWidget {
                   daysLeft <= 1
                       ? 'Free trial: last day. Subscribe to keep access.'
                       : 'Free trial: $daysLeft days left',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -627,7 +627,7 @@ class _TrialBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Subscribe',
                 style: TextStyle(
                   fontSize: 13,
@@ -835,7 +835,7 @@ class _DesktopSearch extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.input),
             border: Border.all(color: AppColors.border),
           ),
-          child: const Row(
+          child: Row(
             children: <Widget>[
               Icon(Icons.search, size: 20, color: AppColors.muted),
               SizedBox(width: 10),
@@ -897,7 +897,7 @@ class _BusinessSection extends StatelessWidget {
                           label,
                           textAlign: TextAlign.center,
                           maxLines: 2,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: AppColors.ink,
@@ -958,15 +958,15 @@ class _QuickActions extends StatelessWidget {
                   color: AppColors.statusGreenBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, size: 20, color: AppColors.navy),
+                child: Icon(icon, size: 20, color: AppColors.ink),
               ),
               title: Text(title,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink)),
               subtitle: Text(sub,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+              trailing: Icon(Icons.chevron_right, color: AppColors.muted),
             ),
         ],
       ),

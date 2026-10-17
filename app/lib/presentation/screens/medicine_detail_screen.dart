@@ -24,7 +24,7 @@ class MedicineDetailScreen extends StatelessWidget {
     final Medicine? m = mp.findById(medicineId);
 
     if (m == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.canvas,
         body: Center(child: Text('Medicine not found')),
       );
@@ -39,7 +39,7 @@ class MedicineDetailScreen extends StatelessWidget {
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Details',
           style: TextStyle(
             fontSize: 18,
@@ -48,7 +48,7 @@ class MedicineDetailScreen extends StatelessWidget {
             letterSpacing: -0.2,
           ),
         ),
-        iconTheme: const IconThemeData(color: AppColors.ink),
+        iconTheme: IconThemeData(color: AppColors.ink),
         actions: <Widget>[
           _AppBarAction(
             icon: Icons.edit_outlined,
@@ -162,7 +162,7 @@ builder: (_) => AddEditMedicineScreen(existing: med),
                     width: 140,
                     child: Text(
                       rows[i][0],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted,
@@ -172,7 +172,7 @@ builder: (_) => AddEditMedicineScreen(existing: med),
                   Expanded(
                     child: Text(
                       rows[i][1],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -183,7 +183,7 @@ builder: (_) => AddEditMedicineScreen(existing: med),
               ),
             ),
             if (i != rows.length - 1)
-              const Divider(height: 1, thickness: 1, color: AppColors.divider),
+              Divider(height: 1, thickness: 1, color: AppColors.divider),
           ],
         ],
       ),
@@ -195,12 +195,12 @@ class _AppBarAction extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color color;
+  final Color? color;
   const _AppBarAction({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = AppColors.ink,
+    this.color,
   });
 
   @override
@@ -221,7 +221,7 @@ class _AppBarAction extends StatelessWidget {
             border: Border.all(color: AppColors.border),
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(icon, size: 19, color: color),
+          child: Icon(icon, size: 19, color: color ?? AppColors.ink),
         ),
       ),
     );
@@ -265,7 +265,7 @@ class _HeaderCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       medicine.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
@@ -278,7 +278,7 @@ class _HeaderCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           subParts.join(' · '),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                             color: AppColors.muted,
@@ -340,7 +340,7 @@ class _QuantityCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   '${medicine.quantity}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 34,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
@@ -351,7 +351,7 @@ class _QuantityCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'in stock (${medicine.unit})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.muted,
@@ -363,7 +363,7 @@ class _QuantityCard extends StatelessWidget {
                     child: Text(
                       PackSize.breakdown(
                           medicine.quantity, medicine.unit, medicine.packSize),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted,
@@ -409,7 +409,7 @@ class _QuantityCard extends StatelessWidget {
           child: Icon(
             icon,
             size: 24,
-            color: filled ? Colors.white : AppColors.navy,
+            color: filled ? AppColors.onPrimary : AppColors.ink,
           ),
         ),
       ),
@@ -447,7 +447,7 @@ class _MovementHistory extends StatelessWidget {
                   for (int i = 0; i < shown; i++) ...<Widget>[
                     _movementRow(moves[i]),
                     if (i != shown - 1)
-                      const Divider(
+                      Divider(
                           height: 1,
                           thickness: 1,
                           color: AppColors.divider),
@@ -489,7 +489,7 @@ class _MovementHistory extends StatelessWidget {
               children: <Widget>[
                 Text(
                   '${up ? '+' : ''}${move.change} ${move.reason.name}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -500,7 +500,7 @@ class _MovementHistory extends StatelessWidget {
           ),
           Text(
             Fmt.dateShort(move.createdAt),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.muted,

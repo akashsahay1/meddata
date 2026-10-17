@@ -362,11 +362,11 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                       Material(
                         type: MaterialType.transparency,
                         child: ListTile(
-                          leading: const Icon(Icons.assignment_return_outlined, color: AppColors.navy),
+                          leading: Icon(Icons.assignment_return_outlined, color: AppColors.ink),
                           title: Text('Credit note ${n.noteNo}', style: const TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(DateFormat('dd MMM yyyy').format(n.date)),
                           trailing: Text('-${Inr.format(n.totalPaise)}',
-                              style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
                           onTap: () => Navigator.of(context).push(AdaptiveLayout.route<void>(context, 
                               builder: (_) => NoteDetailScreen(noteId: n.id, sale: true))),
                         ),
@@ -410,7 +410,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
         children: <Widget>[
           const Icon(Icons.check_circle, color: AppColors.statusGreen),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text('Bill saved. Stock updated on all devices.',
                 style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
           ),
@@ -434,16 +434,16 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(bill.invoiceNo,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink)),
                 const SizedBox(height: 4),
                 Text(
                   DateFormat('dd MMM yyyy, hh:mm a').format(bill.createdAt ?? bill.billDate),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted),
                 ),
                 if (bill.editedAt != null)
                   Text(
                     'Edited ${DateFormat('dd MMM yyyy, hh:mm a').format(bill.editedAt!)}',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
                   ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -465,7 +465,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
-              const Text('Total', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              Text('Total', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
               Text(
                 Inr.format(bill.totalPaise),
                 style: TextStyle(
@@ -538,7 +538,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(bill.customerName ?? 'Customer',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
           for (final String line in <String?>[
             bill.customerPhone,
             bill.customerGstin == null ? null : 'GSTIN ${bill.customerGstin}',
@@ -547,7 +547,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           ].whereType<String>())
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(line, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              child: Text(line, style: TextStyle(fontSize: 13, color: AppColors.muted)),
             ),
         ],
       ),
@@ -566,12 +566,12 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(i.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(i.name, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
                 const SizedBox(height: 2),
                 Text(
                   '${i.batchNo == null ? 'No batch no.' : 'Batch ${i.batchNo}'}$exp'
                   '${i.hsn == null || !registered ? '' : ' · HSN ${i.hsn}'}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 Text(
                   '${i.qty} × ${Inr.format(i.mrpPaise)}'
@@ -579,7 +579,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                   '${packs.isEmpty ? '' : ' ($packs)'}'
                   '${i.discountBp > 0 ? ' · ${Inr.percent(i.discountBp)} off' : ''}'
                   '${registered ? ' · GST ${Inr.percent(i.gstRateBp)}' : ''}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 if (i.returnedQty > 0)
                   Text('${i.returnedQty} returned',
@@ -588,7 +588,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
             ),
           ),
           Text(Inr.format(i.totalPaise),
-              style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
         ],
       ),
     );
@@ -619,10 +619,10 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
           ],
           const SizedBox(height: 6),
           Text(Inr.words(bill.totalPaise),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
           if (registered && bill.taxSummary.isNotEmpty) ...<Widget>[
             const Divider(height: 22),
-            const Text('GST by rate',
+            Text('GST by rate',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
             const SizedBox(height: 4),
             for (final BillTaxRow t in bill.taxSummary)
@@ -679,7 +679,7 @@ class _ActionTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink),
               ),
             ],
           ),

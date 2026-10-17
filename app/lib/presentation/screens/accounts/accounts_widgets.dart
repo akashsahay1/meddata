@@ -30,7 +30,7 @@ class AccountsOfflineNotice extends StatelessWidget {
               Text(
                 offline ? 'Accounts need internet' : "Couldn't reach Medikabiz",
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.ink),
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.ink),
               ),
               const SizedBox(height: 8),
               Text(
@@ -39,7 +39,7 @@ class AccountsOfflineNotice extends StatelessWidget {
                         'server, so they need a connection. Inventory keeps working offline.'
                     : (message ?? 'Please try again in a moment.'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted),
+                style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -80,15 +80,15 @@ class AccountsPill extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? AppColors.navy : AppColors.card,
+            color: selected ? AppColors.ink : AppColors.card,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: selected ? AppColors.navy : AppColors.border),
+            border: Border.all(color: selected ? AppColors.ink : AppColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                Icon(icon, size: 16, color: selected ? Colors.white : AppColors.muted),
+                Icon(icon, size: 16, color: selected ? AppColors.canvas : AppColors.muted),
                 const SizedBox(width: 6),
               ],
               Flexible(
@@ -97,7 +97,7 @@ class AccountsPill extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : AppColors.ink,
+                    color: selected ? AppColors.canvas : AppColors.ink,
                   ),
                 ),
               ),
@@ -121,8 +121,8 @@ class BalanceLabel extends StatelessWidget {
     final Color color = paise == 0
         ? AppColors.statusGreen
         : paise > 0
-            ? const Color(0xFF9A5A0B)
-            : const Color(0xFFB4262B);
+            ? AppColors.statusAmberInk
+            : AppColors.statusRedInk;
     if (!big) {
       return Text(BalanceText.of(paise),
           textAlign: TextAlign.end,
@@ -132,7 +132,7 @@ class BalanceLabel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(Inr.format(paise.abs()),
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink)),
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.ink)),
         Text(
           paise == 0 ? 'Settled' : (paise > 0 ? 'To collect from them' : 'To pay them'),
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: paise == 0 ? AppColors.muted : color),
@@ -166,6 +166,6 @@ class InfoLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 3),
-        child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        child: Text(text, style: TextStyle(fontSize: 13, color: AppColors.muted)),
       );
 }

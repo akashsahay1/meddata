@@ -39,7 +39,7 @@ class DeskPageHeader extends StatelessWidget {
             children: <Widget>[
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
@@ -50,7 +50,7 @@ class DeskPageHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.muted,
@@ -75,7 +75,7 @@ Widget deskSurface({required Widget child}) => Material(
       color: AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
@@ -111,7 +111,7 @@ class DeskPanel extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
@@ -208,7 +208,7 @@ class DeskTable extends StatelessWidget {
             child: content,
           );
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.divider)),
       ),
       child: rowLabel == null
@@ -222,7 +222,7 @@ class DeskTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget head = Container(
-      color: const Color(0xFFF6F8F8),
+      color: AppColors.canvas,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: _line(<Widget>[
         for (final DeskColumn c in columns)
@@ -230,7 +230,7 @@ class DeskTable extends StatelessWidget {
             c.label.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -261,7 +261,7 @@ class DeskTable extends StatelessWidget {
         mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
         children: <Widget>[
           head,
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: AppColors.border),
           if (shrinkWrap) body else Expanded(child: body),
         ],
       ),
@@ -303,7 +303,7 @@ class DeskCell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: align,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
         ),
       ],
     );

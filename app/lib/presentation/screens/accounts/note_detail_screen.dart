@@ -105,7 +105,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                 ),
                 child: Text(
                   n.isCreditNote ? '${n.title} saved. The items are back in stock.' : '${n.title} saved. The items left stock.',
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
                 ),
               ),
               const SizedBox(height: 12),
@@ -119,7 +119,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text('${n.title} ${n.noteNo}',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
                         InfoLine(DateFormat('dd MMM yyyy').format(n.date)),
                         if (n.partyName != null) InfoLine(n.partyName!),
                         if (n.againstNo != null) InfoLine('${n.isCreditNote ? 'Bill' : 'Supplier invoice'} ${n.againstNo}'),
@@ -133,7 +133,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                     ),
                   ),
                   Text(Inr.format(n.totalPaise),
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
                 ],
               ),
             ),
@@ -172,18 +172,18 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(n.items[i].name,
-                                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
                                 Text(
                                   '${n.items[i].qty} × ${Inr.format(n.items[i].ratePaise)}'
                                   '${n.items[i].batchNo == null ? '' : ' · Batch ${n.items[i].batchNo}'}'
                                   '${gst ? ' · GST ${Inr.percent(n.items[i].gstRateBp)}' : ''}',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                                 ),
                               ],
                             ),
                           ),
                           Text(Inr.format(n.items[i].totalPaise),
-                              style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
                         ],
                       ),
                     ),

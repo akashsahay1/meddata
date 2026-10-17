@@ -785,7 +785,7 @@ builder: (_) =>
                 ? 'Stock is kept in ${_unit.toLowerCase()}; '
                     '1 $pack = $_modePackSize ${_unit.toLowerCase()}'
                 : '= ${_packsTotal()} ${_unit.toLowerCase()} in stock',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.muted,
@@ -798,7 +798,7 @@ builder: (_) =>
 
   Widget _header() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
         border: Border(bottom: BorderSide(color: AppColors.divider)),
       ),
@@ -823,7 +823,7 @@ builder: (_) =>
                   borderRadius: BorderRadius.circular(11),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Icon(Icons.chevron_left,
+                child: Icon(Icons.chevron_left,
                     size: 22, color: AppColors.ink),
               ),
             ),
@@ -836,7 +836,7 @@ builder: (_) =>
                   : (widget.newBatchOf != null ? 'Add batch' : 'Add Medicine'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
@@ -868,7 +868,7 @@ builder: (_) =>
       padding: const EdgeInsets.only(bottom: 7, left: 2),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.muted,
@@ -907,7 +907,7 @@ builder: (_) =>
                   focusNode: focusNode,
                   onFieldSubmitted: (_) => onFieldSubmitted(),
                   textInputAction: TextInputAction.next,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink,
@@ -978,7 +978,7 @@ builder: (_) =>
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -990,7 +990,7 @@ builder: (_) =>
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: AppColors.muted,
@@ -1079,7 +1079,7 @@ builder: (_) =>
             FilteringTextInputFormatter.allow(
                 RegExp(decimal ? r'[0-9.]' : r'[0-9]')),
           ],
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.ink,
@@ -1120,7 +1120,7 @@ builder: (_) =>
                   // A USB scanner types the code and presses Enter.
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: _lookupBarcode,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink,
@@ -1184,9 +1184,9 @@ builder: (_) =>
           dropdownMenuItemMouseCursor: WidgetStateMouseCursor.clickable,
           initialValue: current,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+          icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AppColors.muted),
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTheme.fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -1217,9 +1217,9 @@ builder: (_) =>
           dropdownMenuItemMouseCursor: WidgetStateMouseCursor.clickable,
           initialValue: _unit,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+          icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AppColors.muted),
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTheme.fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -1256,9 +1256,9 @@ builder: (_) =>
           dropdownMenuItemMouseCursor: WidgetStateMouseCursor.clickable,
           initialValue: _category,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+          icon: Icon(Icons.keyboard_arrow_down_rounded,
               color: AppColors.muted),
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTheme.fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -1303,7 +1303,7 @@ builder: (_) =>
           ),
           child: Row(
             children: <Widget>[
-              const Icon(Icons.calendar_today_outlined,
+              Icon(Icons.calendar_today_outlined,
                   size: 17, color: AppColors.muted),
               const SizedBox(width: 10),
               Expanded(
@@ -1344,7 +1344,7 @@ builder: (_) =>
                 child: TapTarget(
                   label: 'Clear ${name.toLowerCase()}',
                   onTap: onClear,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(2),
                     child: Icon(Icons.close, size: 16, color: AppColors.muted),
                   ),
@@ -1364,7 +1364,7 @@ builder: (_) =>
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.statusRed,
           backgroundColor: AppColors.card,
-          side: const BorderSide(color: Color(0xFFF4CCCE), width: 1.5),
+          side: const BorderSide(color: Color(0x59E5484D), width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -1416,7 +1416,7 @@ builder: (_) =>
 
   Widget _bottomBar() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),

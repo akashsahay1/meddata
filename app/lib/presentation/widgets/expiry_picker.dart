@@ -124,7 +124,7 @@ class _ExpiryDialogState extends State<_ExpiryDialog> {
           helperText: 'As printed on the strip, e.g. 08/28',
           errorText: _error,
         ),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,

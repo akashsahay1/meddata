@@ -174,10 +174,10 @@ class _BillsScreenState extends State<BillsScreen> {
         controller: _search,
         onChanged: _onSearch,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.ink),
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.ink),
         decoration: InputDecoration(
           hintText: 'Search invoice no., customer or phone',
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.muted),
+          prefixIcon: Icon(Icons.search, size: 20, color: AppColors.muted),
           suffixIcon: _search.text.isEmpty
               ? null
               : IconButton(
@@ -351,7 +351,7 @@ class _BillsScreenState extends State<BillsScreen> {
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 4),
               child: Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Bills',
                       style: TextStyle(
@@ -456,7 +456,7 @@ class _BillsScreenState extends State<BillsScreen> {
   String _dueSub(BillPage p) => '${p.dueCount} ${p.dueCount == 1 ? 'bill' : 'bills'} to be paid';
 
   Widget _empty() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: <Widget>[
@@ -490,7 +490,7 @@ class _BillTile extends StatelessWidget {
     if (bill.hasBalance) return StatusPill.low('Due ${Inr.format(bill.balancePaise)}');
     if (bill.paymentMode == PaymentMode.credit) return StatusPill.inStock('Paid');
     return Text(bill.paymentMode.label,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.muted));
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.muted));
   }
 
   /// One desktop table row: invoice, date, customer, items, payment, amount.
@@ -538,13 +538,13 @@ class _BillTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(bill.invoiceNo,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
                     const SizedBox(height: 2),
                     Text(
                       '$when · $who · ${bill.itemsCount} ${bill.itemsCount == 1 ? 'item' : 'items'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -567,7 +567,7 @@ class _BillTile extends StatelessWidget {
                     _payment(bill)
                   else
                     Text(bill.paymentMode.label,
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
                 ],
               ),
             ],

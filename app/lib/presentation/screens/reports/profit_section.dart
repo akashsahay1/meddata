@@ -135,7 +135,7 @@ class _ProfitSectionState extends State<ProfitSection> {
         const SizedBox(height: 8),
         Text(
           '${_dmy.format(d.start)} – ${_dmy.format(d.end)}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: AppColors.ink,
@@ -255,11 +255,11 @@ class _ProfitSectionState extends State<ProfitSection> {
                     'days with sales. Figures are listed below.',
               ),
               const SizedBox(height: 10),
-              const Wrap(
+              Wrap(
                 spacing: 16,
                 runSpacing: 4,
                 children: <Widget>[
-                  LegendItem(color: AppColors.navy, text: 'Gross profit'),
+                  LegendItem(color: AppColors.ink, text: 'Gross profit'),
                   LegendItem(color: AppColors.page, text: 'Revenue'),
                 ],
               ),
@@ -331,7 +331,7 @@ class _ProfitSectionState extends State<ProfitSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
               Icon(Icons.info_outline, size: 20, color: AppColors.ink),
               SizedBox(width: 8),
@@ -352,7 +352,7 @@ class _ProfitSectionState extends State<ProfitSection> {
             '${Inr.format(r.totals.unknownCostRevenuePaise)} of revenue is not '
             'in profit or margin because these batches have no purchase rate. '
             'Add the rate on the batch and the report updates.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               height: 1.4,
               fontWeight: FontWeight.w600,
@@ -366,7 +366,7 @@ class _ProfitSectionState extends State<ProfitSection> {
               child: Text(
                 '• ${u.name}${u.batchNo.isEmpty ? '' : ' (${u.batchNo})'}: '
                 '${u.qtyUnits} sold, ${Inr.format(u.revenuePaise)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.ink,
@@ -378,7 +378,7 @@ class _ProfitSectionState extends State<ProfitSection> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'and ${r.unknownCost.length - 8} more (in the export)',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
+                style: TextStyle(fontSize: 12.5, color: AppColors.ink),
               ),
             ),
         ],
@@ -410,17 +410,17 @@ class _RangePill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.navy : AppColors.card,
+          color: selected ? AppColors.ink : AppColors.card,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: selected ? AppColors.navy : AppColors.border),
+              color: selected ? AppColors.ink : AppColors.border),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : AppColors.ink,
+            color: selected ? AppColors.canvas : AppColors.ink,
           ),
         ),
       ),

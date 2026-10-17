@@ -8,30 +8,35 @@ import 'package:flutter/services.dart';
 class AppColors {
   AppColors._();
 
+  /// Dark mode is on: the page, card, line, text and green colours below
+  /// switch with it. Kept in step with the app's theme by [AppColorsScope].
+  static bool _dark = false;
+  static bool get isDark => _dark;
+
   // Brand navy (headers, side menu, brand surfaces)
   static const Color navyDeep = Color(0xFF04132A); // snackbars, deepest surfaces
   static const Color navy = Color(0xFF071D3B); // headers, brand
   static const Color navyLight = Color(0xFF0E2A52); // raised surfaces on navy
 
   // Brand green (actions, links, selection)
-  // White text on it 6.1:1; as text it stays above 5:1 even on the green,
-  // amber and soft tints over the canvas (WCAG AA 4.5:1).
-  static const Color primary = Color(0xFF007056);
-  static const Color primaryDark = Color(0xFF00604A); // hover / pressed
+  static Color get primary => _dark ? _Dark.primary : _Light.primary;
+  static Color get primaryDark => _dark ? _Dark.primaryDark : _Light.primaryDark;
   static const Color primaryBright = Color(0xFF00B88D); // the logo's green, on navy
-  static const Color primarySoft = Color(0xFFDDF5EE); // selected / tinted backgrounds
+  static Color get primarySoft => _dark ? _Dark.primarySoft : _Light.primarySoft;
+
+  /// Text and icons on a [primary] fill.
+  static Color get onPrimary => _dark ? _Dark.onPrimary : _Light.onPrimary;
 
   // Surfaces
-  static const Color canvas = Color(0xFFF3F6F9); // app background
-  static const Color page = Color(0xFFE2E8EF);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFDCE4EC);
-  static const Color divider = Color(0xFFEDF1F5);
+  static Color get canvas => _dark ? _Dark.canvas : _Light.canvas; // app background
+  static Color get page => _dark ? _Dark.page : _Light.page;
+  static Color get card => _dark ? _Dark.card : _Light.card;
+  static Color get border => _dark ? _Dark.border : _Light.border;
+  static Color get divider => _dark ? _Dark.divider : _Light.divider;
 
   // Text
-  static const Color ink = Color(0xFF0B1B33); // primary text
-  // Secondary text/labels: 6.0:1 on cards, 5.6:1 on the canvas (WCAG AA).
-  static const Color muted = Color(0xFF50617D);
+  static Color get ink => _dark ? _Dark.ink : _Light.ink; // primary text
+  static Color get muted => _dark ? _Dark.muted : _Light.muted; // secondary text
   static const Color onDarkMuted = Color(0xFFB8C5D9); // muted text on navy
   static const Color onDarkFaint = Color(0xFF8FA2BF);
 
@@ -42,17 +47,75 @@ class AppColors {
 
   // Status text on its own tint (count and labels on tinted tiles): above
   // 5:1 on the tint, where the bright status hues reach only ~2.5:1.
-  static const Color statusAmberInk = Color(0xFF9A5400);
-  static const Color statusRedInk = Color(0xFFC0262D);
+  static Color get statusAmberInk => _dark ? _Dark.statusAmberInk : _Light.statusAmberInk;
+  static Color get statusRedInk => _dark ? _Dark.statusRedInk : _Light.statusRedInk;
 
   // Status tint backgrounds (~12-14% of the hue)
   static const Color statusGreenBg = Color(0x1F12A47C);
   static const Color statusAmberBg = Color(0x24EA8C1F);
   static const Color statusRedBg = Color(0x1FE5484D);
+}
 
-  // Dark-mode surfaces
-  static const Color darkBg = Color(0xFF06142A);
-  static const Color darkCard = Color(0xFF0E2240);
+/// The light design (owner's choice, 17 Oct 2026).
+class _Light {
+  // White text on it 6.1:1; as text it stays above 5:1 even on the green,
+  // amber and soft tints over the canvas (WCAG AA 4.5:1).
+  static const Color primary = Color(0xFF007056);
+  static const Color primaryDark = Color(0xFF00604A); // hover / pressed
+  static const Color primarySoft = Color(0xFFDDF5EE); // selected / tinted backgrounds
+  static const Color onPrimary = Colors.white;
+  static const Color canvas = Color(0xFFF3F6F9);
+  static const Color page = Color(0xFFE2E8EF);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color border = Color(0xFFDCE4EC);
+  static const Color divider = Color(0xFFEDF1F5);
+  static const Color ink = Color(0xFF0B1B33);
+  // Secondary text/labels: 6.0:1 on cards, 5.6:1 on the canvas (WCAG AA).
+  static const Color muted = Color(0xFF50617D);
+  static const Color statusAmberInk = Color(0xFF9A5400);
+  static const Color statusRedInk = Color(0xFFC0262D);
+}
+
+/// Dark mode: navy surfaces, as on medikabiz.com's dark bands; the logo's
+/// green for actions, with navy text on it (white on it is only 2.4:1).
+class _Dark {
+  static const Color primary = AppColors.primaryBright;
+  static const Color primaryDark = Color(0xFF00A07B);
+  static const Color primarySoft = Color(0xFF0B3A3B);
+  static const Color onPrimary = AppColors.navyDeep;
+  static const Color canvas = Color(0xFF06142A);
+  static const Color page = Color(0xFF030D1E);
+  static const Color card = Color(0xFF0E2240);
+  static const Color border = Color(0xFF1E3B66);
+  static const Color divider = Color(0xFF173054);
+  static const Color ink = Color(0xFFEEF3F9);
+  static const Color muted = Color(0xFFB8C5D9);
+  static const Color statusAmberInk = Color(0xFFF5B25C);
+  static const Color statusRedInk = Color(0xFFFF8A8E);
+}
+
+/// Keeps [AppColors] in step with the app's theme; goes in
+/// `MaterialApp.builder`. On a switch every screen rebuilds, also the ones
+/// that don't read the theme themselves.
+class AppColorsScope extends StatelessWidget {
+  const AppColorsScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    if (dark != AppColors._dark) {
+      AppColors._dark = dark;
+      void rebuild(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(rebuild);
+      }
+
+      (context as Element).visitChildren(rebuild);
+    }
+    return child;
+  }
 }
 
 /// Shared corner radii used across the design.
@@ -95,16 +158,18 @@ class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final bool isDark = brightness == Brightness.dark;
 
-    final Color bg = isDark ? AppColors.darkBg : AppColors.canvas;
-    final Color surface = isDark ? AppColors.darkCard : AppColors.card;
-    final Color ink = isDark ? Colors.white : AppColors.ink;
-    final Color muted = isDark ? AppColors.onDarkMuted : AppColors.muted;
-    final Color line = isDark ? const Color(0xFF1E3B66) : AppColors.border;
+    final Color bg = isDark ? _Dark.canvas : _Light.canvas;
+    final Color surface = isDark ? _Dark.card : _Light.card;
+    final Color ink = isDark ? _Dark.ink : _Light.ink;
+    final Color muted = isDark ? _Dark.muted : _Light.muted;
+    final Color line = isDark ? _Dark.border : _Light.border;
+    final Color primary = isDark ? _Dark.primary : _Light.primary;
+    final Color onPrimary = isDark ? _Dark.onPrimary : _Light.onPrimary;
 
     final ColorScheme scheme = ColorScheme(
       brightness: brightness,
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
+      primary: primary,
+      onPrimary: onPrimary,
       secondary: AppColors.navy,
       onSecondary: Colors.white,
       error: AppColors.statusRed,
@@ -180,7 +245,7 @@ class AppTheme {
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         labelStyle: TextStyle(color: muted, fontWeight: FontWeight.w700),
         floatingLabelStyle:
-            const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+            TextStyle(color: primary, fontWeight: FontWeight.w700),
         hintStyle: TextStyle(color: muted, fontWeight: FontWeight.w500),
         // The default helper grey is 2.4:1 on the canvas; muted passes AA.
         // w600: small muted text at w500 fails the contrast guideline.
@@ -195,7 +260,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.input),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.input),
@@ -204,12 +269,12 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          // White on the brand green: 6.1:1.
-          foregroundColor: Colors.white,
-          // Hover/press darken the green (a white overlay would lower the
-          // contrast of the white label).
-          overlayColor: Colors.black,
+          backgroundColor: primary,
+          // White on the brand green: 6.1:1 (navy on the logo green in dark).
+          foregroundColor: onPrimary,
+          // Hover/press move the green away from the label: darker under
+          // white, lighter under navy (dark mode).
+          overlayColor: isDark ? Colors.white : Colors.black,
           elevation: 0,
           minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(
@@ -242,7 +307,7 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           // The brand green is too dark on dark surfaces; use the logo green there.
-          foregroundColor: isDark ? AppColors.primaryBright : AppColors.primary,
+          foregroundColor: primary,
           textStyle:
               const TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w700),
           enabledMouseCursor: SystemMouseCursors.click,
@@ -256,19 +321,19 @@ class AppTheme {
       tabBarTheme: const TabBarThemeData(mouseCursor: click),
       checkboxTheme: const CheckboxThemeData(mouseCursor: click),
       radioTheme: const RadioThemeData(mouseCursor: click),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         mouseCursor: click,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        // Darken on hover/focus/press, as the elevated buttons do.
-        hoverColor: Color(0x14000000),
-        focusColor: Color(0x1F000000),
-        splashColor: Color(0x1F000000),
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
+        // Away from the label on hover/focus/press, as the elevated buttons.
+        hoverColor: isDark ? const Color(0x14FFFFFF) : const Color(0x14000000),
+        focusColor: isDark ? const Color(0x1FFFFFFF) : const Color(0x1F000000),
+        splashColor: isDark ? const Color(0x1FFFFFFF) : const Color(0x1F000000),
         elevation: 0,
         highlightElevation: 0,
       ),
       iconTheme: IconThemeData(color: ink),
-      listTileTheme: ListTileThemeData(iconColor: AppColors.primary, textColor: ink),
+      listTileTheme: ListTileThemeData(iconColor: primary, textColor: ink),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.statusGreenBg,
         side: BorderSide.none,
@@ -290,14 +355,14 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> s) =>
-            s.contains(WidgetState.selected) ? Colors.white : AppColors.muted),
+            s.contains(WidgetState.selected) ? Colors.white : muted),
         trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> s) =>
-            s.contains(WidgetState.selected) ? AppColors.primary : AppColors.border),
+            s.contains(WidgetState.selected) ? primary : line),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
         mouseCursor: click,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.primary,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primary,
       ),
     );
   }

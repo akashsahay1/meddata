@@ -128,7 +128,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ? null
                         : (_codeSent ? _reset : _sendCode),
                     child: _busy
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 20,
                             width: 20,
                             // Dark on the disabled (light grey)
@@ -162,7 +162,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: const Text(
+                  child: Text(
                     'Back to log in',
                     style: TextStyle(
                       fontSize: 14,
@@ -192,7 +192,7 @@ class _LabeledCodeField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 7, left: 2),
           child: Text(
             '6-digit code',
@@ -248,7 +248,7 @@ class _PasswordField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 7, left: 2),
           child: Text(
             'New password',

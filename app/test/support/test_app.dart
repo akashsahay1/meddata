@@ -260,8 +260,8 @@ class TestApp {
   }
 
   /// [home] inside the app's providers and theme. [textScale] mimics the
-  /// phone's font-size setting.
-  Widget wrap(Widget home, {double textScale = 1}) {
+  /// phone's font-size setting; [dark] the phone's or PC's dark mode.
+  Widget wrap(Widget home, {double textScale = 1, bool dark = false}) {
     return MultiProvider(
       providers: <SingleChildWidget>[
         ChangeNotifierProvider<SettingsService>.value(value: settings),
@@ -274,6 +274,8 @@ class TestApp {
         navigatorKey: navigator,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
         locale: settings.locale,
         supportedLocales: SettingsService.supportedLocales,
         localizationsDelegates: const <LocalizationsDelegate<Object?>>[
@@ -284,7 +286,7 @@ class TestApp {
         builder: (BuildContext context, Widget? child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: AppColorsScope(child: child!),
         ),
         home: home,
       ),

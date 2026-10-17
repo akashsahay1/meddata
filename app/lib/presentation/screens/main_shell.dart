@@ -324,9 +324,9 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final double bottomInset = MediaQuery.of(context).padding.bottom;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
-        border: Border(top: BorderSide(color: Color(0xFFEAF0EF))),
+        border: Border(top: BorderSide(color: AppColors.divider)),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Color(0x14071D3B),
@@ -391,7 +391,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = selected ? AppColors.navy : AppColors.muted;
+    final Color color = selected ? AppColors.ink : AppColors.muted;
     return Expanded(
       child: Semantics(
         container: true,
@@ -505,7 +505,7 @@ class _CenterAddButton extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 26),
+                  child: Icon(Icons.add, color: AppColors.onPrimary, size: 26),
                 ),
               ),
             ),

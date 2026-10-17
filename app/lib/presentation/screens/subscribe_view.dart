@@ -341,7 +341,7 @@ class _SubscribeViewState extends State<SubscribeView> {
               const SizedBox(height: 16),
               _couponField(),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Payments are processed securely by Razorpay. Your medicine '
                 'data always stays on your device.',
                 textAlign: TextAlign.center,
@@ -373,7 +373,7 @@ class _SubscribeViewState extends State<SubscribeView> {
       children: <Widget>[
         const BrandMark(size: 44),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Unlock Medikabiz Pro',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -387,7 +387,7 @@ class _SubscribeViewState extends State<SubscribeView> {
         Text(
           trialLine,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w500,
@@ -474,10 +474,10 @@ class _SubscribeViewState extends State<SubscribeView> {
                   ),
                   child: Text(
                     p.badge!.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -614,7 +614,7 @@ class _SubscribeViewState extends State<SubscribeView> {
               color: AppColors.primary.withValues(alpha: 0.16),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check, size: 14, color: AppColors.primary),
+            child: Icon(Icons.check, size: 14, color: AppColors.primary),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -658,7 +658,7 @@ class _SubscribeViewState extends State<SubscribeView> {
               controller: _coupon,
               textCapitalization: TextCapitalization.characters,
               enabled: !applied,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -706,7 +706,7 @@ class _SubscribeViewState extends State<SubscribeView> {
   Widget _bottomBar(String cur) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
       // The paywall runs edge-to-edge; keep the CTA above the nav bar.
@@ -741,9 +741,9 @@ class _SubscribeViewState extends State<SubscribeView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.wifi_off, size: 48, color: AppColors.muted),
+            Icon(Icons.wifi_off, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Could not load plans',
               style: TextStyle(
                 fontSize: 16,
@@ -752,7 +752,7 @@ class _SubscribeViewState extends State<SubscribeView> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Check your internet connection and try again.',
               textAlign: TextAlign.center,
               style: TextStyle(

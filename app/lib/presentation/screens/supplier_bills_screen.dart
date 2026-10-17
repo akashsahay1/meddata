@@ -283,7 +283,7 @@ class _SupplierBillsScreenState extends State<SupplierBillsScreen> {
               onPressed: _typeBill,
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Add all your bills at once. Medikabiz reads them one by one; '
               'you can keep working and come back when they are ready.',
               style: TextStyle(
@@ -315,7 +315,7 @@ class _SupplierBillsScreenState extends State<SupplierBillsScreen> {
             if (bills == null && _loadProblem == null)
               const Center(child: CircularProgressIndicator())
             else if (bills != null && bills.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   'No bills waiting. Bills you add show here while they are '
@@ -346,13 +346,13 @@ class _Banner extends StatelessWidget {
   const _Banner({
     required this.icon,
     required this.text,
-    this.color = AppColors.muted,
+    this.color,
     this.busy = false,
   });
 
   final IconData icon;
   final String text;
-  final Color color;
+  final Color? color;
   final bool busy;
 
   @override
@@ -373,10 +373,10 @@ class _Banner extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2.5),
             )
           else
-            Icon(icon, color: color, size: 20),
+            Icon(icon, color: color ?? AppColors.muted, size: 20),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(text, style: const TextStyle(color: AppColors.ink)),
+            child: Text(text, style: TextStyle(color: AppColors.ink)),
           ),
         ],
       ),
@@ -436,7 +436,7 @@ class _BillRow extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -446,14 +446,14 @@ class _BillRow extends StatelessWidget {
               leading: Icon(icon, color: color, size: 28),
               title: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.ink,
                 ),
               ),
               subtitle: Text(
                 at == null ? status : '$status\nAdded ${Fmt.date(at)}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.muted,
                   fontWeight: FontWeight.w600,
                 ),

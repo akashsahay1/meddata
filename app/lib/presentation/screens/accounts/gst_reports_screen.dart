@@ -107,7 +107,7 @@ class _GstReportsScreenState extends State<GstReportsScreen> {
               color: AppColors.statusAmberBg,
               borderRadius: BorderRadius.circular(AppRadii.card),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Icon(Icons.info_outline, color: AppColors.ink),
@@ -240,12 +240,12 @@ class _GstReportsScreenState extends State<GstReportsScreen> {
         ..._taxRows(net),
       ]),
       _card('B2B - to GST-registered customers', <Widget>[
-        if (b2b.isEmpty) const Text('None', style: TextStyle(color: AppColors.muted)),
+        if (b2b.isEmpty) Text('None', style: TextStyle(color: AppColors.muted)),
         for (final Map<String, dynamic> g in b2b)
           AmountRow('${g['name'] ?? g['gstin']} · ${_i(g['invoice_count'])} inv.', Inr.format(_i(g['taxable_paise']))),
       ]),
       _card('B2C large - inter-state above ₹1 lakh', <Widget>[
-        if (b2cl.isEmpty) const Text('None', style: TextStyle(color: AppColors.muted)),
+        if (b2cl.isEmpty) Text('None', style: TextStyle(color: AppColors.muted)),
         for (final Map<String, dynamic> inv in b2cl)
           AmountRow('${inv['invoice_no']} · ${GstStates.label('${inv['place_of_supply']}')}',
               Inr.format(_i(inv['invoice_value_paise']))),
@@ -254,10 +254,10 @@ class _GstReportsScreenState extends State<GstReportsScreen> {
         for (final Map<String, dynamic> b in _l(r['b2cs']))
           AmountRow('${GstStates.label('${b['place_of_supply']}')} · ${Inr.percent(_i(b['gst_rate_bp']))}',
               Inr.format(_i(b['taxable_paise']))),
-        if (_l(r['b2cs']).isEmpty) const Text('None', style: TextStyle(color: AppColors.muted)),
+        if (_l(r['b2cs']).isEmpty) Text('None', style: TextStyle(color: AppColors.muted)),
       ]),
       _card('Credit notes (registered / B2C large)', <Widget>[
-        if (notes.isEmpty) const Text('None', style: TextStyle(color: AppColors.muted)),
+        if (notes.isEmpty) Text('None', style: TextStyle(color: AppColors.muted)),
         for (final Map<String, dynamic> n in notes)
           AmountRow('${n['note_no']} against ${n['invoice_no'] ?? '-'}', Inr.format(_i(n['note_value_paise']))),
       ]),
@@ -281,13 +281,13 @@ class _GstReportsScreenState extends State<GstReportsScreen> {
       _card('3.1 Outward taxable supplies', _taxRows(_m(r['outward_taxable']))),
       _card('Nil rated', <Widget>[AmountRow('Value', Inr.format(_i(_m(r['outward_nil_rated'])['taxable_paise'])))]),
       _card('4 Input tax credit (purchases)', <Widget>[
-        const Text('Available', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+        Text('Available', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
         ..._taxRows(_m(itc['available']), taxable: false),
         const Divider(),
-        const Text('Reversed (debit notes)', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+        Text('Reversed (debit notes)', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
         ..._taxRows(_m(itc['reversed']), taxable: false),
         const Divider(),
-        const Text('Net ITC', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+        Text('Net ITC', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
         ..._taxRows(_m(itc['net']), taxable: false),
       ]),
       _card('Tax to pay in cash (after ITC)', <Widget>[

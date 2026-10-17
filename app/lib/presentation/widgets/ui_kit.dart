@@ -156,15 +156,15 @@ class BrandMark extends StatelessWidget {
 class InitialsAvatar extends StatelessWidget {
   final String text;
   final double size;
-  final Color color;
-  final Color bg;
+  final Color? color;
+  final Color? bg;
 
   const InitialsAvatar({
     super.key,
     required this.text,
     this.size = 44,
-    this.color = AppColors.primary,
-    this.bg = AppColors.primarySoft,
+    this.color,
+    this.bg,
   });
 
   @override
@@ -175,12 +175,12 @@ class InitialsAvatar extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: bg,
+          color: bg ?? AppColors.primarySoft,
           borderRadius: BorderRadius.circular(size * 0.28),
         ),
         child: Text(
           text,
-          style: AppTheme.display(size: size * 0.34, color: color),
+          style: AppTheme.display(size: size * 0.34, color: color ?? AppColors.primary),
         ),
       ),
     );
@@ -214,9 +214,9 @@ class MedicineTile extends StatelessWidget {
   final String? qtyLabel;
   final String? priceLabel;
   final String? expLabel;
-  final Color avatarColor;
-  final Color avatarBg;
-  final Color borderColor;
+  final Color? avatarColor;
+  final Color? avatarBg;
+  final Color? borderColor;
   final VoidCallback? onTap;
 
   const MedicineTile({
@@ -228,9 +228,9 @@ class MedicineTile extends StatelessWidget {
     this.qtyLabel,
     this.priceLabel,
     this.expLabel,
-    this.avatarColor = AppColors.primary,
-    this.avatarBg = AppColors.primarySoft,
-    this.borderColor = AppColors.border,
+    this.avatarColor,
+    this.avatarBg,
+    this.borderColor,
     this.onTap,
   });
 
@@ -250,7 +250,7 @@ class MedicineTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.card,
             borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(color: borderColor),
+            border: Border.all(color: borderColor ?? AppColors.border),
           ),
           padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
           child: Row(
@@ -279,7 +279,7 @@ class MedicineTile extends StatelessWidget {
                           subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.muted,
@@ -302,7 +302,7 @@ class MedicineTile extends StatelessWidget {
                                 qtyLabel!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.muted,
@@ -329,7 +329,7 @@ class MedicineTile extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           expLabel!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: AppColors.muted,
@@ -352,7 +352,7 @@ class StatCard extends StatelessWidget {
   final String label;
   final String value;
   final String? sub;
-  final Color subColor;
+  final Color? subColor;
   final VoidCallback? onTap;
 
   const StatCard({
@@ -360,7 +360,7 @@ class StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.sub,
-    this.subColor = AppColors.muted,
+    this.subColor,
     this.onTap,
   });
 
@@ -379,7 +379,7 @@ class StatCard extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: AppColors.muted,
@@ -398,7 +398,7 @@ class StatCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: subColor,
+                color: subColor ?? AppColors.muted,
               ),
             ),
           ],
@@ -522,7 +522,7 @@ class SectionHeader extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               actionLabel!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,

@@ -179,7 +179,7 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(18, 8, 18, 32 + MediaQuery.paddingOf(context).bottom),
             children: <Widget>[
-              const Text(
+              Text(
                 'Printed on your GST invoices. Bills already made keep the details they were printed with.',
                 style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
               ),

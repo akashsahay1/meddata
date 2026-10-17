@@ -3,6 +3,7 @@
 // large system font sizes.
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -373,9 +374,10 @@ void main() {
   }
 
   Future<void> show(WidgetTester tester, TestApp app, _Screen screen,
-      {double textScale = 1}) async {
+      {double textScale = 1, bool dark = false}) async {
     await screen.prepare?.call(app);
-    await tester.pumpWidget(app.wrap(screen.build(app), textScale: textScale));
+    await tester.pumpWidget(
+        app.wrap(screen.build(app), textScale: textScale, dark: dark));
     await tester.pumpAndSettle();
     if (screen.tab != null) {
       await tester.tap(screen.byTooltip
@@ -647,26 +649,25 @@ void main() {
           greaterThanOrEqualTo(4.5));
     });
 
-    test('orange buttons carry white text on the deeper button orange', () {
-      expect(_contrast(Colors.white, AppColors.primary),
-          greaterThanOrEqualTo(4.5));
+    test('green buttons: their label reads on the green, also on hover', () {
       for (final ThemeData theme in <ThemeData>[AppTheme.light, AppTheme.dark]) {
+        final Color green = theme.colorScheme.primary;
+        final Color label = theme.colorScheme.onPrimary;
+        expect(_contrast(label, green), greaterThanOrEqualTo(4.5));
         final ButtonStyle button = theme.elevatedButtonTheme.style!;
         const Set<WidgetState> idle = <WidgetState>{};
-        expect(button.backgroundColor!.resolve(idle), AppColors.primary);
-        expect(button.foregroundColor!.resolve(idle), Colors.white);
-        // Hover/press darken (a light overlay would cut the label's contrast).
+        expect(button.backgroundColor!.resolve(idle), green);
+        expect(button.foregroundColor!.resolve(idle), label);
+        // Hover/press move the green away from the label, never towards it.
         for (final WidgetState s in <WidgetState>[WidgetState.hovered, WidgetState.pressed]) {
           final Color overlay = button.overlayColor!.resolve(<WidgetState>{s})!;
-          final Color shown = Color.alphaBlend(overlay, AppColors.primary);
-          expect(_contrast(Colors.white, shown),
-              greaterThan(_contrast(Colors.white, AppColors.primary)));
+          final Color shown = Color.alphaBlend(overlay, green);
+          expect(_contrast(label, shown), greaterThan(_contrast(label, green)));
         }
         final FloatingActionButtonThemeData fab = theme.floatingActionButtonTheme;
-        expect(fab.backgroundColor, AppColors.primary);
-        expect(fab.foregroundColor, Colors.white);
-        expect(_contrast(Colors.white,
-                Color.alphaBlend(fab.hoverColor!, AppColors.primary)),
+        expect(fab.backgroundColor, green);
+        expect(fab.foregroundColor, label);
+        expect(_contrast(label, Color.alphaBlend(fab.hoverColor!, green)),
             greaterThanOrEqualTo(4.5));
       }
     });
@@ -790,4 +791,81 @@ void main() {
       }
     }
   });
+
+  group('dark mode', () {
+    // The whole screen turns dark (not just the fields and menus), and its
+    // text stays readable on the dark surfaces.
+    for (final _Screen screen in <_Screen>[
+      ..._keyScreens,
+      ..._otherScreens,
+      ..._newScreens,
+      ..._reportTabs,
+    ]) {
+      testWidgets('${screen.name} is dark and readable',
+          (WidgetTester tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        final TestApp app =
+            await start(tester, height: 1400, signedIn: screen.signedIn);
+        await show(tester, app, screen, dark: true);
+        expect(await _lightShare(tester), lessThan(0.2),
+            reason: '${screen.name} has light surfaces in dark mode');
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('switching to dark while the app is open turns it all dark',
+        (WidgetTester tester) async {
+      final TestApp app = await start(tester);
+      await show(tester, app, _home);
+      expect(await _lightShare(tester), greaterThan(0.5));
+      await show(tester, app, _home, dark: true);
+      expect(await _lightShare(tester), lessThan(0.2));
+      await show(tester, app, _home);
+      expect(await _lightShare(tester), greaterThan(0.5));
+    });
+
+    for (final String tab in <String>[
+      'Home', 'Inventory', 'Bills', 'Parties', 'Purchases', 'Reports',
+      'GST returns', 'Alerts', 'Profile',
+    ]) {
+      testWidgets('$tab on a desktop window is dark and readable',
+          (WidgetTester tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(1440, 1400);
+        addTearDown(tester.view.reset);
+        final TestApp app =
+            await TestApp.create(signedIn: true, backend: _billingServer());
+        addTearDown(app.dispose);
+        await app.seedShop();
+        await tester.pumpWidget(app.wrap(const MainShell(), dark: true));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(tab).first);
+        await tester.pumpAndSettle();
+        expect(await _lightShare(tester), lessThan(0.2),
+            reason: '$tab has light surfaces in dark mode');
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+      });
+    }
+  });
+}
+
+/// The share of the screen's pixels that are light (luminance over 0.4). A
+/// dark screen is mostly dark surfaces, with light text and a few bright
+/// buttons; a light card or page background pushes it far over 20%.
+Future<double> _lightShare(WidgetTester tester) async {
+  final ByteData bytes = (await tester.runAsync<ByteData?>(() async {
+    final ui.Image image = await captureImage(tester.binding.rootElement!);
+    return image.toByteData();
+  }))!;
+  int light = 0, total = 0;
+  for (int i = 0; i < bytes.lengthInBytes; i += 4 * 7) {
+    final Color c = Color.fromARGB(255, bytes.getUint8(i),
+        bytes.getUint8(i + 1), bytes.getUint8(i + 2));
+    if (c.computeLuminance() > 0.4) light++;
+    total++;
+  }
+  return light / total;
 }

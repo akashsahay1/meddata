@@ -419,11 +419,11 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
 
   /// Selected segments in brand green, like the other choices in the app.
   static final ButtonStyle _segmentStyle = SegmentedButton.styleFrom(
-    selectedBackgroundColor: AppColors.navy,
-    selectedForegroundColor: Colors.white,
+    selectedBackgroundColor: AppColors.ink,
+    selectedForegroundColor: AppColors.canvas,
     foregroundColor: AppColors.ink,
     backgroundColor: AppColors.card,
-    side: const BorderSide(color: AppColors.border),
+    side: BorderSide(color: AppColors.border),
   );
 
   String _fileLabel() {
@@ -492,7 +492,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
     if (next == null) return null;
     final EdgeInsets inset = MediaQuery.paddingOf(context);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.card,
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),
@@ -533,11 +533,11 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
                   color: AppColors.canvas,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.upload_file_outlined,
-                    size: 26, color: AppColors.navy),
+                child: Icon(Icons.upload_file_outlined,
+                    size: 26, color: AppColors.ink),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'Bring in your stock from a spreadsheet',
                 style: TextStyle(
                   fontSize: 17,
@@ -546,7 +546,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 "Use the stock list from your old billing software, a "
                 "distributor's file or your own Excel sheet. You match the "
                 'columns and check every row before anything is saved.',
@@ -614,7 +614,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
           ),
           const SizedBox(height: 18),
         ],
-        const Text(
+        Text(
           'Which row has the column names?',
           style: TextStyle(
             fontSize: 15,
@@ -629,7 +629,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
                   "that's not right."
               : "We couldn't find column names. Tap the row that has them, "
                   'or keep "No header row".',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.muted,
@@ -692,7 +692,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
       children: <Widget>[
-        const Text(
+        Text(
           'Pick the column that holds each detail. We filled in our best '
           'guesses — please check them. Details marked * are needed.',
           style: TextStyle(
@@ -777,7 +777,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
       children: <Widget>[
         Text(
           f.required ? '${f.label} *' : f.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
             color: AppColors.ink,
@@ -788,7 +788,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
             'e.g. ${ImportValues.text(sample.first)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
       ],
     );
@@ -799,7 +799,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
       initialValue: col ?? -1,
       isExpanded: true,
       items: <DropdownMenuItem<int>>[
-        const DropdownMenuItem<int>(
+        DropdownMenuItem<int>(
           value: -1,
           child: Text('Not in file', style: TextStyle(color: AppColors.muted)),
         ),
@@ -818,7 +818,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: AppColors.divider)),
+              : Border(bottom: BorderSide(color: AppColors.divider)),
         ),
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: LayoutBuilder(
@@ -895,7 +895,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
                         '${plan.duplicates} ${plan.duplicates == 1 ? 'row has' : 'rows have'} '
                         'a medicine and batch already in stock or on an '
                         'earlier row',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
@@ -937,7 +937,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
                         Expanded(
                           child: Text(
                             'Skip rows with quantity 0 (${plan.zeroQuantity})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
@@ -965,7 +965,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
           ),
         ),
         if (rows.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.all(32),
               child: Text(
@@ -1018,7 +1018,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Text(
+            Text(
               'Saving your stock…',
               style: TextStyle(
                 fontSize: 17,
@@ -1037,7 +1037,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
             const SizedBox(height: 10),
             Text(
               '$_saved of $_toSave rows',
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted),
             ),
           ],
         ),
@@ -1057,7 +1057,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
               const Icon(Icons.check_circle_outline,
                   size: 56, color: AppColors.statusGreen),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Import complete',
                 style: TextStyle(
                   fontSize: 18,
@@ -1066,7 +1066,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Your stock is saved and syncs to your other devices.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.muted),
@@ -1111,7 +1111,7 @@ class _StepBar extends StatelessWidget {
                     height: 4,
                     margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
                     decoration: BoxDecoration(
-                      color: i <= index ? AppColors.navy : AppColors.border,
+                      color: i <= index ? AppColors.ink : AppColors.border,
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                   ),
@@ -1123,7 +1123,7 @@ class _StepBar extends StatelessWidget {
             header: true,
             child: Text(
               'Step ${index + 1} of 4 · $title',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppColors.muted,
@@ -1137,7 +1137,7 @@ class _StepBar extends StatelessWidget {
                 fileName!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.muted,
@@ -1180,7 +1180,7 @@ class _Label extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 7, left: 2),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.muted,
@@ -1204,12 +1204,12 @@ class _Point extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 20, color: AppColors.navy),
+          Icon(icon, size: 20, color: AppColors.ink),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.35,
                 fontWeight: FontWeight.w600,
@@ -1255,7 +1255,7 @@ class _Notice extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppColors.ink,
@@ -1306,7 +1306,7 @@ class _ChoiceTile extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadii.input),
                 border: Border.all(
-                  color: selected ? AppColors.navy : AppColors.border,
+                  color: selected ? AppColors.ink : AppColors.border,
                   width: selected ? 2 : 1,
                 ),
               ),
@@ -1317,7 +1317,7 @@ class _ChoiceTile extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: selected ? AppColors.navy : AppColors.canvas,
+                      color: selected ? AppColors.ink : AppColors.canvas,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -1325,7 +1325,7 @@ class _ChoiceTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: selected ? Colors.white : AppColors.muted,
+                        color: selected ? AppColors.canvas : AppColors.muted,
                       ),
                     ),
                   ),
@@ -1338,7 +1338,7 @@ class _ChoiceTile extends StatelessWidget {
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppColors.ink,
@@ -1347,7 +1347,7 @@ class _ChoiceTile extends StatelessWidget {
                         if (subtitle != null)
                           Text(
                             subtitle!,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12, color: AppColors.muted),
                           ),
                       ],
@@ -1355,8 +1355,8 @@ class _ChoiceTile extends StatelessWidget {
                   ),
                   if (selected) ...<Widget>[
                     const SizedBox(width: 8),
-                    const Icon(Icons.check_circle,
-                        size: 20, color: AppColors.navy),
+                    Icon(Icons.check_circle,
+                        size: 20, color: AppColors.ink),
                   ],
                 ],
               ),
@@ -1396,17 +1396,17 @@ class _FilterChip extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
-              color: selected ? AppColors.navy : AppColors.card,
+              color: selected ? AppColors.ink : AppColors.card,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                  color: selected ? AppColors.navy : AppColors.border),
+                  color: selected ? AppColors.ink : AppColors.border),
             ),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : AppColors.ink,
+                color: selected ? AppColors.canvas : AppColors.ink,
               ),
             ),
           ),
@@ -1459,7 +1459,7 @@ class _Summary extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               parts.join(' · '),
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
         ],
@@ -1490,7 +1490,7 @@ class _Count extends StatelessWidget {
         ),
         Text(
           '${count == 1 ? 'row' : 'rows'} $label',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: AppColors.muted,
@@ -1539,7 +1539,7 @@ class _RowTile extends StatelessWidget {
             children: <Widget>[
               Text(
                 'Row ${row.rowNumber}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppColors.muted,
@@ -1554,7 +1554,7 @@ class _RowTile extends StatelessWidget {
             row.name.isEmpty ? '(no name)' : row.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.ink,
@@ -1565,7 +1565,7 @@ class _RowTile extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 facts.join(' · '),
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ),
           if (row.imported && row.detail != null)
@@ -1615,7 +1615,7 @@ class _Message extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.ink,
@@ -1631,9 +1631,9 @@ class _Message extends StatelessWidget {
 class _ResultLine extends StatelessWidget {
   final String label;
   final int value;
-  final Color color;
+  final Color? color;
 
-  const _ResultLine(this.label, this.value, {this.color = AppColors.ink});
+  const _ResultLine(this.label, this.value, {this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -1644,7 +1644,7 @@ class _ResultLine extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              style: TextStyle(fontSize: 14, color: AppColors.muted),
             ),
           ),
           Text(
@@ -1652,7 +1652,7 @@ class _ResultLine extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: color,
+              color: color ?? AppColors.ink,
             ),
           ),
         ],

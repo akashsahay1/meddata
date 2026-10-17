@@ -37,7 +37,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   static const String _appVersion = '1.0.0';
   static const Color _chevron = Color(0xFFB4C4C1);
-  static const Color _rowLine = Color(0xFFF2F5F4);
 
   // Developer / testing options (7 taps on the version). Debug builds only: a
   // release build has no tap counter and no section, so they can't be used
@@ -257,7 +256,7 @@ builder: (_) => const ImportWizardScreen()),
             icon: Icons.perm_device_information_outlined,
             label: 'Device ID',
             value: _deviceId,
-            trailing: const Icon(Icons.copy, size: 18, color: AppColors.muted),
+            trailing: Icon(Icons.copy, size: 18, color: AppColors.muted),
             onTap: () {
               Clipboard.setData(ClipboardData(text: _deviceId));
               ScaffoldMessenger.of(context).showSnackBar(
@@ -282,7 +281,7 @@ builder: (_) => const ImportWizardScreen()),
         child: GestureDetector(
           onTap: kDebugMode ? _onVersionTap : null,
           behavior: HitTestBehavior.opaque,
-          child: const Padding(
+          child: Padding(
             // 48dp tall: it answers taps (developer options in debug builds).
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -480,8 +479,8 @@ builder: (_) => const ImportWizardScreen()),
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.navy, width: 2),
                   ),
-                  child: const Icon(Icons.photo_camera,
-                      size: 14, color: Colors.white),
+                  child: Icon(Icons.photo_camera,
+                      size: 14, color: AppColors.onPrimary),
                 ),
               ),
             ],
@@ -739,7 +738,7 @@ builder: (_) => const ImportWizardScreen()),
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
         child: Text(
           text.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
@@ -753,11 +752,11 @@ builder: (_) => const ImportWizardScreen()),
     for (int i = 0; i < rows.length; i++) {
       children.add(rows[i]);
       if (i != rows.length - 1) {
-        children.add(const Divider(
+        children.add(Divider(
           height: 1,
           thickness: 1,
           indent: 62,
-          color: _rowLine,
+          color: AppColors.divider,
         ));
       }
     }
@@ -796,7 +795,7 @@ builder: (_) => const ImportWizardScreen()),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink,
@@ -812,7 +811,7 @@ builder: (_) => const ImportWizardScreen()),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.muted,
@@ -847,7 +846,7 @@ builder: (_) => const ImportWizardScreen()),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.ink,
@@ -869,7 +868,7 @@ builder: (_) => const ImportWizardScreen()),
           color: AppColors.canvas,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, size: 18, color: AppColors.navy),
+        child: Icon(icon, size: 18, color: AppColors.ink),
       );
 
   // --- Preserved logic ------------------------------------------------------
@@ -1185,7 +1184,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Opens WhatsApp to send this to our support team.',
             style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),

@@ -202,7 +202,7 @@ class _OverviewSection extends StatelessWidget {
           ),
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
           child: byCategory.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 10),
                   child: Text(
                     'No category data yet.',
@@ -303,7 +303,7 @@ class _BarRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -312,16 +312,16 @@ class _BarRow extends StatelessWidget {
               ),
               Text(
                 '$value',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
+                  color: AppColors.ink,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 7),
-          // Green fill on a soft canvas track.
+          // Ink fill (navy, or near-white in dark mode) on a canvas track.
           LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) => Container(
               height: 10,
@@ -335,7 +335,7 @@ class _BarRow extends StatelessWidget {
                   width: c.maxWidth * frac,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: AppColors.navy,
+                    color: AppColors.ink,
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
                 ),
@@ -372,7 +372,7 @@ class _PremiumLock extends StatelessWidget {
                   size: 34, color: AppColors.statusAmber),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Reports are a Premium feature',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -383,7 +383,7 @@ class _PremiumLock extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Upgrade to see stock value, expiry trends, category breakdowns '
               'and export PDF reports.',
               textAlign: TextAlign.center,
