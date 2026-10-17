@@ -285,14 +285,14 @@
       <article class="dl">
         <div class="dl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.3l7.4-1v7.2H3zm8.4-1.2L21 2.8v8.7h-9.6zM3 12.5h7.4v7.2L3 18.7zm8.4 0H21v8.7l-9.6-1.3z"/></svg></div>
         <h3>Windows computer</h3>
-        <p class="req">Windows 10 or 11, 64-bit · 21 MB</p>
+        <p class="req">Windows 10 or 11, 64-bit · 20 MB</p>
         <a class="btn btn-navy" href="/downloads/Medikabiz-Setup.exe">Download for Windows</a>
         <p class="tip">Run the installer. If Windows shows "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>.</p>
       </article>
       <article class="dl">
         <div class="dl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.5-1.9c-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8A4.7 4.7 0 0 0 4.2 9.5c-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4a10 10 0 0 0 1.3-2.8 4.3 4.3 0 0 1-2.7-3.8zM14 5.5a4.3 4.3 0 0 0 1-3.1 4.4 4.4 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3 3.7 3.7 0 0 0 2.9-1.4z"/></svg></div>
         <h3>Mac</h3>
-        <p class="req">macOS 12 or newer · 35 MB</p>
+        <p class="req">macOS 12 or newer · 34 MB</p>
         <a class="btn btn-navy" href="/downloads/Medikabiz.dmg">Download for Mac</a>
         <p class="tip">Open the file and drag <b>Medikabiz</b> into your Applications folder.</p>
       </article>
