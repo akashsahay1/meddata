@@ -22,6 +22,7 @@ class InvoiceNormalizer
     public function normalize(array $raw): array
     {
         $items = [];
+        [$worked, $check] = [[], []];
         foreach (is_array($raw['items'] ?? null) ? $raw['items'] : [] as $row) {
             if (! is_array($row) || ($name = $this->text($row['product_name'] ?? null)) === null) {
                 continue;
@@ -43,6 +44,21 @@ class InvoiceNormalizer
                 'hsn' => $this->hsn($row['hsn'] ?? null),
                 'barcode' => $this->barcode($row['barcode'] ?? null),
             ];
+            $quantity = $this->quantityFromAmount(end($items), $this->money($row['amount'] ?? null));
+            if ($quantity > 0) {
+                $items[array_key_last($items)]['quantity'] = $quantity;
+                $worked[] = $name;
+            } elseif ($quantity === 0) {
+                $check[] = $name;
+            }
+        }
+
+        $notes = $this->text($raw['notes'] ?? null, 1000);
+        if ($worked !== []) {
+            $notes = trim(($notes ?? '').' Quantity worked out from the amount and rate for: '.implode(', ', $worked).'.');
+        }
+        if ($check !== []) {
+            $notes = trim(($notes ?? '').' Quantity × rate does not match the amount printed for: '.implode(', ', $check).'. Check them against the bill.');
         }
 
         return [
@@ -50,9 +66,45 @@ class InvoiceNormalizer
             'supplier_gstin' => $this->gstin($raw['supplier_gstin'] ?? null),
             'invoice_no' => $this->text($raw['invoice_no'] ?? null, 64),
             'invoice_date' => $this->date($raw['invoice_date'] ?? null),
-            'notes' => $this->text($raw['notes'] ?? null, 1000),
+            'notes' => $notes !== null ? mb_substr($notes, 0, 1000) : null,
             'items' => $items,
         ];
+    }
+
+    /**
+     * The quantity the line's printed amount stands for, when the quantity
+     * read doesn't match it: a handwritten tick over the quantity reads as
+     * an extra digit ("420" for 20), a faint one as nothing. The amount is
+     * qty × rate, with or without the discount and GST depending on the
+     * billing software; a whole number of packs from one of those is used.
+     * Null when the quantity fits or there is no amount and rate to check;
+     * 0 when nothing fits (a misread rate or amount: the reviewer is told).
+     */
+    private function quantityFromAmount(array $item, ?float $amount): ?int
+    {
+        $rate = $item['purchase_rate'];
+        if ($amount === null || $amount <= 0 || $rate === null || $rate <= 0) {
+            return null;
+        }
+        $less = 1 - ($item['discount_percent'] ?? 0) / 100;
+        $tax = 1 + ($item['gst_percent'] ?? 0) / 100;
+        $units = array_unique([$rate, $rate * $less, $rate * $tax, $rate * $less * $tax]);
+        $fits = fn (float $qty, float $unit) => abs($qty * $unit - $amount) <= max(0.5, $amount * 0.002);
+
+        $quantity = $item['quantity'];
+        foreach ($units as $unit) {
+            if ($quantity !== null && $fits($quantity, $unit)) {
+                return null;
+            }
+        }
+        foreach ($units as $unit) {
+            $packs = (int) round($amount / $unit);
+            if ($packs >= 1 && $fits($packs, $unit)) {
+                return $packs;
+            }
+        }
+
+        return 0;
     }
 
     /** Trimmed, single-spaced text; null when blank or a "n/a" placeholder. */

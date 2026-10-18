@@ -27,8 +27,12 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, intl, pdo_sqlite, sqlite3, zip, gd
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, zip, gd, imagick
           coverage: none
+
+      # Supplier-bill photos are read with Tesseract OCR (as on the server).
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-osd
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist

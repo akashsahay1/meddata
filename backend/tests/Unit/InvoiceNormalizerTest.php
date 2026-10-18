@@ -78,4 +78,23 @@ class InvoiceNormalizerTest extends TestCase
         $this->assertFalse(MedicineNameKey::same('Benadryl 100ml', 'Benadryl 50ml'));
         $this->assertFalse(MedicineNameKey::same('', ''));
     }
+
+    // A handwritten tick over the quantity read "20" as "420" and a faint one
+    // as nothing; the printed amount is qty × rate, so it tells the real one.
+    public function test_a_quantity_that_does_not_match_the_amount_is_worked_out_from_it(): void
+    {
+        $line = fn (array $over) => ['product_name' => 'ZEN RETARD 300', 'purchase_rate' => 38.6, 'discount_percent' => 4.7, 'gst_percent' => 5] + $over;
+        $read = (new InvoiceNormalizer)->normalize(['items' => [
+            $line(['quantity' => 420, 'amount' => 772]),               // tick read as a 4
+            $line(['quantity' => null, 'amount' => 772]),              // tick hid it
+            $line(['quantity' => 20, 'amount' => 772]),                // right already
+            $line(['quantity' => 10, 'amount' => 367.86]),             // amount after the 4.7% discount
+            $line(['quantity' => 7, 'amount' => 999]),                 // nothing fits: kept, flagged
+            $line(['quantity' => 3, 'amount' => null]),                // no amount: nothing to check
+        ]]);
+
+        $this->assertSame([20, 20, 20, 10, 7, 3], array_column($read['items'], 'quantity'));
+        $this->assertSame('Quantity worked out from the amount and rate for: ZEN RETARD 300, ZEN RETARD 300. '
+            .'Quantity × rate does not match the amount printed for: ZEN RETARD 300. Check them against the bill.', $read['notes']);
+    }
 }

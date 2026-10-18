@@ -17,8 +17,11 @@ use Throwable;
  * A PDF made by billing software carries its text: that text (PdfText) goes
  * to a text model, which only has to sort exact characters into columns:
  * every batch number right, a 48-line bill in ~15 s, a fifth of the cost.
- * A photo, or a PDF that is only a scan, goes to the vision model as images
- * (PdfToImages: one JPEG per page, at most 3 pages). Strict structured
+ * A photo, or a PDF that is only a scan (PdfToImages: one JPEG per page, at
+ * most 3 pages), is read with OCR (ImageText) and that text goes to the same
+ * text model: the vision model sees a photo shrunk to ~1000 px and guessed
+ * small print. Without OCR on the server the images go to the vision
+ * model. Strict structured
  * outputs (a JSON schema) keep the reply machine-readable; the result is
  * still validated and normalised, because a cut-off reply can break it.
  *
@@ -56,9 +59,10 @@ class GroqInvoiceReader
         - expiry_date, mfg_date: "YYYY-MM" when only month and year are printed ("06/27" is "2027-06"), "YYYY-MM-DD" for a full date.
         - quantity: billed quantity in packs. free_quantity: free/scheme packs ("10+2" means quantity 10, free_quantity 2), 0 when none.
         - mrp: MRP per pack. purchase_rate: the shop's rate per pack (Rate/PTR) before discount and GST.
-        - discount_percent: the line's discount as a percentage, null when none.
-        - gst_percent: the line's total GST rate (CGST + SGST, or IGST), e.g. 12.
+        - discount_percent: the line's discount as a percentage (a "Dis" or "Disc %" column), null when none.
+        - gst_percent: the line's total GST rate: IGST, or SGST + CGST added up (SGST 2.50 and CGST 2.50 make 5), e.g. 12. Bills that print the rates per line have them on every product line: fill them on every line.
         - hsn: the HSN code. barcode: only if a barcode number is printed for the line.
+        - amount: the line's amount as printed (usually the last column), null if none.
 
         Use "" for text and null for numbers that are not printed or that you cannot read with confidence.
         notes: one or two sentences on anything the reviewer should double-check (unreadable or cut-off parts, a missing page, totals that don't add up), or "" if none.
@@ -68,6 +72,7 @@ class GroqInvoiceReader
         private readonly InvoiceNormalizer $normalizer,
         private readonly PdfToImages $pdf,
         private readonly PdfText $pdfText,
+        private readonly ImageText $imageText,
     ) {}
 
     public function isConfigured(): bool
@@ -104,7 +109,7 @@ class GroqInvoiceReader
 
     /**
      * The chat completions request body: the PDF's own text when it has
-     * some, else the page images.
+     * some, else the pages' OCR text, else the page images.
      *
      * @throws InvoiceReadException when a PDF can't be turned into images
      */
@@ -124,6 +129,25 @@ class GroqInvoiceReader
         }
 
         $images = $mime === 'application/pdf' ? $this->pdf->convert($bytes) : [$bytes];
+
+        if ($this->imageText->available()) {
+            $pages = [];
+            foreach ($images as $image) {
+                // The vision model would only guess at a page OCR can't read.
+                $pages[] = $this->imageText->extract($image) ?? throw new InvoiceReadException('unreadable',
+                    'This photo is too unclear to read. Take it again flat, in good light, with the whole bill in the frame.');
+            }
+
+            return $this->request(
+                (string) config('services.groq.text_model', 'openai/gpt-oss-120b'),
+                (int) config('services.groq.text_max_tokens', 16384),
+                'The invoice below is OCR text of a photographed or scanned bill: one printed row per line, columns '
+                    .'separated by spaces, pages separated by form feeds. OCR misreads a few characters (S for 8, O for 0, '
+                    .'| or ! from ruled lines) and turns handwritten ticks beside a quantity into extra characters; the '
+                    .'amount and rate tell the real quantity. '.self::INSTRUCTIONS."\n\nINVOICE TEXT:\n".implode("\f", $pages),
+                ['reasoning_effort' => 'medium'],
+            );
+        }
 
         // The images go before the instructions (works best for vision).
         $content = array_map(fn (string $image) => [
@@ -181,6 +205,7 @@ class GroqInvoiceReader
                 'gst_percent' => $number,
                 'hsn' => $text,
                 'barcode' => $text,
+                'amount' => $number,
             ],
         ];
         $item['required'] = array_keys($item['properties']);

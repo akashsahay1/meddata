@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\EntitlementService;
 use App\Services\GroqInvoiceReader;
+use App\Services\ImageText;
 use App\Services\InvoiceProductMatcher;
 use App\Services\PdfText;
 use App\Services\PdfToImages;
@@ -42,6 +43,28 @@ class InvoiceScanApiTest extends TestCase
             'services.groq.model' => 'qwen/qwen3.8-27b',
             'services.groq.base_url' => 'https://api.groq.com/openai/v1',
         ]);
+        // As on a server without Tesseract (the vision model reads photos),
+        // whatever this machine has; fakeOcr() switches it on.
+        $this->fakeOcr(null, available: false);
+    }
+
+    /** OCR that reads [$text] off every photo (null: finds nothing readable). */
+    private function fakeOcr(?string $text, bool $available = true): void
+    {
+        $this->app->instance(ImageText::class, new class($text, $available) extends ImageText
+        {
+            public function __construct(private ?string $text, private bool $on) {}
+
+            public function available(): bool
+            {
+                return $this->on;
+            }
+
+            public function extract(string $image): ?string
+            {
+                return $this->text;
+            }
+        });
     }
 
     private function user(bool $trial = true): User
@@ -381,6 +404,46 @@ class InvoiceScanApiTest extends TestCase
                 && is_string($user) && str_ends_with($user, "INVOICE TEXT:\n".$text)
                 && $r['response_format']['json_schema']['strict'] === true;
         });
+    }
+
+    // A phone photo went to the vision model, which sees it shrunk to ~1000 px:
+    // it made up batch numbers, quantities and even medicines. OCR reads the
+    // photo at full size; the text model only sorts that text into columns.
+    public function test_a_photo_is_read_with_ocr_and_its_text_sorted_by_the_text_model(): void
+    {
+        Http::fake([self::GROQ => Http::response($this->reply($this->invoice()))]);
+        $text = "MAA AHORWA DRUG AGENCY  GST INVOICE  A001303\n31. 420 1*20 ZEN RETARD 300 INTAS K2601216 4/29 21069099 51.00 38.60 4.70 2.50 2.50 772.00\n";
+        $this->fakeOcr($text);
+
+        $scan = $this->scanFor($this->user());
+        $this->runJob($scan);
+
+        $this->assertSame('done', $scan->refresh()->status);
+        Http::assertSentCount(1);
+        Http::assertSent(function (HttpRequest $r) use ($text) {
+            $user = $r['messages'][1]['content'];
+
+            return $r['model'] === 'openai/gpt-oss-120b'
+                && $r['reasoning_effort'] === 'medium'
+                && is_string($user) && str_contains($user, 'OCR text of a photographed')
+                && str_ends_with($user, "INVOICE TEXT:\n".$text)
+                && in_array('amount', $r['response_format']['json_schema']['schema']['properties']['items']['items']['required'], true);
+        });
+    }
+
+    public function test_a_photo_ocr_cannot_read_is_refused_not_guessed(): void
+    {
+        Http::fake();
+        $this->fakeOcr(null);
+
+        $scan = $this->scanFor($this->user());
+        $this->runJob($scan);
+
+        $scan->refresh();
+        $this->assertSame('failed', $scan->status);
+        $this->assertSame('unreadable', $scan->error_code);
+        $this->assertStringContainsString('too unclear', $scan->error);
+        Http::assertNothingSent();
     }
 
     public function test_pdf_with_more_than_three_pages_is_refused_without_calling_the_api(): void
