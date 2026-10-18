@@ -19,6 +19,21 @@ class BarcodeScanScreen extends StatefulWidget {
 class _BarcodeScanScreenState extends State<BarcodeScanScreen> {
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
+    // Only the codes printed on medicine packs: with every format on, a
+    // small strip barcode was sometimes read as another format, wrongly.
+    formats: const <BarcodeFormat>[
+      BarcodeFormat.ean13,
+      BarcodeFormat.ean8,
+      BarcodeFormat.upcA,
+      BarcodeFormat.upcE,
+      BarcodeFormat.code128,
+      BarcodeFormat.code39,
+      BarcodeFormat.itf14,
+      BarcodeFormat.qrCode,
+      BarcodeFormat.dataMatrix,
+    ],
+    // Zooms in on a barcode too small to read from where the phone is held.
+    autoZoom: true,
   );
   bool _handled = false;
 

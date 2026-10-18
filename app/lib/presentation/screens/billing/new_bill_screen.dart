@@ -25,6 +25,7 @@ import '../../../theme/app_theme.dart';
 import '../accounts/accounts_widgets.dart' show parseRupees, rupeeInput;
 import '../accounts/party_picker.dart';
 import '../barcode_lookup.dart';
+import '../../../domain/barcode.dart';
 import 'bill_detail_screen.dart';
 import 'billing_widgets.dart';
 import 'shop_settings_screen.dart';
@@ -204,7 +205,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
         .where((ProductStock p) =>
             p.name.toLowerCase().contains(q) ||
             p.brand.toLowerCase().contains(q) ||
-            p.first.barcode.toLowerCase() == q)
+            (p.first.barcode.isNotEmpty && barcodeKey(p.first.barcode) == barcodeKey(q)))
         .take(8)
         .toList();
   }

@@ -71,6 +71,26 @@ void main() {
     expect(mp.productByBarcode('  '), isNull, reason: 'blank never matches a product without a barcode');
   });
 
+  // The QR / GS1 DataMatrix on a carton holds the strip's EAN with the batch
+  // and expiry, or a link with it: matched as a whole, it never found the
+  // medicine. A UPC-A and its EAN-13 (a leading 0) are the same product too.
+  test('productByBarcode finds the product from its QR, DataMatrix or UPC form', () async {
+    await mp.add(batch('Dolo 650', 10, inDays(200)).copyWith(barcode: '8901234567894'));
+    await mp.add(batch('Vicks', 10, inDays(200)).copyWith(barcode: '012345678905'));
+    await mp.add(batch('ORS', 10, inDays(200)));
+
+    for (final String scan in <String>[
+      '(01)08901234567894(17)270630(10)B21265',
+      '010890123456789417270630\u001d10B21265',
+      ']d2010890123456789417270630',
+      'https://id.gs1.org/01/08901234567894/10/B21265?17=270630',
+    ]) {
+      expect(mp.productByBarcode(scan)?.name, 'Dolo 650', reason: scan);
+    }
+    expect(mp.productByBarcode('0012345678905')?.name, 'Vicks');
+    expect(mp.productByBarcode('0000'), isNull, reason: 'no number left never matches a blank barcode');
+  });
+
   test('expiry alerts only count batches that still have stock', () async {
     await mp.add(batch('ORS', 0, inDays(-5), low: 0)); // expired but empty
     await mp.add(batch('ORS', 20, inDays(10), low: 0), allowDuplicate: true); // expiring

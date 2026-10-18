@@ -1,3 +1,4 @@
+import '../domain/barcode.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -84,13 +85,13 @@ class MedicineProvider extends ChangeNotifier {
     return null;
   }
 
-  /// The shop's product with this barcode, if any (exact match, ignoring
-  /// surrounding spaces and letter case).
+  /// The shop's product with this barcode, if any: also from the GS1 QR /
+  /// DataMatrix on its carton, and a UPC-A as its EAN-13 ([barcodeKey]).
   ProductStock? productByBarcode(String code) {
-    final String c = code.trim().toLowerCase();
+    final String c = barcodeKey(code);
     if (c.isEmpty) return null;
     for (final ProductStock p in _products) {
-      if (p.first.barcode.trim().toLowerCase() == c) return p;
+      if (barcodeKey(p.first.barcode) == c) return p;
     }
     return null;
   }

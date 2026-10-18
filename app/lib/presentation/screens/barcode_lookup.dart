@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/platform.dart';
+import '../../domain/barcode.dart';
 import '../../domain/product_stock.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
@@ -9,7 +10,8 @@ import '../../state/medicine_provider.dart';
 import 'add_edit_medicine_screen.dart';
 import 'barcode_scan_screen.dart';
 import 'product_detail_screen.dart';
-import 'upgrade_screen.dart';
+import 'upgrade_screen.dart';
+
 import '../widgets/adaptive_layout.dart';
 
 /// Get a barcode from the user: the camera on phones, a small input dialog on
@@ -20,8 +22,9 @@ Future<String?> readBarcode(BuildContext context) async {
           AdaptiveLayout.route<String>(context, builder: (_) => const BarcodeScanScreen()))
       : await showDialog<String>(
           context: context, builder: (_) => const _BarcodeInputDialog());
-  final String trimmed = code?.trim() ?? '';
-  return trimmed.isEmpty ? null : trimmed;
+  // The GTIN inside a carton's QR / DataMatrix, not the whole batch+expiry string.
+  final String scanned = scannedBarcode(code ?? '');
+  return scanned.isEmpty ? null : scanned;
 }
 
 /// Scan, then open what the barcode belongs to: the shop's own product first,
