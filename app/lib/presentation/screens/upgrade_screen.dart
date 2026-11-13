@@ -40,7 +40,7 @@ class UpgradeScreen extends StatelessWidget {
                 child: _TrialPill(daysLeft: s.trialDaysLeft),
               ),
             const SizedBox(height: 4),
-            // ---- Plans / coupon / CTA (logic-owning SubscribeView) --------
+            // ---- Plans / CTA (logic-owning SubscribeView) ------------------
             Expanded(
               child: SubscribeView(
                 onUnlocked: () => Navigator.of(context).maybePop(),

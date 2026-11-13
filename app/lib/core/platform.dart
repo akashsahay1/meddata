@@ -18,9 +18,10 @@ class AppPlatform {
   static bool get supportsCamera =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
-  /// The in-app Razorpay checkout (a WebView) works on phones only; desktop
-  /// pays in the browser.
-  static bool get supportsInAppCheckout => supportsCamera;
+  /// Plans are bought with Google Play Billing, so only in the Android app.
+  /// The Windows and Mac apps use the plan bought on the phone (it belongs
+  /// to the account).
+  static bool get supportsPlayBilling => !kIsWeb && Platform.isAndroid;
 
   /// Human-readable platform name (support messages, device list).
   static String get name {

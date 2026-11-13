@@ -31,7 +31,6 @@ dependencies:
   # Notifications & background checks.
   flutter_local_notifications: ^22.0.1
   timezone: ^0.11.1
-  # Payments (Razorpay — replaces Google Play Billing per requirements).
   # Enhancements.
   mobile_scanner: ^7.2.0
   csv: ^8.0.0
@@ -48,7 +47,6 @@ dependencies:
   http: ^1.2.2
 
   # Runtime permissions (camera for barcode scan).
-  webview_flutter: ^4.14.1
   url_launcher: ^6.3.2
   app_settings: ^9.0.0
   image_picker: ^1.2.3
@@ -58,6 +56,11 @@ dependencies:
   # Auth token storage (Keychain / Android Keystore / Windows Credential
   # Manager). The Windows build needs Visual Studio's "C++ ATL" component.
   flutter_secure_storage: ^11.2.0
+  # Plans are bought with Google Play Billing (Android). crypto makes the
+  # account id Play keeps with a purchase (same as the server).
+  in_app_purchase: ^3.3.1
+  in_app_purchase_android: ^0.5.5
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

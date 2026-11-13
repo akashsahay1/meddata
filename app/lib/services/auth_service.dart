@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'image_downscale.dart';
 import 'settings_service.dart';
+import 'subscription_service.dart';
 
 /// Where the Bearer token is kept. The token is as good as the password, so
 /// it goes in the platform's secure store, not plain shared_preferences.
@@ -164,10 +165,7 @@ class AuthService extends ChangeNotifier {
 
   void _applyEntitlement(Map<String, dynamic>? ent) {
     if (ent == null) return;
-    final String? source = ent['source'] as String?;
-    final bool paid =
-        source == 'razorpay' || source == 'manual' || source == 'coupon';
-    _settings.setPremium(paid && (ent['premium'] as bool? ?? false));
+    _settings.setPremium(SubscriptionService.isPaid(ent));
     final dynamic te = ent['trial_ends_at'];
     if (te is String && te.isNotEmpty) {
       _settings.setTrialEndsAt(DateTime.tryParse(te)?.toLocal());

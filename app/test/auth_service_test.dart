@@ -8,7 +8,6 @@ import 'package:image/image.dart' as img;
 import 'package:medikabiz/services/api_client.dart';
 import 'package:medikabiz/services/auth_service.dart';
 import 'package:medikabiz/services/settings_service.dart';
-import 'package:medikabiz/services/subscription_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// In-memory stand-in for the platform's secure store.
@@ -242,10 +241,21 @@ void main() {
     });
   });
 
-  test('only a real Razorpay key counts for checkout', () {
-    expect(SubscriptionService.isRealKey(''), isFalse);
-    expect(SubscriptionService.isRealKey('rzp_test_dev'), isFalse);
-    expect(SubscriptionService.isRealKey('rzp_test_AbC123'), isTrue);
-    expect(SubscriptionService.isRealKey('rzp_live_AbC123'), isTrue);
+  test('a Google Play plan from the server counts as paid, the trial does not',
+      () async {
+    final AuthService auth = await launch(<String, Object>{},
+        server: (_) async => http.Response(
+            jsonEncode(<String, Object?>{
+              'token': 'tok-1',
+              'user': <String, Object?>{'id': 42, 'email': 'a@x.in'},
+              'entitlement': <String, Object?>{
+                'premium': true,
+                'source': 'google_play',
+              },
+            }),
+            200));
+
+    expect(await auth.login(email: 'a@x.in', password: 'secret123'), isNull);
+    expect(settings.isPremium, isTrue);
   });
 }

@@ -1,35 +1,84 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/models/subscription_plan.dart';
 import 'api_client.dart';
+import 'play_store.dart';
 import 'settings_service.dart';
 
-/// Talks to the Laravel backend for the trial, plans, coupons and Razorpay
-/// order/verify flow. The Razorpay checkout UI itself lives in the paywall
-/// screen (needs widget lifecycle); this service only does the API calls and
-/// keeps the cached entitlement (premium + trial) in SettingsService.
+/// What happened to a purchase, for the paywall to show.
+enum BillingOutcome { unlocked, pending, canceled, failed }
+
+class BillingEvent {
+  const BillingEvent(this.outcome, [this.message]);
+
+  final BillingOutcome outcome;
+  final String? message;
+}
+
+/// The trial, the plans and Google Play Billing. Every purchase from the
+/// store is sent to the server, which checks it with Google before the plan
+/// unlocks; only then is it completed (acknowledged) in the store. A purchase
+/// the server could not check yet stays unfinished, and the store hands it
+/// back the next time the app starts.
 class SubscriptionService extends ChangeNotifier {
-  /// Key id the server sends when it has no Razorpay keys (its dev fallback,
-  /// local only): there is nothing real to pay with then.
-  static const String devKeyId = 'rzp_test_dev';
-
-  /// Whether [keyId] is a real Razorpay key (neither missing nor [devKeyId]).
-  static bool isRealKey(String keyId) => keyId.isNotEmpty && keyId != devKeyId;
-
   final SettingsService _settings;
   final ApiClient _api;
   final String deviceId;
 
-  String razorpayKeyId = '';
+  /// Google Play on Android; null where plans are bought elsewhere (the
+  /// Windows and Mac apps use the plan bought on the phone).
+  final AppStore? store;
+
   int trialDays = 7;
 
-  /// Supplies the current auth Bearer token. The trial/entitlement endpoints
-  /// are user-scoped now, so they require a token; wired from AuthService in
-  /// main.dart. Returns null when the user is not logged in.
+  /// The auth Bearer token (wired from AuthService in main.dart).
   String? Function()? tokenProvider;
 
-  SubscriptionService(this._settings, this.deviceId, [ApiClient? api])
+  /// The signed-in account's server id (wired from AuthService).
+  String? Function()? userIdProvider;
+
+  final StreamController<BillingEvent> _events =
+      StreamController<BillingEvent>.broadcast();
+  StreamSubscription<List<StorePurchase>>? _purchases;
+
+  SubscriptionService(this._settings, this.deviceId,
+      [ApiClient? api, this.store])
       : _api = api ?? ApiClient();
+
+  /// Purchase results, for the paywall.
+  Stream<BillingEvent> get events => _events.stream;
+
+  /// Whether plans can be bought in this app (Google Play on Android).
+  bool get canBuy => store != null;
+
+  /// Whether an entitlement from the server is a paid plan (not the trial).
+  static bool isPaid(Map<String, dynamic> ent) =>
+      (ent['premium'] as bool? ?? false) &&
+      ent['source'] is String &&
+      ent['source'] != 'trial';
+
+  /// The id passed to Google Play with a purchase, so the server only lets
+  /// the account that bought a plan use it. Same as the server's
+  /// GooglePlayVerifier::accountId.
+  static String accountId(String userId) =>
+      sha256.convert(utf8.encode('medikabiz:$userId')).toString();
+
+  /// Starts listening to the store. Call once at startup: Play hands back
+  /// purchases left unfinished last time as soon as someone listens.
+  void start() {
+    _purchases ??= store?.purchases.listen(_onPurchases);
+  }
+
+  @override
+  void dispose() {
+    _purchases?.cancel();
+    _events.close();
+    super.dispose();
+  }
 
   /// Register/refresh the trial and pull the current entitlement, then cache it.
   Future<void> refresh() async {
@@ -49,12 +98,9 @@ class SubscriptionService extends ChangeNotifier {
     final Map<String, dynamic>? ent =
         await _api.fetchEntitlement(deviceId, token: token);
     if (ent != null) {
-      final bool paid = (ent['source'] as String?) == 'razorpay' ||
-          (ent['source'] as String?) == 'manual' ||
-          (ent['source'] as String?) == 'coupon';
       // Cache "paid premium" separately from trial so the lock logic is correct
       // even offline (trial handled locally by trialEndsAt).
-      await _settings.setPremium(paid && (ent['premium'] as bool? ?? false));
+      await _settings.setPremium(isPaid(ent));
       final DateTime? tEnds = _parseDate(ent['trial_ends_at']);
       if (tEnds != null) await _settings.setTrialEndsAt(tEnds);
     }
@@ -64,7 +110,6 @@ class SubscriptionService extends ChangeNotifier {
   Future<List<SubscriptionPlan>> fetchPlans() async {
     final Map<String, dynamic>? config = await _api.fetchConfig();
     if (config == null) return <SubscriptionPlan>[];
-    razorpayKeyId = (config['razorpay_key_id'] as String?) ?? '';
     trialDays = (config['trial_days'] as num?)?.toInt() ?? 7;
     final List<dynamic> plans = config['plans'] as List<dynamic>? ?? <dynamic>[];
     return plans
@@ -74,43 +119,118 @@ class SubscriptionService extends ChangeNotifier {
         .toList();
   }
 
-  Future<Map<String, dynamic>?> validateCoupon(String code, int planId) =>
-      _api.validateCoupon(
-          code: code, planId: planId, token: tokenProvider?.call());
+  /// The store's products for [plans], by product id. Empty when the store
+  /// can't be reached (no Google Play on this phone).
+  Future<Map<String, StoreProduct>> storeProducts(
+      List<SubscriptionPlan> plans) async {
+    final AppStore? s = store;
+    if (s == null || !await s.isAvailable()) return <String, StoreProduct>{};
+    return s.products(plans.map((SubscriptionPlan p) => p.productId).toSet());
+  }
 
-  Future<({int status, Map<String, dynamic>? body})> createOrder(
-          int planId, String? couponCode,
-          {String? token}) =>
-      _api.createOrder(
-          deviceId: deviceId,
-          planId: planId,
-          couponCode: couponCode,
-          token: token);
+  /// Opens Google Play's payment sheet for [product]. Returns a message when
+  /// it can't; the result arrives later on [events].
+  Future<String?> buy(StoreProduct product) async {
+    final AppStore? s = store;
+    if (s == null) return 'Plans are bought in the Android app.';
+    final String? userId = userIdProvider?.call();
+    if (userId == null || userId.isEmpty) {
+      return 'Sign out and sign in again, then subscribe.';
+    }
+    try {
+      final bool opened = await s.buy(product, accountId: accountId(userId));
+      return opened ? null : 'Google Play could not start the payment.';
+    } catch (e) {
+      debugPrint('[Billing] buy failed: $e');
+      return 'Google Play could not start the payment.';
+    }
+  }
 
-  /// Verify a completed Razorpay payment; on success caches premium locally.
-  Future<bool> verifyPayment({
-    required int planId,
-    required String orderId,
-    required String paymentId,
-    required String signature,
-    String? couponCode,
-    String? token,
-  }) async {
-    final Map<String, dynamic>? res = await _api.verifyPayment(
+  /// Asks Google Play for this Google account's plans (a new phone, or the
+  /// app installed again); they arrive on the purchase stream.
+  Future<void> restore() async => store?.restore();
+
+  Future<void> _onPurchases(List<StorePurchase> purchases) async {
+    for (final StorePurchase p in purchases) {
+      switch (p.status) {
+        case StorePurchaseStatus.pending:
+          _emit(BillingOutcome.pending,
+              'Payment pending. Your plan starts once Google Play confirms it.');
+        case StorePurchaseStatus.canceled:
+          await _complete(p);
+          _emit(BillingOutcome.canceled, 'Payment cancelled. You have not been charged.');
+        case StorePurchaseStatus.error:
+          await _complete(p);
+          _emit(BillingOutcome.failed, 'Payment failed. You have not been charged.');
+        case StorePurchaseStatus.purchased:
+        case StorePurchaseStatus.restored:
+          await _verify(p);
+      }
+    }
+  }
+
+  /// Sends [p] to the server, which checks it with Google.
+  Future<void> _verify(StorePurchase p) async {
+    final bool restored = p.status == StorePurchaseStatus.restored;
+    final String? token = tokenProvider?.call();
+    // Signed out: left unfinished, so Play hands it back after sign-in.
+    if (token == null || token.isEmpty) return;
+
+    final ({int status, Map<String, dynamic>? body}) r =
+        await _api.verifyPlayPurchase(
+      productId: p.productId,
+      purchaseToken: p.token,
       deviceId: deviceId,
-      planId: planId,
-      orderId: orderId,
-      paymentId: paymentId,
-      signature: signature,
-      couponCode: couponCode,
       token: token,
     );
-    final bool ok = (res?['premium'] as bool?) ?? false;
-    if (ok) {
-      await _settings.setPremium(true);
+    final Map<String, dynamic>? body = r.body;
+    if (r.status == 200 && body != null) {
+      final bool paid = isPaid(body);
+      await _settings.setPremium(paid);
+      await _complete(p);
       notifyListeners();
+      if (paid) {
+        _emit(BillingOutcome.unlocked, restored
+            ? 'Your plan is restored.'
+            : 'Thank you! Medikabiz Pro is unlocked.');
+      } else if (restored) {
+        _emit(BillingOutcome.failed, 'That plan has ended. Choose a plan to continue.');
+      }
+      return;
     }
-    return ok;
+    if (r.status == 202) {
+      _emit(BillingOutcome.pending,
+          'Payment pending. Your plan starts once Google Play confirms it.');
+      return;
+    }
+    if (r.status == 403) {
+      _emit(BillingOutcome.failed, restored
+          ? 'The plan on this Google account belongs to another Medikabiz login.'
+          : 'This purchase belongs to another Medikabiz login.');
+      return;
+    }
+    if (r.status == 422) {
+      _emit(BillingOutcome.failed,
+          'Google Play could not confirm this payment. If you were charged, contact us.');
+      return;
+    }
+    // Offline or the server/Google is down: Play keeps the purchase and hands
+    // it back next time, so nothing is lost.
+    _emit(BillingOutcome.failed,
+        'Your payment is safe, but we could not confirm it yet. Open the app again with internet.');
+  }
+
+  Future<void> _complete(StorePurchase p) async {
+    if (!p.needsCompleting) return;
+    try {
+      await store?.complete(p);
+    } catch (e) {
+      debugPrint('[Billing] complete failed: $e');
+    }
+  }
+
+  void _emit(BillingOutcome outcome, String message) {
+    if (!_events.isClosed) _events.add(BillingEvent(outcome, message));
   }
 
   DateTime? _parseDate(dynamic v) {

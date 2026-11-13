@@ -14,6 +14,7 @@ import 'data/db/database_helper.dart';
 import 'services/auth_service.dart';
 import 'services/device_id.dart';
 import 'services/notification_service.dart';
+import 'services/play_store.dart';
 import 'services/settings_service.dart';
 import 'services/subscription_service.dart';
 import 'state/medicine_provider.dart';
@@ -49,10 +50,15 @@ Future<void> main() async {
   final SubscriptionService subscription = SubscriptionService(
     settings,
     deviceId,
+    null,
+    AppPlatform.supportsPlayBilling ? PlayStore() : null,
   );
-  // The trial/entitlement/coupon endpoints are user-scoped and require the
+  // The trial/entitlement/purchase endpoints are user-scoped and require the
   // auth token; supply it from AuthService.
   subscription.tokenProvider = () => auth.token;
+  subscription.userIdProvider = () => auth.userId;
+  // Listen to Google Play now: it hands back purchases left unfinished.
+  subscription.start();
 
   // Inventory is shared by all of the shop's devices through the server.
   final MedicineProvider medicines = MedicineProvider()..load();

@@ -10,15 +10,9 @@
 -keepattributes Signature
 -keepattributes *Annotation*
 
-# Razorpay payments — keep SDK classes and annotations (per Razorpay docs).
--keep class com.razorpay.** { *; }
--keep class proguard.annotation.** { *; }
+# Google Play Billing ships its own consumer rules; keep signatures for
+# the plugin's generated message classes.
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
--dontwarn com.razorpay.**
--optimizations !method/inlining/*
--keepclasseswithmembers class * {
-    public void onPayment*(...);
-}
 
 # WorkManager (background expiry checks).
 -keep class androidx.work.** { *; }

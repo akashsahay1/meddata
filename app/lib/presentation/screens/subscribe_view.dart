@@ -1,24 +1,25 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/formatters.dart';
-import '../../core/platform.dart';
 import '../../data/models/subscription_plan.dart';
-import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
+import '../../services/play_store.dart';
 import '../../services/settings_service.dart';
 import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
-import 'razorpay_checkout_screen.dart';
 
-/// The subscribe / paywall content: plans from the backend, coupon apply, and
-/// Razorpay checkout. Shared by the (dismissible) UpgradeScreen and the
-/// (non-dismissible) LockScreen. Calls [onUnlocked] after a verified payment.
+/// The subscribe / paywall content, shared by the (dismissible) UpgradeScreen
+/// and the (non-dismissible) LockScreen. Calls [onUnlocked] once a plan is
+/// active.
+///
+/// Android: plans are bought with Google Play Billing, at Play's prices.
+/// Windows / Mac: there is nothing to buy here; the plan bought in the
+/// Android app belongs to the account, so the screen says so and checks.
 class SubscribeView extends StatefulWidget {
   final VoidCallback? onUnlocked;
   const SubscribeView({super.key, this.onUnlocked});
@@ -28,18 +29,22 @@ class SubscribeView extends StatefulWidget {
 }
 
 class _SubscribeViewState extends State<SubscribeView> {
-  static const String _paymentsUnavailable =
-      'Payments are not available right now. Please try again later.';
-
-  final TextEditingController _coupon = TextEditingController();
+  /// Google Play's page for managing this app's subscriptions.
+  static Uri playSubscriptions(String? productId) => Uri.https(
+        'play.google.com',
+        '/store/account/subscriptions',
+        <String, String>{
+          'package': 'com.medikabiz.app',
+          'sku': ?productId,
+        },
+      );
 
   List<SubscriptionPlan> _plans = <SubscriptionPlan>[];
+  Map<String, StoreProduct> _products = <String, StoreProduct>{};
   bool _loading = true;
   bool _busy = false;
-
   SubscriptionPlan? _selected;
-  Map<String, dynamic>? _couponResult; // {valid, discount, final_amount, message}
-  String? _couponApplied;
+  StreamSubscription<BillingEvent>? _events;
 
   /// Fallback feature checklist for plans that ship without their own list.
   static const List<String> _defaultFeatures = <String>[
@@ -51,24 +56,37 @@ class _SubscribeViewState extends State<SubscribeView> {
     'Priority support',
   ];
 
+  SubscriptionService get _sub => context.read<SubscriptionService>();
+
   @override
   void initState() {
     super.initState();
+    _events = context.read<SubscriptionService>().events.listen(_onEvent);
     _loadPlans();
   }
 
   @override
   void dispose() {
-    _coupon.dispose();
+    _events?.cancel();
     super.dispose();
   }
 
   Future<void> _loadPlans() async {
-    final SubscriptionService sub = context.read<SubscriptionService>();
-    final List<SubscriptionPlan> plans = await sub.fetchPlans();
+    setState(() => _loading = true);
+    final SubscriptionService sub = _sub;
+    List<SubscriptionPlan> plans = await sub.fetchPlans();
+    Map<String, StoreProduct> products = <String, StoreProduct>{};
+    if (sub.canBuy && plans.isNotEmpty) {
+      products = await sub.storeProducts(plans);
+      // Only what Google Play actually sells can be bought.
+      plans = plans
+          .where((SubscriptionPlan p) => products.containsKey(p.productId))
+          .toList();
+    }
     if (!mounted) return;
     setState(() {
       _plans = plans;
+      _products = products;
       _selected = plans.isEmpty
           ? null
           : plans.firstWhere((SubscriptionPlan p) => p.isBestValue,
@@ -77,217 +95,54 @@ class _SubscribeViewState extends State<SubscribeView> {
     });
   }
 
-  double get _payable {
-    if (_selected == null) return 0;
-    if (_couponResult != null && (_couponResult!['valid'] as bool? ?? false)) {
-      return ((_couponResult!['final_amount'] as num?) ?? _selected!.price)
-          .toDouble();
-    }
-    return _selected!.price;
-  }
-
-  Future<void> _applyCoupon() async {
-    if (_selected == null || _coupon.text.trim().isEmpty) return;
-    setState(() => _busy = true);
-    final SubscriptionService sub = context.read<SubscriptionService>();
-    final Map<String, dynamic>? res =
-        await sub.validateCoupon(_coupon.text.trim(), _selected!.id);
+  void _onEvent(BillingEvent e) {
     if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _couponResult = res;
-      _couponApplied = (res?['valid'] as bool? ?? false)
-          ? _coupon.text.trim().toUpperCase()
-          : null;
-    });
-    _snack(res == null
-        ? 'Could not validate coupon (offline?)'
-        : (res['message'] as String?) ??
-            ((res['valid'] as bool? ?? false) ? 'Coupon applied' : 'Invalid coupon'));
+    setState(() => _busy = e.outcome == BillingOutcome.pending);
+    if (e.message != null) _snack(e.message!);
+    if (e.outcome == BillingOutcome.unlocked) widget.onUnlocked?.call();
   }
 
   Future<void> _subscribe() async {
-    final SubscriptionPlan? plan = _selected;
-    if (plan == null) return;
+    final StoreProduct? product =
+        _selected == null ? null : _products[_selected!.productId];
+    if (product == null) return;
     setState(() => _busy = true);
-    final SubscriptionService sub = context.read<SubscriptionService>();
-    final String? token = context.read<AuthService>().token;
-
-    final ({int status, Map<String, dynamic>? body}) created =
-        await sub.createOrder(plan.id, _couponApplied, token: token);
+    final String? error = await _sub.buy(product);
     if (!mounted) return;
-    final Map<String, dynamic>? order =
-        created.status >= 200 && created.status < 300 ? created.body : null;
-    if (order == null) {
-      setState(() => _busy = false);
-      _snack(created.status == 503
-          ? _paymentsUnavailable
-          : 'Could not start payment. Check your connection and try again.');
-      return;
-    }
-
-    final String keyId = (order['key_id'] as String?) ?? sub.razorpayKeyId;
-    final String orderId = (order['order_id'] as String?) ?? '';
-    final int amountPaise = (order['amount'] as num?)?.toInt() ?? 0;
-
-    // No real key: the server has no Razorpay keys and runs its dev fallback.
-    // Only a debug build may then fake the payment (test mode). A release
-    // build never does, whatever the server sends: payments are unavailable.
-    if (!SubscriptionService.isRealKey(keyId)) {
-      if (kDebugMode) {
-        await _payInTestMode(sub, plan, orderId, token);
-      } else {
-        setState(() => _busy = false);
-        _snack(_paymentsUnavailable);
-      }
-      return;
-    }
-
-    // Desktop has no in-app checkout: pay in the browser; the server
-    // verifies the payment and activates the plan, we just wait for it.
-    if (!AppPlatform.supportsInAppCheckout) {
-      await _payInBrowser(orderId);
-      return;
-    }
-
-    // Real keys: open Razorpay Standard Checkout inside a WebView. It pops a
-    // {paymentId, orderId, signature} map on success, or null when the payment
-    // failed / the modal was dismissed / the user closed the screen.
-    final Map<String, String>? result =
-        await Navigator.of(context).push<Map<String, String>>(
-      MaterialPageRoute<Map<String, String>>(
-        builder: (BuildContext context) => RazorpayCheckoutScreen(
-          keyId: keyId,
-          orderId: orderId,
-          amountPaise: amountPaise,
-          description: plan.name,
-          prefillEmail: context.read<AuthService>().email ?? '',
-        ),
-      ),
-    );
-    if (!mounted) return;
-
-    if (result == null) {
-      setState(() => _busy = false);
-      _snack('Payment cancelled. You have not been charged.');
-      return;
-    }
-    if (result.containsKey('error')) {
-      setState(() => _busy = false);
-      _snack('Payment failed: ${result['error']}');
-      return;
-    }
-
-    final bool ok = await sub.verifyPayment(
-      planId: plan.id,
-      orderId: result['orderId'] ?? orderId,
-      paymentId: result['paymentId'] ?? '',
-      signature: result['signature'] ?? '',
-      couponCode: _couponApplied,
-      token: token,
-    );
-    if (!mounted) return;
+    // The result comes later, as a BillingEvent.
     setState(() => _busy = false);
-    if (ok) {
-      await context.read<AuthService>().refreshMe();
-      if (!mounted) return;
-      _snack('Payment successful. Premium unlocked.');
-      widget.onUnlocked?.call();
-    } else {
-      _snack('Payment could not be verified. If money was deducted, contact support.');
-    }
+    if (error != null) _snack(error);
   }
 
-  /// Debug builds only: completes [orderId] without Razorpay. Only a server
-  /// in its local/testing environment with no keys accepts this.
-  Future<void> _payInTestMode(SubscriptionService sub, SubscriptionPlan plan,
-      String orderId, String? token) async {
-    final bool ok = await sub.verifyPayment(
-      planId: plan.id,
-      orderId: orderId,
-      paymentId: 'pay_dev_${DateTime.now().millisecondsSinceEpoch}',
-      signature: 'dev',
-      couponCode: _couponApplied,
-      token: token,
-    );
+  Future<void> _restore() async {
+    setState(() => _busy = true);
+    await _sub.restore();
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok) {
-      await context.read<AuthService>().refreshMe();
-      if (!mounted) return;
-      _snack('Payment successful (test mode). Premium unlocked.');
-      widget.onUnlocked?.call();
-    } else {
-      _snack('Test payment could not be verified.');
-    }
   }
 
-  /// Opens the browser checkout for [orderId] and waits (polling the
-  /// account) until the server reports the plan active, or the user stops.
-  Future<void> _payInBrowser(String orderId) async {
+  /// Windows / Mac: re-reads the account's plan from the server.
+  Future<void> _checkPlan() async {
+    setState(() => _busy = true);
     final AuthService auth = context.read<AuthService>();
     final SettingsService settings = context.read<SettingsService>();
-    final Uri url = Uri.parse('${ApiClient.baseUrl}/pay/$orderId');
-    bool opened = false;
-    try {
-      opened = await launchUrl(url, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      debugPrint('[Pay] could not open browser: $e');
-    }
-    if (!mounted) return;
-    if (!opened) {
-      setState(() => _busy = false);
-      _snack('Could not open the browser. Please try again.');
-      return;
-    }
-
-    bool done = false;
-    Timer? poll;
-    Future<void> check() async {
-      await auth.refreshMe();
-      if (settings.isPremium && !done) {
-        done = true;
-        poll?.cancel();
-        if (mounted) Navigator.of(context, rootNavigator: true).pop(true);
-      }
-    }
-
-    poll = Timer.periodic(const Duration(seconds: 4), (_) => check());
-    final bool? paid = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Complete payment in your browser'),
-        content: const Row(
-          children: <Widget>[
-            SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
-            SizedBox(width: 14),
-            Expanded(
-              child: Text('A Razorpay page has opened in your browser. '
-                  'This window unlocks by itself once the payment is done.'),
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => launchUrl(url, mode: LaunchMode.externalApplication),
-            child: const Text('Open page again'),
-          ),
-          ElevatedButton(onPressed: check, child: const Text("I've paid — check now")),
-        ],
-      ),
-    );
-    done = true;
-    poll.cancel();
+    await auth.refreshMe();
     if (!mounted) return;
     setState(() => _busy = false);
-    if (paid == true) {
-      _snack('Payment successful. Premium unlocked.');
+    if (settings.isPremium) {
+      _snack('Medikabiz Pro is active.');
       widget.onUnlocked?.call();
+    } else {
+      _snack('No plan yet for ${auth.email ?? 'this account'}.');
+    }
+  }
+
+  Future<void> _managePlan() async {
+    try {
+      await launchUrl(playSubscriptions(_selected?.productId),
+          mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('[Billing] could not open Google Play: $e');
     }
   }
 
@@ -299,28 +154,24 @@ class _SubscribeViewState extends State<SubscribeView> {
 
   void _selectPlan(SubscriptionPlan p) {
     if (p == _selected) return;
-    final bool hadCoupon = _couponApplied != null;
-    setState(() {
-      _selected = p;
-      // A coupon is checked per plan: drop the old discount, then apply the
-      // same code to the new plan (the owner shouldn't have to notice and
-      // type it again).
-      _couponResult = null;
-      _couponApplied = null;
-    });
-    if (hadCoupon && _coupon.text.trim().isNotEmpty) _applyCoupon();
+    setState(() => _selected = p);
   }
+
+  /// Play's own price on Android; the server's list price elsewhere.
+  String _price(SubscriptionPlan plan, String cur) =>
+      _products[plan.productId]?.price ?? Fmt.money(plan.price, symbol: cur);
 
   @override
   Widget build(BuildContext context) {
     final SettingsService settings = context.watch<SettingsService>();
     final String cur = settings.currency;
+    final bool canBuy = _sub.canBuy;
 
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (_plans.isEmpty) {
-      return _errorState();
+      return _errorState(canBuy);
     }
 
     final SubscriptionPlan? plan = _selected;
@@ -339,24 +190,57 @@ class _SubscribeViewState extends State<SubscribeView> {
               ],
               if (plan != null) _proCard(plan, cur),
               const SizedBox(height: 16),
-              _couponField(),
-              const SizedBox(height: 16),
-              Text(
-                'Payments are processed securely by Razorpay. Your medicine '
-                'data always stays on your device.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.muted,
+              if (!canBuy) _buyOnPhoneCard(context),
+              if (canBuy)
+                Text(
+                  'Paid through Google Play. Cancel any time in the Play '
+                  'Store. Your plan works on all your devices.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.muted,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
-        _bottomBar(cur),
+        _bottomBar(settings, canBuy),
       ],
+    );
+  }
+
+  /// Windows / Mac: where to buy, and that the plan then works here too.
+  Widget _buyOnPhoneCard(BuildContext context) {
+    final String? email = context.read<AuthService>().email;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadii.input),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(Icons.phone_android, color: AppColors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Subscribe in the Medikabiz app on your Android phone, from '
+              'Google Play${email == null ? '' : ', signed in as $email'}. '
+              'Your plan then works on this computer too.',
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+                color: AppColors.ink,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -547,13 +431,20 @@ class _SubscribeViewState extends State<SubscribeView> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(
-                Fmt.money(plan.price, symbol: cur),
-                style: const TextStyle(
-                  fontSize: 38,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.8,
-                  color: Colors.white,
+              // Play's price can be long ("₹1,099.00"): shrink, don't overflow.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _price(plan, cur),
+                    style: const TextStyle(
+                      fontSize: 38,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -633,77 +524,49 @@ class _SubscribeViewState extends State<SubscribeView> {
     );
   }
 
-  // -- Coupon ----------------------------------------------------------------
-
-  Widget _couponField() {
-    final bool applied = _couponApplied != null;
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: <Widget>[
-          const SizedBox(width: 8),
-          Icon(
-            Icons.local_offer_outlined,
-            size: 18,
-            color: applied ? AppColors.statusGreen : AppColors.muted,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _coupon,
-              textCapitalization: TextCapitalization.characters,
-              enabled: !applied,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
-              decoration: const InputDecoration(
-                isCollapsed: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                hintText: 'Have a coupon code?',
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          applied
-              ? TextButton(
-                  onPressed: () => setState(() {
-                    _couponApplied = null;
-                    _couponResult = null;
-                    _coupon.clear();
-                  }),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.statusGreen,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  child: const Text('Applied'),
-                )
-              : TextButton(
-                  onPressed: _busy ? null : _applyCoupon,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  child: const Text('Apply'),
-                ),
-        ],
-      ),
-    );
-  }
-
   // -- Sticky bottom bar -----------------------------------------------------
 
-  Widget _bottomBar(String cur) {
+  Widget _bottomBar(SettingsService settings, bool canBuy) {
+    final String cur = settings.currency;
+    final Widget spinner = const SizedBox(
+      height: 22,
+      width: 22,
+      child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+    );
+    final List<Widget> buttons;
+    if (!canBuy) {
+      buttons = <Widget>[
+        ElevatedButton(
+          onPressed: _busy ? null : _checkPlan,
+          child: _busy ? spinner : const Text("I've subscribed, check now"),
+        ),
+      ];
+    } else if (settings.isPremium) {
+      // Already paid: changing or cancelling the plan happens in Play.
+      buttons = <Widget>[
+        ElevatedButton(
+          onPressed: _managePlan,
+          child: const Text('Manage in Google Play'),
+        ),
+      ];
+    } else {
+      final SubscriptionPlan? plan = _selected;
+      buttons = <Widget>[
+        ElevatedButton(
+          onPressed: _busy || plan == null ? null : _subscribe,
+          child: _busy
+              ? spinner
+              : Text(plan == null
+                  ? 'Subscribe'
+                  : 'Subscribe · ${_price(plan, cur)}'),
+        ),
+        const SizedBox(height: 4),
+        TextButton(
+          onPressed: _busy ? null : _restore,
+          child: const Text('Restore purchase'),
+        ),
+      ];
+    }
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
       decoration: BoxDecoration(
@@ -712,21 +575,10 @@ class _SubscribeViewState extends State<SubscribeView> {
       // The paywall runs edge-to-edge; keep the CTA above the nav bar.
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _busy ? null : _subscribe,
-            child: _busy
-                ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.4,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text('Continue · ${Fmt.money(_payable, symbol: cur)}'),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: buttons,
         ),
       ),
     );
@@ -734,7 +586,7 @@ class _SubscribeViewState extends State<SubscribeView> {
 
   // -- Error state -----------------------------------------------------------
 
-  Widget _errorState() {
+  Widget _errorState(bool canBuy) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -753,7 +605,10 @@ class _SubscribeViewState extends State<SubscribeView> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Check your internet connection and try again.',
+              canBuy
+                  ? 'Check your internet connection and that Google Play is '
+                      'on this phone, then try again.'
+                  : 'Check your internet connection and try again.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
