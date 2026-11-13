@@ -151,7 +151,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 | POST | `/payment/return` | Razorpay redirect callback |
 | GET | `/pay/{order}` | Browser checkout page (desktop) |
 | POST | `/pay/complete` | Browser checkout completion |
-| POST | `/rtdn` | Google Play webhook (legacy) |
+| POST | `/rtdn?token=` | Google Play Real-Time Developer Notifications (Pub/Sub push; the secret is `GOOGLE_PLAY_RTDN_TOKEN`). Re-reads the purchase from Google; renewals, cancels, holds, upgrades (linked token) and refunds update the plan |
 
 ### Auth (public, throttled)
 | Method | Endpoint | Purpose |
@@ -176,6 +176,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 | POST | `/sync/push` | Push outbox mutations |
 | GET | `/entitlement` | Current subscription status |
 | POST | `/device/trial` | Register/check trial |
+| POST | `/purchase/verify` | Google Play purchase (`product_id`, `purchase_token`): checked with the Play Developer API, must be bought by this account (obfuscated account id), acknowledged. 202 pending, 403 `other_account`, 422 `invalid`/`unknown_product`, 502 `store_unreachable` |
 | POST | `/coupon/validate` | Validate coupon code |
 | POST | `/order/create` | Create Razorpay order |
 | POST | `/payment/verify` | Verify Razorpay payment |

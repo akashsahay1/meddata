@@ -177,11 +177,11 @@ class PaymentSecurityTest extends TestCase
         $credentials = tempnam(sys_get_temp_dir(), 'play');
 
         try {
-            // Credentials present, but real verification isn't implemented.
+            // A credentials file that isn't a service-account key.
             config(['services.google_play.credentials' => $credentials]);
             $this->withToken($this->user->issueToken('t'))
                 ->postJson('/api/v1/purchase/verify', $purchase)
-                ->assertStatus(422)
+                ->assertStatus(502)
                 ->assertJsonPath('premium', false);
 
             // No credentials outside local/testing.

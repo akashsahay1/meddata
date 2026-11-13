@@ -39,6 +39,9 @@ return [
         // Path to the service-account JSON with Play Developer API access.
         'credentials' => env('GOOGLE_PLAY_CREDENTIALS'),
         'package_name' => env('GOOGLE_PLAY_PACKAGE', 'com.medikabiz.app'),
+        // Secret in the Pub/Sub push URL for Real-Time Developer Notifications:
+        // https://www.medikabiz.com/api/v1/rtdn?token=<this>. Empty refuses all.
+        'rtdn_token' => env('GOOGLE_PLAY_RTDN_TOKEN'),
     ],
 
     'razorpay' => [

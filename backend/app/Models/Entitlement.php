@@ -64,7 +64,7 @@ class Entitlement extends Model
         }
         if (is_null($this->expiry_time)) {
             // Active with no expiry from a paid source counts as lifetime.
-            return in_array($this->source, ['razorpay', 'manual', 'coupon'], true);
+            return in_array($this->source, ['google_play', 'razorpay', 'manual', 'coupon'], true);
         }
         return $this->expiry_time->isFuture();
     }

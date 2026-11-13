@@ -3,84 +3,157 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Entitlement;
 use App\Models\Plan;
 use App\Models\PurchaseLog;
 use App\Services\EntitlementService;
 use App\Services\GooglePlayVerifier;
+use App\Services\PlayPurchase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
+/** Google Play Billing: the app's purchases and Google's notifications. */
 class PurchaseController extends Controller
 {
     public function __construct(
         private readonly GooglePlayVerifier $verifier,
         private readonly EntitlementService $entitlements,
-    ) {
-    }
+    ) {}
 
     /**
      * POST /purchase/verify (auth.token)
-     * Verify a Google Play purchase token and store the user's entitlement.
+     * The app bought (or restored) a plan in Google Play: check the token with
+     * Google and give the signed-in user the plan.
      */
     public function verify(Request $request): JsonResponse
     {
         $data = $request->validate([
             'device_id' => ['nullable', 'string', 'max:255'],
-            'product_id' => ['required', 'string'],
-            'purchase_token' => ['required', 'string'],
+            'product_id' => ['required', 'string', 'max:255'],
+            'purchase_token' => ['required', 'string', 'max:4096'],
         ]);
-
         $user = $request->user();
 
-        $result = $this->verifier->verify($data['product_id'], $data['purchase_token']);
-
-        PurchaseLog::create([
-            'device_id' => $data['device_id'] ?? ('user-' . $user->id),
-            'product_id' => $data['product_id'],
-            'purchase_token' => $data['purchase_token'],
-            'event' => 'verify',
-            'result' => $result['valid'] ? $result['status'] : 'invalid',
-            'payload' => $result,
-        ]);
-
-        if (! $result['valid']) {
-            return response()->json(['premium' => false, 'status' => 'invalid'], 422);
+        $plan = Plan::where('product_id', $data['product_id'])->first();
+        if (! $plan) {
+            return response()->json(['premium' => false, 'status' => 'unknown_product'], 422);
         }
 
-        $plan = Plan::where('product_id', $data['product_id'])->first();
+        try {
+            $purchase = $plan->billing_period === 'lifetime'
+                ? $this->verifier->product($data['product_id'], $data['purchase_token'])
+                : $this->verifier->subscription($data['purchase_token']);
+        } catch (RuntimeException $e) {
+            Log::error('Google Play verify failed', ['error' => $e->getMessage()]);
+
+            return response()->json(['premium' => false, 'status' => 'store_unreachable',
+                'message' => 'Could not reach Google Play. Try again in a minute.'], 502);
+        }
+
+        $this->log($data['device_id'] ?? ('user-'.$user->id), $data['product_id'], $data['purchase_token'], 'verify', $purchase);
+
+        if ($purchase->status === 'pending') {
+            return response()->json(['premium' => false, 'status' => 'pending'], 202);
+        }
+        if (! $purchase->valid || $purchase->productId !== $data['product_id']) {
+            return response()->json(['premium' => false, 'status' => 'invalid'], 422);
+        }
+        // Bought by another account (or a token copied from someone else).
+        if ($purchase->accountId !== GooglePlayVerifier::accountId($user->id)) {
+            return response()->json(['premium' => false, 'status' => 'other_account',
+                'message' => 'This purchase belongs to another Medikabiz account.'], 403);
+        }
 
         $ent = $this->entitlements->forUser($user, $data['device_id'] ?? null);
-        $ent->fill([
-            'plan_id' => $plan?->id,
-            'product_id' => $data['product_id'],
-            'purchase_token' => $data['purchase_token'],
-            'source' => 'google_play',
-            'expiry_time' => $result['expiry'],
-        ]);
-        $ent->refreshStatus();
-        $ent->save();
+        $this->entitlements->applyPlayPurchase($ent, $purchase);
 
-        return response()->json([
-            'premium' => $ent->is_premium,
-            'status' => $ent->status,
-            'expiry_time' => optional($ent->expiry_time)->toIso8601String(),
-        ]);
+        return response()->json($this->entitlements->payload($ent));
     }
 
-    /** Google Play Real-Time Developer Notifications (Pub/Sub push) webhook. */
+    /**
+     * POST /rtdn?token=... — Google Play Real-Time Developer Notifications
+     * (a Cloud Pub/Sub push). The message only says which purchase changed;
+     * its state is read again from Google, never taken from the message.
+     */
     public function rtdn(Request $request): JsonResponse
     {
-        $payload = $request->all();
-        PurchaseLog::create([
-            'device_id' => 'rtdn',
-            'event' => 'rtdn',
-            'result' => 'received',
-            'payload' => $payload,
-        ]);
+        $secret = (string) config('services.google_play.rtdn_token');
+        if ($secret === '' || ! hash_equals($secret, (string) $request->query('token'))) {
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
 
-        // Decode Pub/Sub message, re-verify token, update the matching
-        // entitlement's status/expiry once service-account creds are configured.
+        $note = json_decode((string) base64_decode((string) $request->input('message.data'), true), true);
+        if (! is_array($note)) {
+            return response()->json(['ok' => true, 'ignored' => 'no data']);
+        }
+
+        try {
+            if (isset($note['subscriptionNotification']['purchaseToken'])) {
+                $token = (string) $note['subscriptionNotification']['purchaseToken'];
+                $purchase = $this->verifier->subscription($token);
+                $this->log('rtdn', $purchase->productId, $token, 'rtdn', $purchase);
+                $this->update($token, $purchase);
+            } elseif (isset($note['oneTimeProductNotification']['purchaseToken'])) {
+                $token = (string) $note['oneTimeProductNotification']['purchaseToken'];
+                $purchase = $this->verifier->product((string) ($note['oneTimeProductNotification']['sku'] ?? ''), $token);
+                $this->log('rtdn', $purchase->productId, $token, 'rtdn', $purchase);
+                $this->update($token, $purchase);
+            } elseif (isset($note['voidedPurchaseNotification']['purchaseToken'])) {
+                // Refunded or charged back: the plan ends now.
+                $token = (string) $note['voidedPurchaseNotification']['purchaseToken'];
+                PurchaseLog::create(['device_id' => 'rtdn', 'purchase_token' => $token, 'event' => 'voided', 'result' => 'revoked', 'payload' => $note]);
+                Entitlement::where('purchase_token', $token)->get()->each(function (Entitlement $ent): void {
+                    $ent->fill(['product_id' => null, 'expiry_time' => now()]);
+                    $ent->refreshStatus();
+                    $ent->save();
+                });
+            }
+        } catch (RuntimeException $e) {
+            // Google unreachable: a non-2xx makes Pub/Sub send it again later.
+            Log::error('Google Play RTDN failed', ['error' => $e->getMessage()]);
+
+            return response()->json(['ok' => false], 503);
+        }
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Applies [$purchase] to the entitlement holding its token, or the one
+     * holding the token it replaced (an upgrade or a resubscribe gets a new
+     * token). Purchases the server has never seen are left for the app to
+     * send: only the app knows which account made them.
+     */
+    private function update(string $token, PlayPurchase $purchase): void
+    {
+        if (! $purchase->valid) {
+            return;
+        }
+        $ent = Entitlement::where('purchase_token', $token)->first();
+        if (! $ent && $purchase->linkedPurchaseToken) {
+            $ent = Entitlement::where('purchase_token', $purchase->linkedPurchaseToken)->first();
+        }
+        if ($ent) {
+            $this->entitlements->applyPlayPurchase($ent, $purchase);
+        }
+    }
+
+    private function log(string $device, ?string $productId, string $token, string $event, PlayPurchase $purchase): void
+    {
+        PurchaseLog::create([
+            'device_id' => $device,
+            'product_id' => $productId,
+            'purchase_token' => $token,
+            'event' => $event,
+            'result' => $purchase->valid ? $purchase->status : 'invalid',
+            'payload' => [
+                'status' => $purchase->status,
+                'has_access' => $purchase->hasAccess,
+                'expiry' => $purchase->expiry?->toIso8601String(),
+                'linked' => $purchase->linkedPurchaseToken !== null,
+            ],
+        ]);
     }
 }

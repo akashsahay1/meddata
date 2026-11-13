@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AppSetting;
 use App\Models\Entitlement;
+use App\Models\Plan;
 use App\Models\User;
 
 /**
@@ -67,6 +68,29 @@ class EntitlementService
     }
 
     /**
+     * Store what Google Play says about the user's purchase: the plan, its
+     * token and when access ends. A purchase without access (expired, on
+     * hold, refunded) ends the paid plan now.
+     */
+    public function applyPlayPurchase(Entitlement $ent, PlayPurchase $purchase): Entitlement
+    {
+        $plan = Plan::withTrashed()->where('product_id', $purchase->productId)->first();
+
+        $ent->fill([
+            'plan_id' => $plan?->id,
+            // A refunded lifetime purchase must not keep its lifetime product.
+            'product_id' => $purchase->hasAccess ? $purchase->productId : null,
+            'purchase_token' => $purchase->purchaseToken,
+            'source' => 'google_play',
+            'expiry_time' => $purchase->hasAccess ? $purchase->expiry : ($purchase->expiry ?? now()),
+        ]);
+        $ent->refreshStatus();
+        $ent->save();
+
+        return $ent;
+    }
+
+    /**
      * Serialize an entitlement into the app's standard payload shape.
      * Keeps a single canonical representation used by every endpoint.
      */
@@ -101,7 +125,7 @@ class EntitlementService
         return [
             'premium' => $premium,
             'status' => $premium ? 'active' : 'expired',
-            'source' => $paidActive ? ($ent->source ?: 'razorpay') : ($trialActive ? 'trial' : $ent->source),
+            'source' => $paidActive ? ($ent->source ?: 'google_play') : ($trialActive ? 'trial' : $ent->source),
             'trial_ends_at' => optional($ent->trial_ends_at)->toIso8601String(),
             'days_left' => max(0, $daysLeft),
             'expiry_time' => optional($ent->expiry_time)->toIso8601String(),

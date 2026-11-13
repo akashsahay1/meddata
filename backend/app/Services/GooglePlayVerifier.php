@@ -3,76 +3,168 @@
 namespace App\Services;
 
 use Carbon\Carbon;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 /**
- * Verifies Google Play purchases. In production this calls the Google Play
- * Developer API using a service account. Here we provide the structure and a
- * safe local-dev fallback so the flow is fully wired end to end.
+ * Checks Google Play purchases with the Google Play Developer API, signed in
+ * as the service account in GOOGLE_PLAY_CREDENTIALS. Nothing the app sends is
+ * trusted: the product, its state, its expiry and the account that bought it
+ * all come from Google. Without credentials every purchase is refused.
  *
- * To enable real verification:
- *   1. Create a service account in Google Cloud with Play Developer API access.
- *   2. Put the JSON key path in config (GOOGLE_PLAY_CREDENTIALS).
- *   3. Implement the API call in verifyWithGoogle().
+ * Subscriptions use purchases.subscriptionsv2; a one-time product (the
+ * lifetime plan) uses purchases.products. A purchase not yet acknowledged
+ * is acknowledged here, or Google refunds it after 3 days.
  */
 class GooglePlayVerifier
 {
-    /**
-     * @return array{valid: bool, expiry: ?Carbon, status: string}
-     */
-    public function verify(string $productId, string $purchaseToken): array
-    {
-        $credentials = config('services.google_play.credentials');
+    private const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/';
 
-        if ($credentials && file_exists($credentials)) {
-            return $this->verifyWithGoogle($productId, $purchaseToken);
-        }
+    /** Subscription states that still give access until the expiry time. */
+    private const ACCESS_STATES = [
+        'SUBSCRIPTION_STATE_ACTIVE',
+        'SUBSCRIPTION_STATE_IN_GRACE_PERIOD',
+        'SUBSCRIPTION_STATE_CANCELED', // cancelled, but paid up to the expiry
+    ];
 
-        // Fail CLOSED: without service-account credentials we cannot verify a
-        // real purchase, so never grant premium. Only local dev and the test
-        // suite may accept it (any other APP_ENV, e.g. staging, is refused).
-        if (! app()->environment('local', 'testing')) {
-            return ['valid' => false, 'expiry' => null, 'status' => 'unverified'];
-        }
-
-        // Local-dev fallback: accept the purchase and grant an expiry based on
-        // the plan period so the app can be tested without Play credentials.
-        return [
-            'valid' => true,
-            'expiry' => $this->fallbackExpiry($productId),
-            'status' => 'active',
-        ];
-    }
-
-    protected function fallbackExpiry(string $productId): ?Carbon
-    {
-        if (str_contains($productId, 'lifetime')) {
-            return null; // no expiry
-        }
-        if (str_contains($productId, 'yearly')) {
-            return Carbon::now()->addYear();
-        }
-        return Carbon::now()->addMonth();
-    }
+    public function __construct(private readonly GoogleServiceAccount $account) {}
 
     /**
-     * Real verification against the Google Play Developer API.
-     * Left as a clearly-marked integration point.
-     *
-     * @return array{valid: bool, expiry: ?Carbon, status: string}
+     * The id the app passes to Play as obfuscatedAccountId when buying, so a
+     * purchase can only ever unlock the account that made it.
      */
-    protected function verifyWithGoogle(string $productId, string $purchaseToken): array
+    public static function accountId(int|string $userId): string
     {
-        // Pseudocode for the real integration:
-        // $client = new \Google\Client();
-        // $client->setAuthConfig(config('services.google_play.credentials'));
-        // $client->addScope(\Google\Service\AndroidPublisher::ANDROIDPUBLISHER);
-        // $service = new \Google\Service\AndroidPublisher($client);
-        // $sub = $service->purchases_subscriptions->get($packageName, $productId, $purchaseToken);
-        // $expiry = Carbon::createFromTimestampMs($sub->getExpiryTimeMillis());
-        // return ['valid' => true, 'expiry' => $expiry, 'status' => $expiry->isFuture() ? 'active' : 'expired'];
+        return hash('sha256', 'medikabiz:'.$userId);
+    }
 
-        // Not implemented yet: until it is, configured credentials must not
-        // turn any client-supplied token into premium. Fail closed.
-        return ['valid' => false, 'expiry' => null, 'status' => 'unverified'];
+    public function configured(): bool
+    {
+        return $this->account->configured();
+    }
+
+    /** A subscription by its purchase token. */
+    public function subscription(string $purchaseToken): PlayPurchase
+    {
+        if (! $this->configured()) {
+            return PlayPurchase::invalid('unverified');
+        }
+
+        $res = $this->api()->get($this->base().'purchases/subscriptionsv2/tokens/'.rawurlencode($purchaseToken));
+        if ($res->status() === 404 || $res->status() === 400 || $res->status() === 410) {
+            return PlayPurchase::invalid('unknown');
+        }
+        if (! $res->successful()) {
+            throw new RuntimeException('Google Play API: HTTP '.$res->status());
+        }
+
+        $sub = $res->json();
+        $state = (string) ($sub['subscriptionState'] ?? '');
+        $productId = null;
+        $expiry = null;
+        foreach ($sub['lineItems'] ?? [] as $item) {
+            // Google sends UTC; dates are stored in the app's timezone.
+            $time = isset($item['expiryTime'])
+                ? Carbon::parse($item['expiryTime'])->setTimezone(config('app.timezone'))
+                : null;
+            if ($expiry === null || ($time && $time->greaterThan($expiry))) {
+                $expiry = $time;
+                $productId = $item['productId'] ?? $productId;
+            }
+        }
+        $access = in_array($state, self::ACCESS_STATES, true) && $expiry?->isFuture();
+
+        $purchase = new PlayPurchase(
+            valid: $productId !== null && $state !== 'SUBSCRIPTION_STATE_PENDING',
+            productId: $productId,
+            purchaseToken: $purchaseToken,
+            hasAccess: (bool) $access,
+            // Without access the plan ends now, whatever date Play reports.
+            expiry: $access ? $expiry : ($expiry && $expiry->isPast() ? $expiry : now()),
+            status: self::statusOf($state),
+            accountId: $sub['externalAccountIdentifiers']['obfuscatedExternalAccountId'] ?? null,
+            linkedPurchaseToken: $sub['linkedPurchaseToken'] ?? null,
+            subscription: true,
+        );
+
+        if ($purchase->valid && ($sub['acknowledgementState'] ?? '') === 'ACKNOWLEDGEMENT_STATE_PENDING') {
+            $this->acknowledge($purchase);
+        }
+
+        return $purchase;
+    }
+
+    /** A one-time product (the lifetime plan) by its id and purchase token. */
+    public function product(string $productId, string $purchaseToken): PlayPurchase
+    {
+        if (! $this->configured()) {
+            return PlayPurchase::invalid('unverified');
+        }
+
+        $res = $this->api()->get($this->base().'purchases/products/'.rawurlencode($productId).'/tokens/'.rawurlencode($purchaseToken));
+        if ($res->status() === 404 || $res->status() === 400 || $res->status() === 410) {
+            return PlayPurchase::invalid('unknown');
+        }
+        if (! $res->successful()) {
+            throw new RuntimeException('Google Play API: HTTP '.$res->status());
+        }
+
+        $p = $res->json();
+        // purchaseState: 0 purchased, 1 cancelled (refunded), 2 pending.
+        $state = (int) ($p['purchaseState'] ?? 2);
+        $purchase = new PlayPurchase(
+            valid: $state !== 2,
+            productId: $productId,
+            purchaseToken: $purchaseToken,
+            hasAccess: $state === 0,
+            expiry: null,
+            status: match ($state) { 0 => 'active', 1 => 'refunded', default => 'pending' },
+            accountId: $p['obfuscatedExternalAccountId'] ?? null,
+            linkedPurchaseToken: null,
+            subscription: false,
+        );
+
+        if ($state === 0 && (int) ($p['acknowledgementState'] ?? 1) === 0) {
+            $this->acknowledge($purchase);
+        }
+
+        return $purchase;
+    }
+
+    private function acknowledge(PlayPurchase $purchase): void
+    {
+        $kind = $purchase->subscription ? 'subscriptions' : 'products';
+        $res = $this->api()->post($this->base()."purchases/{$kind}/".rawurlencode((string) $purchase->productId)
+            .'/tokens/'.rawurlencode($purchase->purchaseToken).':acknowledge', (object) []);
+        // The app acknowledges too (completePurchase), so a failure here is
+        // logged, not fatal: the purchase itself is real.
+        if (! $res->successful()) {
+            Log::warning('Google Play acknowledge failed', ['status' => $res->status(), 'product' => $purchase->productId]);
+        }
+    }
+
+    private function api(): PendingRequest
+    {
+        return Http::withToken($this->account->accessToken())->acceptJson()->timeout(20);
+    }
+
+    private function base(): string
+    {
+        return self::API.rawurlencode((string) config('services.google_play.package_name')).'/';
+    }
+
+    private static function statusOf(string $state): string
+    {
+        return match ($state) {
+            'SUBSCRIPTION_STATE_ACTIVE' => 'active',
+            'SUBSCRIPTION_STATE_IN_GRACE_PERIOD' => 'grace',
+            'SUBSCRIPTION_STATE_CANCELED' => 'canceled',
+            'SUBSCRIPTION_STATE_ON_HOLD' => 'on_hold',
+            'SUBSCRIPTION_STATE_PAUSED' => 'paused',
+            'SUBSCRIPTION_STATE_PENDING' => 'pending',
+            default => 'expired',
+        };
     }
 }
