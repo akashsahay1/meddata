@@ -386,10 +386,18 @@ class StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTheme.display(size: 25, color: AppColors.ink, height: 1.1)
-                .copyWith(fontFeatures: const <FontFeature>[FontFeature.tabularFigures()]),
+          // One line, shrunk to fit: an amount like ₹1,86,420.00 is wider than
+          // half a phone and must not break in the middle of the number.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              softWrap: false,
+              style: AppTheme.display(size: 25, color: AppColors.ink, height: 1.1)
+                  .copyWith(fontFeatures: const <FontFeature>[FontFeature.tabularFigures()]),
+            ),
           ),
           if (sub != null) ...<Widget>[
             const SizedBox(height: 5),
