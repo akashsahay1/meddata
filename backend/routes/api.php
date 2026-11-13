@@ -106,6 +106,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('gst/gstr3b', [GstReportController::class, 'gstr3b']);
 
         Route::post('auth/change-password', [AuthController::class, 'changePassword']);
+        Route::delete('auth/account', [AuthController::class, 'deleteAccount'])->middleware('throttle:auth-login');
 
         Route::get('entitlement', [EntitlementController::class, 'show']);
         Route::post('device/trial', [TrialController::class, 'register']);

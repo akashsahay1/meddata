@@ -9,6 +9,7 @@ use App\Mail\WelcomeMail;
 use App\Models\ApiToken;
 use App\Models\AppSetting;
 use App\Models\User;
+use App\Services\AccountDeletionService;
 use App\Services\EntitlementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -230,6 +231,32 @@ class AuthController extends Controller
         // Keep the current token, drop the rest.
         $current = $request->attributes->get('api_token');
         $user->tokens()->when($current instanceof ApiToken, fn ($q) => $q->where('id', '!=', $current->id))->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * DELETE /auth/account (auth.token)
+     * Delete the account and all its shop data, after checking the password
+     * again. Google Play requires this in the app. Admin accounts can't be
+     * deleted here.
+     */
+    public function deleteAccount(Request $request, AccountDeletionService $deletion): JsonResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'Wrong password.'], 422);
+        }
+        if ($user->is_admin) {
+            return response()->json(['message' => 'An admin account can only be removed from the admin panel.'], 403);
+        }
+
+        $deletion->delete($user);
 
         return response()->json(['ok' => true]);
     }

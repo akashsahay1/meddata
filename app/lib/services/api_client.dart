@@ -375,6 +375,31 @@ class ApiClient {
     }
   }
 
+  /// Delete the account and all its shop data (DELETE /auth/account).
+  Future<({int status, Map<String, dynamic>? body})> deleteAccount({
+    required String token,
+    required String password,
+  }) async {
+    try {
+      final http.Response res = await _http.delete(
+        Uri.parse('$baseUrl/auth/account'),
+        headers: <String, String>{
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(<String, dynamic>{'password': password}),
+      ).timeout(_timeout);
+      Map<String, dynamic>? parsed;
+      try {
+        parsed = jsonDecode(res.body) as Map<String, dynamic>;
+      } catch (_) {}
+      return (status: res.statusCode, body: parsed);
+    } catch (_) {
+      return (status: 0, body: null);
+    }
+  }
+
   /// Change the authenticated user's password.
   Future<({int status, Map<String, dynamic>? body})> changePassword({
     required String token,

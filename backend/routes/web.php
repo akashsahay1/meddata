@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DeleteAccountController;
 use Illuminate\Support\Facades\Route;
 
 // The public website. The Filament admin panel is at /admin (AdminPanelProvider).
@@ -17,3 +18,8 @@ foreach ([
 ] as $path => $view) {
     Route::view($path, "legal.{$view}")->name("legal.{$view}");
 }
+
+// Delete an account from the web, without the app (Google Play requires a
+// public page for this). Same check as the app: email + password.
+Route::get('delete-account', [DeleteAccountController::class, 'show'])->name('account.delete');
+Route::post('delete-account', [DeleteAccountController::class, 'destroy'])->middleware('throttle:auth-login');

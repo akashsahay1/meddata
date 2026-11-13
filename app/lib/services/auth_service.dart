@@ -388,6 +388,27 @@ class AuthService extends ChangeNotifier {
     return _errorFrom(r.body) ?? fallback;
   }
 
+  /// Clears this device's copy of the shop once the account is deleted
+  /// (wired to the local database in main.dart).
+  Future<void> Function()? onAccountDeleted;
+
+  /// Delete the account and all its shop data on the server, then sign out
+  /// and clear this device's copy. Returns null on success, or a message.
+  Future<String?> deleteAccount(String password) async {
+    if (!isLoggedIn) return 'You are not signed in.';
+    final ({int status, Map<String, dynamic>? body}) r =
+        await _api.deleteAccount(token: _token!, password: password);
+    if (r.status == 0) return 'No internet connection. Please try again.';
+    if (r.status < 200 || r.status >= 300) {
+      return _errorFrom(r.body) ?? 'Could not delete the account.';
+    }
+    _sessionExpired = false;
+    _loginHint = null;
+    await _signOutLocally();
+    await onAccountDeleted?.call();
+    return null;
+  }
+
   /// Change the signed-in user's password. Returns null on success, or a
   /// user-facing error message on failure.
   Future<String?> changePassword({

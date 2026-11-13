@@ -111,6 +111,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           label: 'Change password',
           onTap: () => _changePassword(context),
         ),
+        _menuRow(
+          icon: Icons.delete_forever_outlined,
+          label: 'Delete account',
+          onTap: () => _deleteAccount(context),
+        ),
       ]),
 
       // Billing (GST invoices)
@@ -1087,6 +1092,62 @@ builder: (_) => const ImportWizardScreen()),
     messenger.showSnackBar(
       SnackBar(content: Text(error ?? 'Password changed')),
     );
+  }
+
+  /// Deletes the account and the shop's data on the server (Google Play
+  /// requires this in the app), after the password is typed again.
+  Future<void> _deleteAccount(BuildContext context) async {
+    final TextEditingController passwordCtrl = TextEditingController();
+    final bool? go = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('Delete account?'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                  'Your login, your shop and all its medicines, stock, bills, '
+                  'customers, suppliers and backups are deleted from our '
+                  'server and from this device. This can\'t be undone.'),
+              const SizedBox(height: 12),
+              const Text(
+                  'Download any bills or GST reports you need first. A Google '
+                  'Play subscription is not cancelled: cancel it in the Play '
+                  'Store.'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Your password'),
+              ),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete for good'),
+          ),
+        ],
+      ),
+    );
+    if (go != true || !context.mounted) return;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (passwordCtrl.text.isEmpty) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('Type your password to delete the account')));
+      return;
+    }
+    final String? error =
+        await context.read<AuthService>().deleteAccount(passwordCtrl.text);
+    messenger.showSnackBar(
+        SnackBar(content: Text(error ?? 'Your account is deleted')));
   }
 
   /// Restore a Medikabiz JSON backup. Spreadsheets go through the import

@@ -53,7 +53,7 @@
 
 <h2>8. How long we keep it</h2>
 <ul>
-  <li>Your account and shop records: while your account exists. If you ask us to delete your account, we delete them within 30 days, except what the law makes us keep.</li>
+  <li>Your account and shop records: while your account exists. Delete your account in the app (Profile → Delete account) or on our <a href="/delete-account">Delete your account</a> page, and they are deleted straight away. If you ask us by email or WhatsApp instead, we delete them within 30 days.</li>
   <li>Bills, purchases and payment records: up to 8 years, as GST and tax laws require businesses to keep them.</li>
   <li>Scanned supplier bills: 30 days.</li>
 </ul>

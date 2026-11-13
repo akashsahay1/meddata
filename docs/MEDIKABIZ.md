@@ -169,6 +169,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 | PATCH | `/auth/profile` | Update profile |
 | POST/DELETE | `/auth/avatar` | Profile photo |
 | POST | `/auth/change-password` | Change password |
+| DELETE | `/auth/account` | Delete the account and its shop's data, password re-typed (422 wrong password, 403 admin). Also the public web page `/delete-account` (email + password), for Google Play |
 | GET/PATCH | `/shops/current` | Current shop details |
 | GET | `/sync/status` | Sync cursor + counts |
 | GET | `/sync/pull` | Pull changes since cursor |

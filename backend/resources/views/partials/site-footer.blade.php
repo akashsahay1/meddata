@@ -23,6 +23,7 @@
           <li><a href="/delivery-policy">Delivery Policy</a></li>
           <li><a href="/cookie-policy">Cookie Policy</a></li>
           <li><a href="/disclaimer">Disclaimer</a></li>
+          <li><a href="/delete-account">Delete your account</a></li>
         </ul>
       </nav>
       <div>

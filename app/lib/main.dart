@@ -81,6 +81,12 @@ Future<void> main() async {
   }
 
   auth.addListener(followLogin);
+  // A deleted account's shop is gone from the server: remove this device's
+  // copy too (signing out has already stopped sync).
+  auth.onAccountDeleted = () async {
+    await DatabaseHelper.instance.clearAll();
+    await medicines.load();
+  };
   followLogin();
   // Catch up as soon as the app comes back to the foreground, plan
   // included. The counter PC can stay open for days: the plan is also

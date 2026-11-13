@@ -185,6 +185,63 @@ void main() {
     expect(<int>[photo.width, photo.height], <int>[512, 256]);
   });
 
+  group('deleteAccount', () {
+    test('sends the password, signs out and clears this device', () async {
+      http.Request? sent;
+      bool cleared = false;
+      store.value = 'tok-1';
+      final AuthService auth = await launch(
+        <String, Object>{'auth_token_secure': true, 'auth_email': 'a@x.in'},
+        server: (http.Request r) async {
+          sent = r;
+          return http.Response('{"ok":true}', 200);
+        },
+      );
+      auth.onAccountDeleted = () async => cleared = true;
+      await settings.setPremium(true);
+
+      final String? err = await auth.deleteAccount('secret123');
+
+      expect(err, isNull);
+      expect(sent!.method, 'DELETE');
+      expect(sent!.url.path, endsWith('/auth/account'));
+      expect(sent!.headers['Authorization'], 'Bearer tok-1');
+      expect(jsonDecode(sent!.body), <String, Object?>{'password': 'secret123'});
+      expect(auth.isLoggedIn, isFalse);
+      expect(auth.sessionExpired, isFalse);
+      expect(store.value, isNull);
+      expect(settings.isPremium, isFalse);
+      expect(cleared, isTrue);
+    });
+
+    test('a wrong password keeps the account and the data', () async {
+      bool cleared = false;
+      store.value = 'tok-1';
+      final AuthService auth = await launch(
+        <String, Object>{'auth_token_secure': true},
+        server: (_) async =>
+            http.Response('{"message":"Wrong password."}', 422),
+      );
+      auth.onAccountDeleted = () async => cleared = true;
+
+      expect(await auth.deleteAccount('nope'), 'Wrong password.');
+      expect(auth.isLoggedIn, isTrue);
+      expect(cleared, isFalse);
+    });
+
+    test('offline: nothing is deleted', () async {
+      store.value = 'tok-1';
+      final AuthService auth = await launch(
+        <String, Object>{'auth_token_secure': true},
+        server: (_) async => throw Exception('no network'),
+      );
+
+      expect(await auth.deleteAccount('secret123'),
+          'No internet connection. Please try again.');
+      expect(auth.isLoggedIn, isTrue);
+    });
+  });
+
   test('only a real Razorpay key counts for checkout', () {
     expect(SubscriptionService.isRealKey(''), isFalse);
     expect(SubscriptionService.isRealKey('rzp_test_dev'), isFalse);
