@@ -60,7 +60,7 @@
                 <strong>Google Play Developer API service account</strong>, then set in <code>backend/.env</code>:
             </p>
             <pre><code>GOOGLE_PLAY_CREDENTIALS=/absolute/path/to/service-account.json
-GOOGLE_PLAY_PACKAGE=com.medstock.med_stock</code></pre>
+GOOGLE_PLAY_PACKAGE=com.medikabiz.app</code></pre>
             <p>Point Google Play RTDN (Pub/Sub push) at <code>/api/v1/rtdn</code> to keep entitlements current.</p>
         </x-filament::section>
 

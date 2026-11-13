@@ -38,7 +38,7 @@ return [
     'google_play' => [
         // Path to the service-account JSON with Play Developer API access.
         'credentials' => env('GOOGLE_PLAY_CREDENTIALS'),
-        'package_name' => env('GOOGLE_PLAY_PACKAGE', 'com.medstock.med_stock'),
+        'package_name' => env('GOOGLE_PLAY_PACKAGE', 'com.medikabiz.app'),
     ],
 
     'razorpay' => [

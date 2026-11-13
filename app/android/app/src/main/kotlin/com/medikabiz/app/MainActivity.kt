@@ -1,4 +1,4 @@
-package com.medstock.med_stock
+package com.medikabiz.app
 
 import android.app.Activity
 import android.content.Intent
