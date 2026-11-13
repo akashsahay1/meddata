@@ -42,7 +42,8 @@ class ReportNote extends StatelessWidget {
         style: TextStyle(
           fontSize: 12.5,
           height: 1.4,
-          fontWeight: FontWeight.w500,
+          // w600: small muted text at w500 fails the contrast test.
+          fontWeight: FontWeight.w600,
           color: AppColors.muted,
         ),
       );

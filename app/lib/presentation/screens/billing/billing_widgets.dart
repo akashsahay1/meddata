@@ -71,7 +71,9 @@ class BillingOfflineNotice extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.45,
-                    fontWeight: FontWeight.w500,
+                    // Muted text needs w600: thinner strokes never reach the
+                    // full colour on Windows/Linux (contrast test).
+                    fontWeight: FontWeight.w600,
                     color: AppColors.muted,
                   ),
                 ),

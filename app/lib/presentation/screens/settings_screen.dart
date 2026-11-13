@@ -743,9 +743,11 @@ builder: (_) => const ImportWizardScreen()),
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
         child: Text(
           text.toUpperCase(),
+          // 13px w800: at 12px the strokes stay lighter than the colour on
+          // Windows/Linux and fail the contrast test.
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
             color: AppColors.muted,
           ),
