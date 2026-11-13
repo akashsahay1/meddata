@@ -190,12 +190,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .dl-help b { color: var(--ink); user-select: all; }
 
 /* Mission */
-.mission { display: grid; grid-template-columns: auto 1fr 1fr; gap: 28px 40px; align-items: center; }
-.heart { width: 132px; height: 132px; border-radius: 50%; background: #D5F5EC; display: grid; place-items: center; }
-.heart svg { width: 60px; height: 60px; fill: var(--teal); }
-.mission h3 { font-size: 1.35rem; }
-.mission .who { font: 700 .78rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--teal-ink); margin-bottom: 10px; }
-.motto { margin-top: 24px; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 24px; text-align: center; font: 700 clamp(1.05rem, 2.2vw, 1.3rem)/1.35 var(--display); }
 
 /* FAQ */
 .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
@@ -219,7 +213,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .frow.flip .ftext { order: 0; }
   .plans, .downloads { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
   .day { grid-template-columns: 1fr 1fr; }
-  .mission { grid-template-columns: 1fr; }
   .shots { margin: 24px 0 40px 9%; }
   .faq { grid-template-columns: 1fr; }
   .hero::after { right: -40px; top: -40px; }

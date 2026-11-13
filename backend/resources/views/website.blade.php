@@ -301,22 +301,6 @@
   </div>
 </section>
 
-<section class="band" aria-labelledby="missionh">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Purpose-led</span>
-      <h2 id="missionh">Useful technology with a social mission</h2>
-      <p class="lede">Medikabiz operates under Yatharthvadi Foundation, a Section 8 company.</p>
-    </div>
-    <div class="mission">
-      <div class="heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.5 2.9 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.7 0 5.7 4 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg></div>
-      <div><p class="who">Medikabiz</p><h3>Practical tools for pharmacy owners.</h3></div>
-      <div><p class="who">Yatharthvadi Foundation</p><h3>A portion of subscription profits is intended to support social work.</h3></div>
-    </div>
-    <p class="motto">Subscribe for the software. Support a wider purpose.</p>
-  </div>
-</section>
-
 <section class="band" id="faq" aria-labelledby="faqh" style="padding-top: 0">
   <div class="wrap">
     <div class="head">

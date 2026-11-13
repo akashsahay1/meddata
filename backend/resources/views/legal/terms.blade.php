@@ -6,7 +6,7 @@
 </div>
 
 <h2>1. About these terms</h2>
-<p>These terms are an agreement between you and {{ config('legal.company') }}, a Section 8 company registered in India ("we", "us"), for the use of Medikabiz: the apps for Android, Windows and Mac, and the website medikabiz.com (together, "the service"). By creating an account or using the service, you accept these terms and our <a href="/privacy-policy">Privacy Policy</a>. If you use it for a business, you accept them for that business.</p>
+<p>These terms are an agreement between you and {{ config('legal.company') }}, run from India ("we", "us"), for the use of Medikabiz: the apps for Android, Windows and Mac, and the website medikabiz.com (together, "the service"). By creating an account or using the service, you accept these terms and our <a href="/privacy-policy">Privacy Policy</a>. If you use it for a business, you accept them for that business.</p>
 
 <h2>2. Who can use Medikabiz</h2>
 <p>You must be at least 18 and able to enter a contract under Indian law. Medikabiz is meant for pharmacies and medical stores; you are responsible for holding the licences your business needs, such as drug licences and GST registration.</p>

@@ -3,7 +3,7 @@
     <div class="foot-grid">
       <div class="foot-brand">
         <img src="/images/medikabiz_logo_web.png" alt="Medikabiz" width="137" height="36">
-        <p>Pharmacy management, made simpler. A {{ config('legal.company') }} initiative.</p>
+        <p>Pharmacy management, made simpler.</p>
       </div>
       <nav aria-labelledby="foot-product">
         <h2 id="foot-product">Product</h2>
@@ -36,7 +36,7 @@
     </div>
     <div class="foot-legal">
       <span>© {{ date('Y') }} {{ config('legal.company') }}. All rights reserved.</span>
-      <span>Medikabiz is a product of {{ config('legal.company') }}, a Section 8 company.</span>
+      <span>{{ config('legal.address') }}</span>
     </div>
   </div>
 </footer>

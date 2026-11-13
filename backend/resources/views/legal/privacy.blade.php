@@ -6,7 +6,7 @@
 </div>
 
 <h2>1. Who we are</h2>
-<p>Medikabiz ("the app", "we", "us") is provided by {{ config('legal.company') }}, a Section 8 company registered in India, at {{ config('legal.address') }}. This policy explains how we handle personal data when you use the Medikabiz apps for Android, Windows and Mac, and the website medikabiz.com. It is written to meet the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and its rules.</p>
+<p>Medikabiz ("the app", "we", "us") is run from {{ config('legal.address') }}. This policy explains how we handle personal data when you use the Medikabiz apps for Android, Windows and Mac, and the website medikabiz.com. It is written to meet the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and its rules.</p>
 
 <h2>2. What we collect</h2>
 <div class="table-wrap"><table>

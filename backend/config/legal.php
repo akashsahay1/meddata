@@ -4,7 +4,7 @@
 // (resources/views/legal). Razorpay and India's IT and data-protection
 // rules expect a postal address and a named grievance officer.
 return [
-    'company' => 'Yatharthvadi Foundation',
+    'company' => 'Medikabiz',
     'address' => env('LEGAL_ADDRESS', 'C/o Alok Singh, Village Ganeshi Kheda, Post Dhanikhera, Unnao, Uttar Pradesh 209801, India'),
     'email' => env('LEGAL_EMAIL', 'support@medikabiz.com'),
     'phone' => '+91 70537 92466',

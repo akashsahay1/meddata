@@ -9,9 +9,9 @@
 <p>WhatsApp and phone: {{ config('legal.phone') }}<br>
 Email: <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a></p>
 
-<h2>Company</h2>
-<p>Medikabiz is a product of {{ config('legal.company') }}, a Section 8 company.<br>
-Registered office: {{ config('legal.address') }}</p>
+<h2>Address</h2>
+<p>{{ config('legal.company') }}<br>
+{{ config('legal.address') }}</p>
 
 <h2>Grievance officer</h2>
 <p>For complaints about the service or about your personal data:<br>

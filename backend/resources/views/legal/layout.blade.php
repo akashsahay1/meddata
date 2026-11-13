@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>@yield('title') · Medikabiz</title>
-<meta name="description" content="@yield('title') for Medikabiz, the pharmacy stock and billing app by {{ config('legal.company') }}.">
+<meta name="description" content="@yield('title') for {{ config('legal.company') }}, the pharmacy stock and billing app.">
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -135,13 +135,15 @@ class AdminPanelSmokeTest extends TestCase
             '/disclaimer' => 'Disclaimer',
             '/contact' => 'Contact Us',
         ];
-        $home = $this->get('/')->assertOk();
+        $home = $this->get('/')->assertOk()->assertDontSee('Yatharthvadi')->assertDontSee('Section 8');
         foreach ($pages as $path => $title) {
             $home->assertSee('href="'.$path.'"', false);
             $this->get($path)
                 ->assertOk()
                 ->assertSee("<h1>{$title}</h1>", false)
-                ->assertSee('Yatharthvadi Foundation')
+                ->assertSee('Medikabiz')
+                ->assertDontSee('Yatharthvadi')
+                ->assertDontSee('Section 8')
                 ->assertSee('href="/privacy-policy"', false);
         }
         $this->get('/cookie-policy')->assertSee(config('session.cookie'));
