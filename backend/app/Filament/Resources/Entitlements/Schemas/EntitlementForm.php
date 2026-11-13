@@ -24,6 +24,14 @@ class EntitlementForm
                 TextInput::make('status')
                     ->required()
                     ->default('expired'),
+                Select::make('source')
+                    ->options([
+                        'manual' => 'Given by admin',
+                        'google_play' => 'Google Play',
+                        'trial' => 'Trial',
+                    ])
+                    ->helperText('To give a plan by hand (e.g. the Play reviewer): Given by admin + an expiry date.')
+                    ->default('manual'),
                 DateTimePicker::make('expiry_time'),
                 Toggle::make('is_premium')
                     ->required(),

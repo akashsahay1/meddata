@@ -104,4 +104,20 @@ class SubscriptionApiTest extends TestCase
 
 
 
+
+    public function test_a_plan_given_in_the_admin_panel_counts_as_paid(): void
+    {
+        $user = User::factory()->create(['is_admin' => false]);
+        $headers = $this->authHeaders($user);
+        $this->postJson('/api/v1/device/trial', ['device_id' => 'phone'], $headers)->assertOk();
+
+        // The admin sets an expiry on the user's (trial) entitlement.
+        Entitlement::where('user_id', $user->id)->firstOrFail()
+            ->forceFill(['expiry_time' => now()->addMonth(), 'status' => 'active', 'is_premium' => true])->save();
+
+        $this->getJson('/api/v1/entitlement', $headers)
+            ->assertOk()
+            ->assertJsonPath('premium', true)
+            ->assertJsonPath('source', 'manual');
+    }
 }
