@@ -16,15 +16,12 @@ return new class extends Migration
             $table->foreignId('plan_id')->nullable()->constrained()->nullOnDelete();
             $table->string('product_id')->nullable();
             $table->string('status')->default('expired'); // active|grace|expired|canceled
-            $table->string('purchase_token')->nullable();
+            $table->string('purchase_token', 512)->nullable()->index();
             $table->timestamp('expiry_time')->nullable();
             $table->boolean('is_premium')->default(false);
             $table->dateTime('trial_started_at')->nullable();
             $table->dateTime('trial_ends_at')->nullable();
-            $table->string('source')->nullable(); // trial|razorpay|manual|coupon
-            $table->string('razorpay_payment_id')->nullable();
-            $table->string('razorpay_order_id')->nullable();
-            $table->foreignId('coupon_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('source')->nullable(); // trial|google_play|manual
             $table->timestamps();
 
             $table->index(['device_id', 'status']);

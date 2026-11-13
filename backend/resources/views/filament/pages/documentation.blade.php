@@ -45,7 +45,7 @@
                         <tr><td>POST</td><td><code>/api/v1/register-device</code></td><td>Register an anonymous device (no login for free users).</td></tr>
                         <tr><td>GET</td><td><code>/api/v1/entitlement?device_id=…</code></td><td>Current premium/subscription status for a device.</td></tr>
                         <tr><td>POST</td><td><code>/api/v1/purchase/verify</code></td><td>Verify a Google Play purchase token and store the entitlement.</td></tr>
-                        <tr><td>POST</td><td><code>/api/v1/rtdn</code></td><td>Google Play Real-Time Developer Notifications webhook (renew/cancel/expire).</td></tr>
+                        <tr><td>POST</td><td><code>/api/v1/rtdn?token=…</code></td><td>Google Play Real-Time Developer Notifications (renew, cancel, hold, refund).</td></tr>
                         <tr><td>POST</td><td><code>/api/v1/backup</code></td><td>Upload an encrypted cloud backup (premium).</td></tr>
                         <tr><td>GET</td><td><code>/api/v1/backup/latest?device_id=…</code></td><td>Fetch the latest cloud backup (premium).</td></tr>
                     </tbody>
@@ -56,18 +56,23 @@
         <x-filament::section>
             <x-slot name="heading">Google Play verification (go-live)</x-slot>
             <p>
-                Purchase verification currently uses a safe development fallback. For production, create a
-                <strong>Google Play Developer API service account</strong>, then set in <code>backend/.env</code>:
+                Every purchase is checked with Google; without credentials nothing is unlocked. Create a Google Cloud
+                <strong>service account</strong>, invite its email in Play Console (Users and permissions: view financial
+                data, manage orders and subscriptions), then set in <code>backend/.env</code>:
             </p>
             <pre><code>GOOGLE_PLAY_CREDENTIALS=/absolute/path/to/service-account.json
-GOOGLE_PLAY_PACKAGE=com.medikabiz.app</code></pre>
-            <p>Point Google Play RTDN (Pub/Sub push) at <code>/api/v1/rtdn</code> to keep entitlements current.</p>
+GOOGLE_PLAY_PACKAGE=com.medikabiz.app
+GOOGLE_PLAY_RTDN_TOKEN=a-long-random-secret</code></pre>
+            <p>In Play Console (Monetization setup) point Real-Time Developer Notifications at a Pub/Sub topic whose push
+                subscription calls <code>/api/v1/rtdn?token=&lt;GOOGLE_PLAY_RTDN_TOKEN&gt;</code>. Renewals, cancellations
+                and refunds then update plans on their own. To give someone a plan by hand, edit their entitlement
+                (source <code>manual</code>).</p>
         </x-filament::section>
 
         <x-filament::section>
             <x-slot name="heading">Running the backend</x-slot>
             <pre><code>cd backend
-php artisan migrate --seed --force   # schema + admin + plans + settings + coupons
+php artisan migrate --seed --force   # schema + admin + plans + settings
 php artisan serve --port=8000        # admin at /admin</code></pre>
             <p>Admin login is created by the seeder. Database: MariaDB <code>med_stock</code>.</p>
         </x-filament::section>

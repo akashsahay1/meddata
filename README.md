@@ -17,7 +17,7 @@ meddata/
 
 ## Prerequisites
 
-- **Flutter 3.44.4** (Dart 3.12), with the Android SDK for phone builds
+- **Flutter 3.47.6** (Dart 3.12), with the Android SDK for phone builds
 - **PHP 8.4** (composer.json allows ^8.3) with `pdo_sqlite`, plus `pdo_mysql` for MariaDB/MySQL
 - **Composer 2**
 - For Windows builds: a Windows PC with Visual Studio 2026 and the *Desktop development with C++* workload
@@ -57,7 +57,7 @@ For a phone on USB, run `adb reverse tcp:8000 tcp:8000` and use `API_BASE_URL=ht
 |---|---|
 | `DB_CONNECTION` | `sqlite` for development. In production use `mariadb`/`mysql` with `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Filament admin created or updated by `db:seed`. If no password is set, the seeder prints a generated one |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay checkout. Leave empty in development (dev fallback, no real charges) |
+| `GOOGLE_PLAY_CREDENTIALS`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_RTDN_TOKEN` | Google Play Billing: the service-account JSON key that checks purchases, the app id (`com.medikabiz.app`) and the secret in the RTDN push URL. Without credentials no purchase unlocks anything |
 | `APP_DEBUG` | Set `false` in production, then run `php artisan config:cache` |
 | `GROQ_API_KEY` | Server-side AI invoice reading (Groq, `GROQ_MODEL=qwen/qwen3.8-27b`). PDFs also need php-imagick + Ghostscript |
 | `QUEUE_CONNECTION` | `database`. *Upcoming:* invoice reading runs as queued jobs, so production needs `php artisan queue:work` kept running (e.g. under supervisor) |
@@ -85,11 +85,11 @@ cd backend && php artisan test              # API, sync, payments, admin (in-mem
 
 ```bash
 cd app
-flutter build apk --release --split-per-abi   # one APK per ABI, in build/app/outputs/flutter-apk/
-flutter build appbundle --release             # for Google Play
+flutter build appbundle --release             # for Google Play: build/app/outputs/bundle/release/app-release.aab
+flutter build apk --release --split-per-abi   # APKs to install by hand, in build/app/outputs/flutter-apk/
 ```
 
-Release builds are still signed with the debug key (`app/android/app/build.gradle.kts`). Set up a real upload keystore before publishing.
+Release builds are signed with the upload key in `app/android/key.properties` + `app/android/app/medikabiz-release.jks` (both git-ignored: keep a backup). Without them they fall back to the debug key, which Play refuses. See `docs/PLAY_STORE_RELEASE.md` for the Play Console steps.
 
 **Windows**
 

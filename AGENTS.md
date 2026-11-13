@@ -10,9 +10,10 @@ Offline-first pharmacy inventory + GST billing for small Indian medical shops.
 `app/` is Flutter (Android + Windows desktop; iOS/macOS build but are not
 targets), `backend/` is Laravel 13 + Filament 5. All devices of a shop sync
 through the server. Built privately for one owner (a family contact): shipped
-as a directly installed APK and a Windows installer, **not** the Play Store —
-so Play listing, upload keystore and app bundles are out of scope; build
-`flutter build apk --release`.
+on **Google Play** (app id `com.medikabiz.app`, owner's decision 13 Nov 2026;
+build `flutter build appbundle --release`, see `docs/PLAY_STORE_RELEASE.md`)
+and as a Windows installer from the website. Plans are bought with Google
+Play Billing in the Android app only; Razorpay and coupons were removed.
 
 ## State on 10 Oct 2026
 
@@ -39,7 +40,7 @@ Done recently (see §8 "P5 — Pack sizes" and "Journey follow-ups" in
 - Plan re-checked while the app stays open (resume + hourly; lock at trial end).
 - Bill: a strip medicine is added a strip at a time; low-stock in strips;
   expiry typed MM/YY (`widgets/expiry_picker.dart`), locale en-IN.
-- Passwords 8 chars (app = server); coupon re-applied on plan change.
+- Passwords 8 chars (app = server).
 - Hindi **removed** on purpose (owner's decision) — English only.
 
 ## Open work (most useful first)
@@ -50,7 +51,8 @@ Done recently (see §8 "P5 — Pack sizes" and "Journey follow-ups" in
    optimisation, Windows installer (`app/tool/build_windows_installer.ps1`,
    needs Inno Setup), USB barcode scanner.
 3. Deploy checklist `docs/MEDIKABIZ.md` §10 (fresh migrate, `APP_ENV=production`,
-   live Razorpay keys, queue worker, upload limits, rotate old passwords).
+   Google Play service account + RTDN, queue worker, upload limits, rotate old
+   passwords).
 
 ## How to run
 

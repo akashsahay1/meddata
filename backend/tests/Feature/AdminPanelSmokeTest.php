@@ -122,7 +122,7 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('Sign in');
     }
 
-    // Razorpay and Indian data-protection rules expect these pages; each is
+    // Google Play and Indian data-protection rules expect these pages; each is
     // linked from the footer of every page.
     public function test_the_legal_pages_open_from_the_footer(): void
     {
@@ -198,8 +198,6 @@ class AdminPanelSmokeTest extends TestCase
             '/app-settings',
             '/backups',
             '/purchase-logs',
-            '/coupons',
-            '/payments',
             '/users',
         ];
 
@@ -261,7 +259,6 @@ class AdminPanelSmokeTest extends TestCase
             '/app-settings/create',
             '/backups/create',
             '/purchase-logs/create',
-            '/coupons/create',
             '/users/create',
         ];
 

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 // The public website. The Filament admin panel is at /admin (AdminPanelProvider).
 Route::view('/', 'website')->name('website');
 
-// Legal pages, linked from the footer (Razorpay asks for these).
+// Legal pages, linked from the footer (Google Play and Indian law ask for these).
 foreach ([
     'privacy-policy' => 'privacy',
     'terms' => 'terms',

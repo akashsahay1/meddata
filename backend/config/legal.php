@@ -1,7 +1,7 @@
 <?php
 
 // Who runs Medikabiz, for the website footer and the legal pages
-// (resources/views/legal). Razorpay and India's IT and data-protection
+// (resources/views/legal). Google Play and India's IT and data-protection
 // rules expect a postal address and a named grievance officer.
 return [
     'company' => 'Medikabiz',
@@ -11,5 +11,5 @@ return [
     'whatsapp' => '917053792466',
     'grievance_officer' => env('LEGAL_GRIEVANCE_OFFICER', 'Alok Singh'),
     'jurisdiction' => env('LEGAL_JURISDICTION', 'Unnao, Uttar Pradesh'),
-    'updated' => '17 October 2026',
+    'updated' => '13 November 2026',
 ];

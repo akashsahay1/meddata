@@ -3,9 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BackupController;
 use App\Http\Controllers\Api\BillController;
-use App\Http\Controllers\Api\BrowserCheckoutController;
 use App\Http\Controllers\Api\ConfigController;
-use App\Http\Controllers\Api\CouponController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\EntitlementController;
 use App\Http\Controllers\Api\GstReportController;
@@ -13,7 +11,6 @@ use App\Http\Controllers\Api\InvoiceScanController;
 use App\Http\Controllers\Api\MedicineController;
 use App\Http\Controllers\Api\PartyController;
 use App\Http\Controllers\Api\PartyPaymentController;
-use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PurchaseController;
 use App\Http\Controllers\Api\PurchaseEntryController;
 use App\Http\Controllers\Api\ReportController;
@@ -31,16 +28,6 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::get('config', [ConfigController::class, 'index']);
     Route::post('register-device', [DeviceController::class, 'register']);
 
-    // Razorpay redirect-mode callback: the checkout WebView lands here after
-    // the bank/3DS page. It only relays the result to the app, which then
-    // calls payment/verify with its token.
-    Route::post('payment/return', [PaymentController::class, 'checkoutReturn']);
-
-    // Browser checkout for the desktop app: the server verifies the payment
-    // and activates the subscription; the app just refreshes afterwards.
-    Route::get('pay/{order}', [BrowserCheckoutController::class, 'show'])
-        ->where('order', '[A-Za-z0-9_]+');
-    Route::post('pay/complete', [BrowserCheckoutController::class, 'complete']);
 
     // Google Play server-to-server webhook (called by Google, not the app).
     Route::post('rtdn', [PurchaseController::class, 'rtdn']);
@@ -111,9 +98,6 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('entitlement', [EntitlementController::class, 'show']);
         Route::post('device/trial', [TrialController::class, 'register']);
 
-        Route::post('coupon/validate', [CouponController::class, 'validateCode']);
-        Route::post('order/create', [PaymentController::class, 'createOrder']);
-        Route::post('payment/verify', [PaymentController::class, 'verify']);
         Route::post('purchase/verify', [PurchaseController::class, 'verify']);
 
         Route::post('backup', [BackupController::class, 'store']);

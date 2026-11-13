@@ -41,7 +41,7 @@ app/lib/
 ├── presentation/
 │   ├── screens/    Home, Inventory, ProductDetail, AddEdit, Alerts, Settings, Login/Signup,
 │   │               billing/ (NewBill, Bills, BillDetail, ShopSettings), import/ (ImportWizard), InvoiceScan,
-│   │               Subscribe, LockScreen, Onboarding, SyncIssues, RazorpayCheckout, Reports
+│   │               Subscribe (Google Play Billing), LockScreen, Onboarding, SyncIssues, Reports
 │   └── widgets/    MedicineListTile, StatusChip, SummaryTile, SyncBadge, UIKit
 ├── services/       AuthService, SubscriptionService, NotificationService, SettingsService,
 │                   ApiClient, BackupService, DeviceId
@@ -54,7 +54,7 @@ app/lib/
 - **Local DB:** sqflite (+ sqflite_common_ffi for Windows desktop)
 - **Notifications:** flutter_local_notifications + timezone (scheduled expiry/low-stock alerts)
 - **Barcode:** mobile_scanner (phones only; desktop uses USB scanner typing into the field)
-- **Payments:** Razorpay — WebView checkout on phones, browser redirect on desktop
+- **Payments:** Google Play Billing (`in_app_purchase`, Play Billing Library 9) in the Android app; the Windows/Mac apps use the plan bought on the phone
 - **Export / import:** csv + pdf + printing + share_plus; .xlsx read with `archive` + `xml` (pure Dart)
 - **Auth:** Custom Bearer token (no Sanctum) → email/password login → api_tokens table (SHA-256 hash)
 
@@ -67,10 +67,10 @@ backend/
 │   │                           PaymentController, BrowserCheckoutController,
 │   │                           ConfigController, EntitlementController, etc.
 │   ├── Models/                 User, Shop, Product, Batch, StockMovement,
-│   │                           PriceChange, Entitlement, Payment, Coupon, etc.
+│   │                           PriceChange, Entitlement, PurchaseLog, etc.
 │   ├── Filament/Resources/     Admin panel: ShopResource, ProductResource,
-│   │                           MasterCatalog, CouponResource, PaymentResource
-│   └── Services/               RazorpayService, GroqInvoiceReader (AI invoice
+│   │                           MasterCatalog, Plans, Entitlements, PurchaseLogs
+│   └── Services/               GooglePlayVerifier + GoogleServiceAccount (Play Billing), GroqInvoiceReader (AI invoice
 │                               reading), PdfText (a PDF's own text), PdfToImages (PDF pages → JPEGs)
 ├── routes/api.php              All API routes under /api/v1
 ├── database/migrations/        Schema
@@ -117,7 +117,7 @@ Prices are stored in **paise** (integer). Stock = `server_qty_units` + sum of un
 
 ### Backend (mirrored + admin tables)
 
-Same products/batches/stock_movements/price_changes per shop, plus: users, shops, devices, entitlements, payments, coupons, master_medicines (shared catalog), app_settings, api_tokens, password_reset_codes, invoice_scans (AI invoice uploads: file, status, extracted JSON, token usage), bills + bill_items (one item row per batch sold, all amounts in paise, seller details, unit and pack_size copied at bill time), invoice_series (per shop + FY counter). Shops gain `legal_name` and `default_gst_rate_bp` (500 = 5%), plus optional `email`, `fssai_no` and `pharmacist_name` / `_reg_no` / `_reg_date` / `_qualification` (printed on invoices when filled). Stock movement reasons include `sale`, `sale_cancel`, `sale_edit`, `purchase`, `purchase_free`, `purchase_cancel`, `expiry_writeoff`. Accounting tables: parties, purchases + purchase_items, party_payments, sale_returns + items, purchase_returns + items, document_series (CN/DN counters); bills gain a nullable `party_id`.
+Same products/batches/stock_movements/price_changes per shop, plus: users, shops, devices, entitlements, purchase_logs, master_medicines (shared catalog), app_settings, api_tokens, password_reset_codes, invoice_scans (AI invoice uploads: file, status, extracted JSON, token usage), bills + bill_items (one item row per batch sold, all amounts in paise, seller details, unit and pack_size copied at bill time), invoice_series (per shop + FY counter). Shops gain `legal_name` and `default_gst_rate_bp` (500 = 5%), plus optional `email`, `fssai_no` and `pharmacist_name` / `_reg_no` / `_reg_date` / `_qualification` (printed on invoices when filled). Stock movement reasons include `sale`, `sale_cancel`, `sale_edit`, `purchase`, `purchase_free`, `purchase_cancel`, `expiry_writeoff`. Accounting tables: parties, purchases + purchase_items, party_payments, sale_returns + items, purchase_returns + items, document_series (CN/DN counters); bills gain a nullable `party_id`.
 
 ---
 
@@ -146,11 +146,8 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 ### Public (no auth)
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| GET | `/config` | App config: trial_days, razorpay_key_id, plans |
+| GET | `/config` | App config: trial_days, plans (product ids = Google Play product ids) |
 | POST | `/register-device` | Anonymous device registration |
-| POST | `/payment/return` | Razorpay redirect callback |
-| GET | `/pay/{order}` | Browser checkout page (desktop) |
-| POST | `/pay/complete` | Browser checkout completion |
 | POST | `/rtdn?token=` | Google Play Real-Time Developer Notifications (Pub/Sub push; the secret is `GOOGLE_PLAY_RTDN_TOKEN`). Re-reads the purchase from Google; renewals, cancels, holds, upgrades (linked token) and refunds update the plan |
 
 ### Auth (public, throttled)
@@ -177,9 +174,6 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 | GET | `/entitlement` | Current subscription status |
 | POST | `/device/trial` | Register/check trial |
 | POST | `/purchase/verify` | Google Play purchase (`product_id`, `purchase_token`): checked with the Play Developer API, must be bought by this account (obfuscated account id), acknowledged. 202 pending, 403 `other_account`, 422 `invalid`/`unknown_product`, 502 `store_unreachable` |
-| POST | `/coupon/validate` | Validate coupon code |
-| POST | `/order/create` | Create Razorpay order |
-| POST | `/payment/verify` | Verify Razorpay payment |
 | POST | `/backup` | Upload backup |
 | GET | `/backup/latest` | Download latest backup |
 | GET | `/bills` | Bills by date range/search/status (`due=1`: money still due), paginated, with range total and balance due |
@@ -207,32 +201,29 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 
 ## 6. Subscription & monetization
 
-### Model (Razorpay — not Google Play Billing)
+### Model (Google Play Billing — owner's decision, 13 Nov 2026)
 
 - **7-day free trial** from first login. After trial with no paid subscription → full app lock (LockScreen paywall).
-- **Plans** defined in admin panel, served via `/config`.
-- **Payment:** Razorpay checkout — WebView on phones, browser redirect on desktop.
-- **Coupons:** admin-generated, percentage or flat discount.
+- **Plans** are Google Play products: subscriptions `premium_monthly`, `premium_yearly` (one base plan each) and the one-time product `premium_lifetime`. The admin panel's plans (`/config`) give names, features and order; the app shows **Play's price**, and only plans Play actually sells.
+- **Buying:** only in the Android app, through Google Play. The plan belongs to the account, so it unlocks the Windows/Mac apps too; their paywall says "subscribe in the Android app" and has a "check now" button. Razorpay, coupons, the payments table and the desktop browser checkout were removed (Play has its own promo codes).
+- **Renewal / cancel / refunds** happen in Google Play; the server follows them through Real-Time Developer Notifications.
 
 ### Entitlement logic
 
 App is unlocked if ANY of:
 - Within 7-day trial (`trial_ends_at` in future), OR
-- Active paid subscription (Razorpay payment verified, not expired / lifetime)
+- Active paid plan: `source` `google_play` (checked with Google, not expired / lifetime) or `manual` (given in the admin panel)
 
-Otherwise → LockScreen.
+Otherwise → LockScreen. The app treats an entitlement as paid when `premium` is true and `source` is not `trial` (`SubscriptionService.isPaid`).
 
-### Coupon data model
+### Purchase flow
 
-`code` (unique), `type` (percentage|flat), `value`, `max_uses`, `used_count`, `min_amount`, `plan_id` (nullable), `valid_from`, `valid_until`, `is_active`.
-
-### Payment flow
-
-1. User taps plan → optional coupon → `POST /order/create` (applies coupon)
-2. Razorpay checkout opens (WebView on phone, browser on desktop)
-3. On success → `POST /payment/verify` (signature check) → entitlement activated
-4. App caches entitlement locally (works offline)
-5. Desktop: browser opens `/pay/{order}`, server verifies and activates, app auto-refreshes
+1. Paywall → Subscribe → Play's payment sheet, with `obfuscatedAccountId` = sha256(`medikabiz:<user id>`) (same in app and server; shared test value).
+2. The purchase arrives on the store stream → `POST /purchase/verify` (`product_id`, `purchase_token`).
+3. Server reads it from the Play Developer API (subscriptionsv2 / purchases.products) as the service account, checks product, state, expiry and the account id, acknowledges it, stores the entitlement (`expiry_time` in the app's timezone).
+4. Only after the server said yes does the app complete the purchase. Offline or server down: it stays unfinished and Play hands it back at the next start (nothing lost).
+5. Google sends RTDN to `/rtdn?token=…` on renewals, cancels, holds, upgrades and refunds; the server re-reads the purchase and updates the plan.
+6. A paid user sees "Manage in Google Play" (change or cancel there). "Restore purchase" re-sends this Google account's plans.
 
 ---
 
@@ -424,6 +415,16 @@ cd app && flutter test test/integration/
 - [x] Cancelling a part-paid bill also cancels the payment taken at the counter; it is still refused while a later collection against it is active (`has_payments`)
 - [x] **Edit bill** (bill ⋮ menu: Edit bill, Mark as paid, Cancel bill — no Delete): the counter screen opens as "Edit INV/…" filled from the bill (medicines with their quantity, discount and first batch; the bill's own units count as in stock again; customer, account, payment and amount received), "Save changes" sends `PATCH /bills/{id}` (also PUT) with the same body as a new bill. The server, in one transaction: refuses cancelled bills (`bill_cancelled`) and bills with a credit note (`has_returns`), puts the old lines' stock back with `sale_edit` movements, checks and prices the new lines like a new bill (409 stale price, 422 stock — counting the units the bill already held), works out GST and totals again, keeps id, number, date and seller details, records `edited_at` / `edited_by`, and moves the counter payment to the new amount received; payments collected later must still fit the new total (`payments_exceed_total`) and keep the bill on that customer's account (`has_payments`). The answer carries the new stock (applied at once, like cancel); other devices get the movements through the normal sync pull. Bill detail shows "Edited <date>". The discount button on a bill line no longer overflows a narrow phone
 
+### Google Play release (13 Nov 2026)
+- [x] Foundation wording removed from website and legal pages; the provider is "Medikabiz"
+- [x] App id `com.medikabiz.app` (was `com.medstock.med_stock`), pinned by a test
+- [x] Manifest: no `USE_EXACT_ALARM` / `SCHEDULE_EXACT_ALARM` (reminders are inexact); no plain http in release
+- [x] Delete account: Profile → Delete account (password) and the web page `/delete-account`; server deletes the shop and its files
+- [x] Google Play Billing replaces Razorpay: server verification + acknowledgement, RTDN, app purchase flow, Windows "buy on the phone"
+- [x] Legal pages: Google Play payments, auto-renewal and cancelling in Play, refunds through Google
+- [ ] Play Console: create the app, products, store listing, Data safety, content rating, app access (reviewer account with a plan) — see `docs/PLAY_STORE_RELEASE.md`
+- [ ] Internal testing track: buy, restore, cancel and refund with a licence tester on a real phone
+
 ### Remaining from original task list
 
 - [ ] Verify notification reliability under battery optimization (real OEM device test)
@@ -448,7 +449,7 @@ cd app && flutter test test/integration/
 | Server sync | All devices in a shop share data through the server |
 | One login per shop | No staff roles yet; may add later |
 | Price safety | `edit_version` conflict check + `price_changes` audit — no "main device", any device can edit prices |
-| Windows payment | Browser-based Razorpay checkout (no in-app payment on desktop) |
+| Payments | Owner's decision (13 Nov 2026): **Google Play Billing**, Razorpay removed. Plans are bought only in the Android app; the Windows/Mac apps use the plan bought on the phone (it belongs to the account). No coupons (Play promo codes instead) |
 | Offline billing | Blocked — Internet required for bills. Inventory works offline |
 | Default GST rate | 5% (`default_gst_rate_bp` = 500) for products with no rate — decided by the owner. Per medicine: 0% for exempt drugs (life-saving list, blood, contraceptives); the picker offers 0/5/12/18/28%. Editable per shop |
 | Invoice number | `PREFIX/YY-YY/NNNNNN`, prefix ≤3 chars (default `INV`), gap-free per shop per FY |
@@ -475,6 +476,7 @@ cd app && flutter test test/integration/
 | Saving files on Android | System Save dialog (`ACTION_CREATE_DOCUMENT`, Storage Access Framework) via the app's own `medikabiz/files` channel: works on every Android version without storage permissions and needs no extra package |
 | Orange buttons | White text on `AppColors.orangeButton` (#D84000, 4.5:1, same hue as the brand orange); hover/press darken it. Brand #FF6B2C only where it is not behind text (owner's decision, 16 Oct) |
 | Mouse cursor | The hand on everything clickable, the arrow when disabled (owner, 16 Oct). Flutter now defaults buttons/ink to the arrow on desktop, so the theme sets the cursor for buttons, FAB, menus, tabs, switches; each `InkWell` / dropdown passes `WidgetStateMouseCursor.clickable`; `TapTarget` and bare `GestureDetector`s add a `MouseRegion` |
+| Distribution | Owner's decision (13 Nov 2026): the Android app goes to the **Google Play Store** (app id `com.medikabiz.app`, Play App Signing, our keystore is the upload key). Windows/Mac installers stay on the website |
 | Desktop layout | Decided by width (`AdaptiveLayout.isDesktop`, ≥ 900 px), not by OS; the Windows window has a 900×620 minimum so it always gets the rail. Wide windows get their own layouts (tables, columns, full width), not the phone screens stretched or centred |
 | Who runs the service | Owner's decision (13 Nov 2026): the website and legal pages name **Medikabiz** as the provider (`config/legal.php`), with the existing address and grievance officer. No foundation / Section 8 / social-work wording anywhere |
 
@@ -485,12 +487,13 @@ cd app && flutter test test/integration/
 - [ ] `php artisan migrate:fresh --seed` (schema changed, fresh DB required; no real users yet)
 - [ ] `php artisan medicines:import <csv>` (CSV path is now a required argument)
 - [ ] Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`
-- [ ] Set `APP_ENV=production` (with `local` and no Razorpay keys the server still accepts fake payments) and `APP_DEBUG=false`, then run `php artisan config:cache`
-- [ ] Use live `rzp_live_` Razorpay keys (with `rzp_test_` keys anyone can "pay" with test cards)
+- [ ] Set `APP_ENV=production` and `APP_DEBUG=false`, then run `php artisan config:cache`
+- [ ] Google Play Billing: service-account key on the server (`GOOGLE_PLAY_CREDENTIALS`, outside the web root), its email invited in Play Console with "View financial data" + "Manage orders and subscriptions"; `GOOGLE_PLAY_RTDN_TOKEN` set and the Pub/Sub push subscription pointed at `https://www.medikabiz.com/api/v1/rtdn?token=…`; products `premium_monthly`, `premium_yearly` (subscriptions) and `premium_lifetime` (one-time) created and active in Play Console, ids matching the admin plans
+- [ ] `composer audit` reports advisories in installed packages: update them (`composer update`, run the tests) before going live
 - [ ] Rotate old DB password and admin password (exposed in git history)
 - [x] Set Support WhatsApp number in admin panel (done by the owner, 16 Oct 2026)
 - [ ] Log in to admin, verify Shops + Master catalog pages
-- [ ] Add live site URL to Razorpay dashboard (for desktop browser payment `/api/v1/pay/...`)
+- [ ] Check `https://www.medikabiz.com/privacy-policy` and `/delete-account` are live (both go into Play Console)
 - [ ] Set `GROQ_API_KEY` (and `GROQ_MODEL=qwen/qwen3.8-27b`); keep `QUEUE_CONNECTION=database`. Check the Groq account's limits for the model (30 RPM / 8K tokens per minute on the base tier: one 3-page scan is ~6K input tokens)
 - [ ] Invoice scans: on a live database made before 17 Oct 2026 add the column: `php artisan tinker --execute='Schema::table("invoice_scans", fn ($t) => $t->timestamp("closed_at")->nullable());'` (a fresh `migrate:fresh` has it)
 - [ ] PDF scans: install poppler-utils (`apt install poppler-utils`; check `pdftotext -v`) for PDFs with text, and php-imagick and Ghostscript for scanned PDFs (Ubuntu: `apt install php8.4-imagick ghostscript`, then restart PHP-FPM and the queue worker; cPanel: enable `imagick` in Select PHP Version / EasyApache and ask the host for Ghostscript). Allow PDF reads in ImageMagick's `policy.xml` (Ubuntu ships `<policy domain="coder" rights="none" pattern="PDF" />` — change to `rights="read"`). Check: `php -r 'print_r(Imagick::queryFormats("PDF"));'` and `gs --version`

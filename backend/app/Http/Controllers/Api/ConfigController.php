@@ -20,7 +20,6 @@ class ConfigController extends Controller
             'support_whatsapp' => $this->whatsappNumber((string) AppSetting::get('support_whatsapp', '')),
             'maintenance' => (bool) AppSetting::get('maintenance_mode', false),
             'trial_days' => (int) AppSetting::get('trial_days', 7),
-            'razorpay_key_id' => (string) AppSetting::get('razorpay_key_id', ''),
             'plans' => Plan::where('is_active', true)
                 ->orderBy('sort_order')
                 ->get()
