@@ -48,16 +48,9 @@ class SubscriptionService extends ChangeNotifier {
     // 2) Entitlement = paid OR trial active (backend decides).
     final Map<String, dynamic>? ent =
         await _api.fetchEntitlement(deviceId, token: token);
-    if (ent != null) {
-      final bool paid = (ent['source'] as String?) == 'razorpay' ||
-          (ent['source'] as String?) == 'manual' ||
-          (ent['source'] as String?) == 'coupon';
-      // Cache "paid premium" separately from trial so the lock logic is correct
-      // even offline (trial handled locally by trialEndsAt).
-      await _settings.setPremium(paid && (ent['premium'] as bool? ?? false));
-      final DateTime? tEnds = _parseDate(ent['trial_ends_at']);
-      if (tEnds != null) await _settings.setTrialEndsAt(tEnds);
-    }
+    // Cache "paid premium" separately from trial so the lock logic is correct
+    // even offline (trial handled locally by trialEndsAt).
+    if (ent != null) await _settings.applyEntitlement(ent);
     notifyListeners();
   }
 

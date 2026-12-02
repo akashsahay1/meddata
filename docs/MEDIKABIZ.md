@@ -231,6 +231,14 @@ Otherwise → LockScreen.
 3. On success → `POST /payment/verify` (signature check) → entitlement activated
 4. App caches entitlement locally (works offline)
 5. Desktop: browser opens `/pay/{order}`, server verifies and activates, app auto-refreshes
+6. Buying while a plan is still running (renew early, Monthly → Yearly or back) adds the new period after the current end date, so no paid day is lost. Razorpay plans are one-time payments and never renew by themselves, so there is nothing to cancel.
+
+### My plan (app)
+
+A paid shop sees Profile → plan card → **My plan** (also what Upgrade opens once paid): plan name, end date and days left, where it was bought, renewal, and the plan's feature list.
+- Windows/Mac (Razorpay, manual, coupon): **Renew or change plan** opens all plans; the new one starts when the current one ends.
+- Google Play plan: **Manage in Google Play** opens Play's subscription page, where the owner cancels, upgrades or downgrades.
+- A desktop-bought plan seen on Android: a note to renew or change it in the Windows or Mac app.
 
 ---
 
@@ -436,6 +444,11 @@ cd app && flutter test test/integration/
 - [x] Final README update
 - [x] Android release signing reads `android/key.properties` (falls back to the debug key when absent)
 - [ ] Home-screen "today's expiries" widget (optional, only if doesn't raise minSdk)
+- [x] My plan screen for paid shops (plan, end date, features, renew/change, Manage in Google Play) (2 Dec 2026)
+- [x] Fix: buying a plan while one was running restarted it from today and lost the unused days; it now starts after the current end date (2 Dec 2026)
+- [x] Fix: a Google Play (`google_play`) entitlement was not counted as paid in the app (2 Dec 2026)
+- [x] Fix: desktop browser checkout for a shop already on a plan reported "paid" at once; it now waits for the plan to change (2 Dec 2026)
+- [ ] Google Play Billing in the Android app (buying through Play; server `PurchaseController` exists)
 
 ---
 

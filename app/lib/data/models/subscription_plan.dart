@@ -24,6 +24,25 @@ class SubscriptionPlan {
 
   bool get isFree => period == 'free' || price <= 0;
 
+  /// What Pro includes, shown when the server sends no feature list.
+  static const List<String> defaultFeatures = <String>[
+    'Track unlimited medicines',
+    'Expiry & low-stock alerts',
+    'Reports & analytics',
+    'Secure cloud backup & restore',
+    'Export to CSV & PDF',
+    'Priority support',
+  ];
+
+  /// A plain name for a plan product id (premium_yearly -> Yearly plan).
+  static String nameFor(String? productId) {
+    final String id = productId ?? '';
+    if (id.contains('lifetime')) return 'Lifetime plan';
+    if (id.contains('year')) return 'Yearly plan';
+    if (id.contains('month')) return 'Monthly plan';
+    return 'Pro plan';
+  }
+
   String get periodLabel {
     switch (period) {
       case 'monthly':

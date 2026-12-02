@@ -8,7 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/formatters.dart';
 import '../../core/platform.dart';
+import '../../data/models/subscription_plan.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
 import '../../services/backup_service.dart';
@@ -643,8 +645,10 @@ builder: (_) => const ImportWizardScreen()),
     final String headline = premium
         ? 'Premium active'
         : (daysLeft > 0 ? '$daysLeft days left' : 'Trial ended');
+    final DateTime? ends = s.planEndsAt;
     final String sub = premium
-        ? 'All features unlocked'
+        ? '${SubscriptionPlan.nameFor(s.planProductId)}'
+            '${ends == null ? '' : ' · ends ${Fmt.date(ends)}'}'
         : 'Then choose a plan to keep alerts on';
 
     return Container(
@@ -710,24 +714,22 @@ builder: (_) => const ImportWizardScreen()),
               ),
             ],
           ),
-          if (!premium) ...<Widget>[
-            const SizedBox(height: 15),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).push(
-                  AdaptiveLayout.route<void>(context, builder: (_) => const UpgradeScreen()),
-                ),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                ),
-                child: const Text('Upgrade to Pro'),
+          const SizedBox(height: 15),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).push(
+                AdaptiveLayout.route<void>(context, builder: (_) => const UpgradeScreen()),
               ),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(46),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+              child: Text(premium ? 'My plan' : 'Upgrade to Pro'),
             ),
-          ],
+          ),
         ],
       ),
     );

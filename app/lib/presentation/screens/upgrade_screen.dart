@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/settings_service.dart';
 import '../../theme/app_theme.dart';
-import '../widgets/ui_kit.dart';
+import 'my_plan_screen.dart';
 import 'subscribe_view.dart';
 
 /// Dismissible subscribe screen (opened from Settings / Home). When the trial
@@ -15,7 +15,7 @@ class UpgradeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final SettingsService s = context.watch<SettingsService>();
 
-    if (s.isPremium) return const _PremiumConfirmation();
+    if (s.isPremium) return const MyPlanScreen();
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -108,78 +108,6 @@ class _TrialPill extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Shown when the user is already Premium.
-class _PremiumConfirmation extends StatelessWidget {
-  const _PremiumConfirmation();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.canvas,
-      appBar: AppBar(title: const Text('Subscription')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const BrandMark(size: 64),
-              const SizedBox(height: 20),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.statusGreenBg,
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(Icons.verified_rounded,
-                        size: 16, color: AppColors.statusGreen),
-                    SizedBox(width: 6),
-                    Text(
-                      'PRO ACTIVE',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
-                        color: AppColors.statusGreen,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'You are Premium',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                  color: AppColors.ink,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Unlimited medicines and all premium features are '
-                'unlocked. Thank you!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.muted,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

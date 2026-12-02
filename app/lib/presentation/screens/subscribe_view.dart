@@ -42,14 +42,6 @@ class _SubscribeViewState extends State<SubscribeView> {
   String? _couponApplied;
 
   /// Fallback feature checklist for plans that ship without their own list.
-  static const List<String> _defaultFeatures = <String>[
-    'Track unlimited medicines',
-    'Expiry & low-stock alerts',
-    'Reports & analytics',
-    'Secure cloud backup & restore',
-    'Export to CSV & PDF',
-    'Priority support',
-  ];
 
   @override
   void initState() {
@@ -241,11 +233,16 @@ class _SubscribeViewState extends State<SubscribeView> {
       return;
     }
 
+    // A shop renewing or changing plan is premium already: wait for the plan
+    // itself to change (new end date or product), not just for premium.
+    String planNow() =>
+        '${settings.isPremium}|${settings.planProductId}|${settings.planEndsAt}';
+    final String before = planNow();
     bool done = false;
     Timer? poll;
     Future<void> check() async {
       await auth.refreshMe();
-      if (settings.isPremium && !done) {
+      if (settings.isPremium && planNow() != before && !done) {
         done = true;
         poll?.cancel();
         if (mounted) Navigator.of(context, rootNavigator: true).pop(true);
@@ -493,7 +490,7 @@ class _SubscribeViewState extends State<SubscribeView> {
 
   Widget _proCard(SubscriptionPlan plan, String cur) {
     final List<String> features =
-        plan.features.isNotEmpty ? plan.features : _defaultFeatures;
+        plan.features.isNotEmpty ? plan.features : SubscriptionPlan.defaultFeatures;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(

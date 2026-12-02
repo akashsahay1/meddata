@@ -164,14 +164,7 @@ class AuthService extends ChangeNotifier {
 
   void _applyEntitlement(Map<String, dynamic>? ent) {
     if (ent == null) return;
-    final String? source = ent['source'] as String?;
-    final bool paid =
-        source == 'razorpay' || source == 'manual' || source == 'coupon';
-    _settings.setPremium(paid && (ent['premium'] as bool? ?? false));
-    final dynamic te = ent['trial_ends_at'];
-    if (te is String && te.isNotEmpty) {
-      _settings.setTrialEndsAt(DateTime.tryParse(te)?.toLocal());
-    }
+    _settings.applyEntitlement(ent);
   }
 
   /// Returns null on success, or a user-facing error message on failure.
@@ -304,6 +297,7 @@ class AuthService extends ChangeNotifier {
     await _deleteToken(await SharedPreferences.getInstance());
     await _persistProfile();
     await _settings.setPremium(false);
+    await _settings.setPlan();
     await _settings.setTrialEndsAt(null);
     notifyListeners();
   }

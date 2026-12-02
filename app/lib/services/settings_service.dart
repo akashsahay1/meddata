@@ -17,6 +17,15 @@ class SettingsService extends ChangeNotifier {
   static const String _kPremium = 'cached_premium';
   static const String _kTrialEndsAt = 'trial_ends_at';
   static const String _kCurrency = 'currency_symbol';
+  static const String _kPlanSource = 'plan_source';
+  static const String _kPlanProductId = 'plan_product_id';
+  static const String _kPlanEndsAt = 'plan_ends_at';
+
+  /// Entitlement sources that mean the shop paid (or was given) a plan, as
+  /// opposed to the free trial.
+  static const Set<String> paidSources = <String>{
+    'razorpay', 'manual', 'coupon', 'google_play',
+  };
 
   late SharedPreferences _prefs;
 
@@ -30,6 +39,9 @@ class SettingsService extends ChangeNotifier {
   bool _premium = false;
   DateTime? _trialEndsAt;
   String _currency = '₹';
+  String? _planSource;
+  String? _planProductId;
+  DateTime? _planEndsAt;
 
   ThemeMode get themeMode => _themeMode;
   int get warningDays => _warningDays;
@@ -42,6 +54,27 @@ class SettingsService extends ChangeNotifier {
   bool get onboarded => _onboarded;
   bool get isPremium => _premium;
   DateTime? get trialEndsAt => _trialEndsAt;
+
+  /// Where the paid plan came from: razorpay (Windows/Mac), google_play
+  /// (Android), manual or coupon (given by Medikabiz). Null when not paid.
+  String? get planSource => _planSource;
+
+  /// The paid plan's product id, e.g. premium_yearly. Null when not paid.
+  String? get planProductId => _planProductId;
+
+  /// When the paid plan ends; null for a lifetime plan or when not paid.
+  DateTime? get planEndsAt => _planEndsAt;
+
+  /// Calendar days until the paid plan ends (1 on the last day).
+  int get planDaysLeft {
+    final DateTime? end = _planEndsAt;
+    if (end == null) return 0;
+    final DateTime now = DateTime.now();
+    final int days = DateTime(end.year, end.month, end.day)
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
+    return days < 0 ? 0 : (days == 0 ? 1 : days);
+  }
   String get currency => _currency;
   /// English (India): dates read day/month/year (date pickers, typed
   /// dates). The app is English only.
@@ -86,6 +119,11 @@ class SettingsService extends ChangeNotifier {
     final int? trialMs = _prefs.getInt(_kTrialEndsAt);
     _trialEndsAt =
         trialMs == null ? null : DateTime.fromMillisecondsSinceEpoch(trialMs);
+    _planSource = _prefs.getString(_kPlanSource);
+    _planProductId = _prefs.getString(_kPlanProductId);
+    final int? planMs = _prefs.getInt(_kPlanEndsAt);
+    _planEndsAt =
+        planMs == null ? null : DateTime.fromMillisecondsSinceEpoch(planMs);
     _watchTrialEnd();
     _currency = _prefs.getString(_kCurrency) ?? '₹';
   }
@@ -157,6 +195,49 @@ class SettingsService extends ChangeNotifier {
     _trialEndTimer?.cancel();
     super.dispose();
   }
+
+  /// Caches the server's entitlement payload (GET /entitlement or the
+  /// `entitlement` in /auth/me): paid premium, the trial end, and which plan
+  /// is paid for and until when.
+  Future<void> applyEntitlement(Map<String, dynamic> ent) async {
+    final String? source = ent['source'] as String?;
+    final bool paid = paidSources.contains(source) &&
+        (ent['premium'] as bool? ?? false);
+    await setPlan(
+      source: paid ? source : null,
+      productId: paid ? ent['product_id'] as String? : null,
+      endsAt: paid ? _date(ent['expiry_time']) : null,
+    );
+    await setPremium(paid);
+    final DateTime? trialEnds = _date(ent['trial_ends_at']);
+    if (trialEnds != null) await setTrialEndsAt(trialEnds);
+  }
+
+  /// Caches the paid plan's details (all null when there is no paid plan).
+  Future<void> setPlan({String? source, String? productId, DateTime? endsAt}) async {
+    _planSource = source;
+    _planProductId = productId;
+    _planEndsAt = endsAt;
+    if (source == null) {
+      await _prefs.remove(_kPlanSource);
+    } else {
+      await _prefs.setString(_kPlanSource, source);
+    }
+    if (productId == null) {
+      await _prefs.remove(_kPlanProductId);
+    } else {
+      await _prefs.setString(_kPlanProductId, productId);
+    }
+    if (endsAt == null) {
+      await _prefs.remove(_kPlanEndsAt);
+    } else {
+      await _prefs.setInt(_kPlanEndsAt, endsAt.millisecondsSinceEpoch);
+    }
+    notifyListeners();
+  }
+
+  static DateTime? _date(dynamic v) =>
+      v is String && v.isNotEmpty ? DateTime.tryParse(v)?.toLocal() : null;
 
   Future<void> setTrialEndsAt(DateTime? when) async {
     _trialEndsAt = when;
