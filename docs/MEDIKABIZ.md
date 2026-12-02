@@ -446,7 +446,7 @@ cd app && flutter test test/integration/
 | Server sync | All devices in a shop share data through the server |
 | One login per shop | No staff roles yet; may add later |
 | Price safety | `edit_version` conflict check + `price_changes` audit — no "main device", any device can edit prices |
-| Windows payment | Browser-based Razorpay checkout (no in-app payment on desktop) |
+| Windows payment | Browser-based Razorpay checkout (no in-app payment on desktop). Razorpay (and its coupons) is for the Windows and Mac apps only: `order/create` refuses a device that synced as Android or iOS (403 `desktop_only`); the Android app is sold through Google Play (decided 2 Dec 2026) |
 | Offline billing | Blocked — Internet required for bills. Inventory works offline |
 | Default GST rate | 5% (`default_gst_rate_bp` = 500) for products with no rate — decided by the owner. Per medicine: 0% for exempt drugs (life-saving list, blood, contraceptives); the picker offers 0/5/12/18/28%. Editable per shop |
 | Invoice number | `PREFIX/YY-YY/NNNNNN`, prefix ≤3 chars (default `INV`), gap-free per shop per FY |

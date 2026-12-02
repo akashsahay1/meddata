@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Models\ShopDevice;
 use App\Services\OrderPaymentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,16 @@ class PaymentController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Razorpay is for the Windows and Mac apps only: the Android app is
+        // sold through Google Play. A phone or tablet the shop has synced
+        // from can't start a Razorpay order.
+        if ($this->isPhoneOrTablet($user->id, $data['device_id'] ?? null)) {
+            return response()->json([
+                'message' => 'Payment is not available on this device.',
+                'error' => 'desktop_only',
+            ], 403);
+        }
 
         // No Razorpay keys (outside local/testing): there is nothing to pay
         // with, so don't hand out an order that could never be verified.
@@ -198,5 +209,18 @@ class PaymentController extends Controller
         }
 
         return [$coupon, $coupon->discountFor($amount)];
+    }
+
+    /** Whether [deviceId] is one of the user's Android or iOS devices (as it last synced). */
+    private function isPhoneOrTablet(int $userId, ?string $deviceId): bool
+    {
+        if ($deviceId === null || $deviceId === '') {
+            return false;
+        }
+
+        return ShopDevice::where('device_uuid', $deviceId)
+            ->where('user_id', $userId)
+            ->whereIn('platform', ['android', 'ios'])
+            ->exists();
     }
 }
