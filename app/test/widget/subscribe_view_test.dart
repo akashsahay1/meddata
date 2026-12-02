@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/data/models/subscription_plan.dart';
+import 'package:medikabiz/presentation/screens/razorpay_subscribe_view.dart';
 import 'package:medikabiz/presentation/screens/subscribe_view.dart';
 import 'package:medikabiz/services/auth_service.dart';
 import 'package:medikabiz/services/play_store.dart';
@@ -83,14 +84,13 @@ void main() {
     expect(find.textContaining('Subscribe ·'), findsNothing);
   });
 
-  testWidgets('Windows: no buying here, subscribe on the phone',
+  testWidgets('Windows / Mac (no Google Play): Razorpay with a coupon field',
       (WidgetTester tester) async {
     await show(tester, _Sub(settings, 'dev'));
 
-    expect(find.textContaining('Subscribe in the Medikabiz app on your Android phone'),
-        findsOneWidget);
-    expect(find.text("I've subscribed, check now"), findsOneWidget);
-    expect(find.textContaining('Subscribe ·'), findsNothing);
+    expect(find.byType(RazorpaySubscribeView), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Have a coupon code?'), findsOneWidget);
+    expect(find.textContaining('processed securely by Razorpay'), findsOneWidget);
     expect(find.text('Restore purchase'), findsNothing);
   });
 

@@ -183,7 +183,7 @@ class AuthApiTest extends TestCase
             'user_id' => $owner->id,
             'device_id' => 'dev-A',
             'product_id' => 'premium_yearly',
-            'source' => 'google_play',
+            'source' => 'razorpay',
             'status' => 'active',
             'is_premium' => true,
             'expiry_time' => now()->addYear(),
@@ -209,13 +209,13 @@ class AuthApiTest extends TestCase
         // A's paid plan is neither taken over nor stripped.
         $paid->refresh();
         $this->assertSame($owner->id, $paid->user_id);
-        $this->assertSame('google_play', $paid->source);
+        $this->assertSame('razorpay', $paid->source);
         $this->assertTrue($paid->isActivePaid());
-        $this->assertSame(1, Entitlement::where('source', 'google_play')->count());
+        $this->assertSame(1, Entitlement::where('source', 'razorpay')->count());
         $this->withToken($owner->issueToken('t'))->getJson('/api/v1/auth/me')
             ->assertOk()
             ->assertJsonPath('entitlement.premium', true)
-            ->assertJsonPath('entitlement.source', 'google_play');
+            ->assertJsonPath('entitlement.source', 'razorpay');
     }
 
     public function test_forgot_password_generic_for_unknown_email(): void

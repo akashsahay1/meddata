@@ -20,7 +20,7 @@
   <tr><td>Device details</td><td>A device identifier, device name, app version</td><td>To link your devices to your shop and fix problems</td></tr>
   <tr><td>Support messages</td><td>WhatsApp messages, emails and feedback you send us</td><td>To help you</td></tr>
 </table></div>
-<p>We never see your card, UPI or bank details. Payments are handled by Google Play; we receive only the plan, its status and dates, and Google's purchase reference.</p>
+<p>We never see your card, UPI or bank details. Payments are handled by Google Play (Android app) or by Razorpay (Windows and Mac apps), which is licensed by the Reserve Bank of India; we receive only the plan, its status and dates, and the payment reference.</p>
 
 <h2>3. Your customers' data</h2>
 <p>When you enter your customers' details, you decide what is collected and why; for that data you are the "data fiduciary" and we process it only on your behalf, to provide the app. Please collect only what you need and tell your customers how you use it.</p>
@@ -39,7 +39,8 @@
 <p>Only with the service providers we need to run Medikabiz, each under a contract or terms that limit how they use it:</p>
 <ul>
   <li><b>Our hosting provider</b>, which runs the servers that store your data.</li>
-  <li><b>Google</b> (Google Play), to take payments for plans.</li>
+  <li><b>Google</b> (Google Play), to take payments for plans in the Android app.</li>
+  <li><b>Razorpay</b>, to take payments for plans in the Windows and Mac apps.</li>
   <li><b>Groq, Inc.</b>, an AI service in the United States, which reads supplier bills you scan (section 6).</li>
   <li><b>Our email provider</b>, to send account and payment emails.</li>
   <li><b>Authorities</b>, only when the law requires it.</li>

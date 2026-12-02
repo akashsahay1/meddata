@@ -44,6 +44,10 @@ return [
         'rtdn_token' => env('GOOGLE_PLAY_RTDN_TOKEN'),
     ],
 
+    'razorpay' => [
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+    ],
 
     // Groq (OpenAI-compatible API), used by the queued AI purchase-invoice
     // reader. Without a key, scans fail with a clear "not configured" status.

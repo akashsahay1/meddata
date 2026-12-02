@@ -150,7 +150,7 @@ class ApiClient {
     return null;
   }
 
-  /// Remote config: trial_days and the plan list for the paywall.
+  /// Remote config: trial_days, razorpay_key_id, and the plan list for the paywall.
   Future<Map<String, dynamic>?> fetchConfig() => _get('/config');
 
   /// Current entitlement for the authenticated user (premium = paid OR trial).
@@ -409,6 +409,55 @@ class ApiClient {
       postResult('/auth/change-password', <String, dynamic>{
         'current_password': currentPassword,
         'password': newPassword,
+      }, token: token);
+
+  // ---- Razorpay (Windows and Mac apps only; Android uses Google Play) ----
+
+  /// Validate a coupon code against a plan → discount + final amount.
+  Future<Map<String, dynamic>?> validateCoupon({
+    required String code,
+    required int planId,
+    String? token,
+  }) =>
+      _post('/coupon/validate', <String, dynamic>{
+        'code': code,
+        'plan_id': planId,
+      }, token: token);
+
+  /// Create a Razorpay order for a plan (with optional coupon). Returns the
+  /// HTTP status too: 503 means the server isn't taking payments right now.
+  Future<({int status, Map<String, dynamic>? body})> createOrder({
+    required String deviceId,
+    required int planId,
+    String? couponCode,
+    String? token,
+  }) =>
+      postResult('/order/create', <String, dynamic>{
+        'device_id': deviceId,
+        'plan_id': planId,
+        if (couponCode != null && couponCode.isNotEmpty)
+          'coupon_code': couponCode,
+      }, token: token);
+
+  /// Verify a Razorpay payment and activate the plan (debug test mode only;
+  /// real desktop payments are verified by the server's browser checkout).
+  Future<Map<String, dynamic>?> verifyPayment({
+    required String deviceId,
+    required int planId,
+    required String orderId,
+    required String paymentId,
+    required String signature,
+    String? couponCode,
+    String? token,
+  }) =>
+      _post('/payment/verify', <String, dynamic>{
+        'device_id': deviceId,
+        'plan_id': planId,
+        'razorpay_order_id': orderId,
+        'razorpay_payment_id': paymentId,
+        'razorpay_signature': signature,
+        if (couponCode != null && couponCode.isNotEmpty)
+          'coupon_code': couponCode,
       }, token: token);
 
   /// Send a Google Play purchase to the server, which checks it with

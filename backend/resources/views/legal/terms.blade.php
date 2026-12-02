@@ -24,8 +24,9 @@
 <h2>5. Plans and payment</h2>
 <ul>
   <li>Plans and prices are shown in the app and on <a href="/#pricing">our website</a> (currently ₹99 a month or ₹999 a year). Prices are in Indian rupees; taxes apply as required by law.</li>
-  <li>You subscribe in the Medikabiz app for Android, through Google Play, which takes the payment. Google Play's terms also apply to the purchase. Your plan starts as soon as Google Play confirms the payment, and it works on all your devices signed in to the same account, including the Windows and Mac apps.</li>
-  <li><b>Monthly and yearly plans renew automatically</b> at the end of each period, at the price shown when you subscribed, until you cancel. Cancel any time in Google Play (Play Store app → Profile → Payments &amp; subscriptions → Subscriptions); your plan then stays active until the end of the period you paid for and is not charged again.</li>
+  <li>In the Medikabiz app for Android you subscribe through Google Play, which takes the payment; Google Play's terms also apply to the purchase. In the Windows and Mac apps you pay in advance through Razorpay. Your plan starts as soon as Google Play confirms the payment, and it works on all your devices signed in to the same account, including the Windows and Mac apps.</li>
+  <li><b>Plans paid through Razorpay (Windows and Mac) don't renew automatically.</b> When a plan ends, you can pay again to continue; we never charge you without your action.</li>
+  <li><b>Plans bought through Google Play (Android) renew automatically</b> at the end of each period, at the price shown when you subscribed, until you cancel. Cancel any time in Google Play (Play Store app → Profile → Payments &amp; subscriptions → Subscriptions); your plan then stays active until the end of the period you paid for and is not charged again.</li>
   <li>We may change prices. A change never affects a period you have already paid for.</li>
   <li>Refunds are covered by our <a href="/refund-policy">Refund &amp; Cancellation Policy</a>.</li>
 </ul>

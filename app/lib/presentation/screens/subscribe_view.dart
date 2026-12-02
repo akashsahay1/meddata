@@ -12,23 +12,37 @@ import '../../services/settings_service.dart';
 import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
+import 'razorpay_subscribe_view.dart';
 
 /// The subscribe / paywall content, shared by the (dismissible) UpgradeScreen
 /// and the (non-dismissible) LockScreen. Calls [onUnlocked] once a plan is
 /// active.
 ///
 /// Android: plans are bought with Google Play Billing, at Play's prices.
-/// Windows / Mac: there is nothing to buy here; the plan bought in the
-/// Android app belongs to the account, so the screen says so and checks.
-class SubscribeView extends StatefulWidget {
+/// Windows / Mac: Razorpay with coupons (RazorpaySubscribeView).
+class SubscribeView extends StatelessWidget {
   final VoidCallback? onUnlocked;
   const SubscribeView({super.key, this.onUnlocked});
 
   @override
-  State<SubscribeView> createState() => _SubscribeViewState();
+  Widget build(BuildContext context) {
+    // Google Play where the app can buy through it (Android); Razorpay in
+    // the Windows and Mac apps, with coupons.
+    return context.read<SubscriptionService>().canBuy
+        ? _PlaySubscribeView(onUnlocked: onUnlocked)
+        : RazorpaySubscribeView(onUnlocked: onUnlocked);
+  }
 }
 
-class _SubscribeViewState extends State<SubscribeView> {
+class _PlaySubscribeView extends StatefulWidget {
+  final VoidCallback? onUnlocked;
+  const _PlaySubscribeView({this.onUnlocked});
+
+  @override
+  State<_PlaySubscribeView> createState() => _SubscribeViewState();
+}
+
+class _SubscribeViewState extends State<_PlaySubscribeView> {
   /// Google Play's page for managing this app's subscriptions.
   static Uri playSubscriptions(String? productId) => Uri.https(
         'play.google.com',
@@ -45,16 +59,6 @@ class _SubscribeViewState extends State<SubscribeView> {
   bool _busy = false;
   SubscriptionPlan? _selected;
   StreamSubscription<BillingEvent>? _events;
-
-  /// Fallback feature checklist for plans that ship without their own list.
-  static const List<String> _defaultFeatures = <String>[
-    'Track unlimited medicines',
-    'Expiry & low-stock alerts',
-    'Reports & analytics',
-    'Secure cloud backup & restore',
-    'Export to CSV & PDF',
-    'Priority support',
-  ];
 
   SubscriptionService get _sub => context.read<SubscriptionService>();
 
@@ -377,7 +381,7 @@ class _SubscribeViewState extends State<SubscribeView> {
 
   Widget _proCard(SubscriptionPlan plan, String cur) {
     final List<String> features =
-        plan.features.isNotEmpty ? plan.features : _defaultFeatures;
+        plan.features.isNotEmpty ? plan.features : SubscriptionPlan.defaultFeatures;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(

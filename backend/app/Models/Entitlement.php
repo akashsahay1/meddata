@@ -11,6 +11,7 @@ class Entitlement extends Model
         'device_id', 'user_id', 'plan_id', 'product_id', 'status',
         'purchase_token', 'expiry_time', 'is_premium',
         'trial_started_at', 'trial_ends_at', 'source',
+        'razorpay_payment_id', 'razorpay_order_id', 'coupon_id',
     ];
 
     protected $casts = [
@@ -30,6 +31,10 @@ class Entitlement extends Model
         return $this->belongsTo(Plan::class);
     }
 
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
 
     /** Recompute premium/status from the expiry date. */
     public function refreshStatus(): void
@@ -59,7 +64,7 @@ class Entitlement extends Model
         }
         if (is_null($this->expiry_time)) {
             // Active with no expiry from a paid source counts as lifetime.
-            return in_array($this->source, ['google_play', 'manual'], true);
+            return in_array($this->source, ['google_play', 'razorpay', 'manual', 'coupon'], true);
         }
         return $this->expiry_time->isFuture();
     }

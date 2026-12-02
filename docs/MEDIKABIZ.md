@@ -201,22 +201,25 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 
 ## 6. Subscription & monetization
 
-### Model (Google Play Billing — owner's decision, 13 Nov 2026)
+### Model (Google Play on Android, Razorpay on Windows/Mac — owner's decision, 2 Dec 2026)
 
 - **7-day free trial** from first login. After trial with no paid subscription → full app lock (LockScreen paywall).
 - **Plans** are Google Play products: subscriptions `premium_monthly`, `premium_yearly` (one base plan each) and the one-time product `premium_lifetime`. The admin panel's plans (`/config`) give names, features and order; the app shows **Play's price**, and only plans Play actually sells.
-- **Buying:** only in the Android app, through Google Play. The plan belongs to the account, so it unlocks the Windows/Mac apps too; their paywall says "subscribe in the Android app" and has a "check now" button. Razorpay, coupons, the payments table and the desktop browser checkout were removed (Play has its own promo codes).
-- **Renewal / cancel / refunds** happen in Google Play; the server follows them through Real-Time Developer Notifications.
+- **Android app:** bought through Google Play Billing. **Renewal / cancel / refunds** happen in Google Play; the server follows them through Real-Time Developer Notifications.
+- **Windows and Mac apps:** Razorpay browser checkout with admin-panel coupons (e.g. MEDIKABIZ30, MEDIKABIZ70). One-time payments that don't renew. `order/create` refuses a device that synced as Android or iOS (403 `desktop_only`). (13 Nov 2026 the other system removed Razorpay for Play only; on 2 Dec 2026 the owner brought it back for desktop.)
+- A plan belongs to the account, so a plan bought on either side unlocks every device.
 
 ### Entitlement logic
 
 App is unlocked if ANY of:
 - Within 7-day trial (`trial_ends_at` in future), OR
-- Active paid plan: `source` `google_play` (checked with Google, not expired / lifetime) or `manual` (given in the admin panel)
+- Active paid plan: `source` `google_play` (checked with Google), `razorpay` (desktop), `coupon` or `manual` (given in the admin panel); not expired, or lifetime
 
 Otherwise → LockScreen. The app treats an entitlement as paid when `premium` is true and `source` is not `trial` (`SubscriptionService.isPaid`).
 
 ### Purchase flow
+
+Google Play (Android):
 
 1. Paywall → Subscribe → Play's payment sheet, with `obfuscatedAccountId` = sha256(`medikabiz:<user id>`) (same in app and server; shared test value).
 2. The purchase arrives on the store stream → `POST /purchase/verify` (`product_id`, `purchase_token`).
@@ -224,6 +227,26 @@ Otherwise → LockScreen. The app treats an entitlement as paid when `premium` i
 4. Only after the server said yes does the app complete the purchase. Offline or server down: it stays unfinished and Play hands it back at the next start (nothing lost).
 5. Google sends RTDN to `/rtdn?token=…` on renewals, cancels, holds, upgrades and refunds; the server re-reads the purchase and updates the plan.
 6. A paid user sees "Manage in Google Play" (change or cancel there). "Restore purchase" re-sends this Google account's plans.
+
+### Coupon data model (Razorpay only)
+
+`code` (unique), `type` (percentage|flat), `value`, `max_uses`, `used_count`, `min_amount`, `plan_id` (nullable), `valid_from`, `valid_until`, `is_active`.
+
+### Razorpay flow (Windows / Mac)
+
+1. User taps plan → optional coupon → `POST /order/create` (applies coupon)
+2. Razorpay checkout opens in the browser
+3. On success → `POST /payment/verify` (signature check) → entitlement activated
+4. App caches entitlement locally (works offline)
+5. The browser opens `/pay/{order}`, server verifies and activates, app auto-refreshes
+6. Buying while a plan is still running (renew early, Monthly → Yearly or back) adds the new period after the current end date, so no paid day is lost. Razorpay plans are one-time payments and never renew by themselves, so there is nothing to cancel.
+
+### My plan (app)
+
+A paid shop sees Profile → plan card → **My plan** (also what Upgrade opens once paid): plan name, end date and days left, where it was bought, renewal, and the plan's feature list.
+- Windows/Mac (Razorpay, manual, coupon): **Renew or change plan** opens all plans; the new one starts when the current one ends.
+- Google Play plan: **Manage in Google Play** opens Play's subscription page, where the owner cancels, upgrades or downgrades.
+- A desktop-bought plan seen on Android: a note to renew or change it in the Windows or Mac app.
 
 ---
 
@@ -439,6 +462,11 @@ cd app && flutter test test/integration/
 - [x] Final README update
 - [x] Android release signing reads `android/key.properties` (falls back to the debug key when absent)
 - [ ] Home-screen "today's expiries" widget (optional, only if doesn't raise minSdk)
+- [x] My plan screen for paid shops (plan, end date, features, renew/change, Manage in Google Play) (2 Dec 2026)
+- [x] Fix: buying a plan while one was running restarted it from today and lost the unused days; it now starts after the current end date (2 Dec 2026)
+- [x] Fix: a Google Play (`google_play`) entitlement was not counted as paid in the app (2 Dec 2026)
+- [x] Fix: desktop browser checkout for a shop already on a plan reported "paid" at once; it now waits for the plan to change (2 Dec 2026)
+- [ ] Google Play Billing in the Android app (buying through Play; server `PurchaseController` exists)
 
 ---
 
@@ -449,7 +477,7 @@ cd app && flutter test test/integration/
 | Server sync | All devices in a shop share data through the server |
 | One login per shop | No staff roles yet; may add later |
 | Price safety | `edit_version` conflict check + `price_changes` audit — no "main device", any device can edit prices |
-| Payments | Owner's decision (13 Nov 2026): **Google Play Billing**, Razorpay removed. Plans are bought only in the Android app; the Windows/Mac apps use the plan bought on the phone (it belongs to the account). No coupons (Play promo codes instead) |
+| Payments | Android: **Google Play Billing** (13 Nov 2026). Windows and Mac: Razorpay browser checkout with admin coupons; `order/create` refuses Android/iOS devices (403 `desktop_only`) (owner's decision, 2 Dec 2026). A plan belongs to the account and unlocks all its devices |
 | Offline billing | Blocked — Internet required for bills. Inventory works offline |
 | Default GST rate | 5% (`default_gst_rate_bp` = 500) for products with no rate — decided by the owner. Per medicine: 0% for exempt drugs (life-saving list, blood, contraceptives); the picker offers 0/5/12/18/28%. Editable per shop |
 | Invoice number | `PREFIX/YY-YY/NNNNNN`, prefix ≤3 chars (default `INV`), gap-free per shop per FY |

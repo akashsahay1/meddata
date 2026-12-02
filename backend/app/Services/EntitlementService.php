@@ -127,7 +127,7 @@ class EntitlementService
             'status' => $premium ? 'active' : 'expired',
             // A paid plan set by hand in the admin panel keeps the row's old
             // 'trial' source: report it as manual, so the app counts it as paid.
-            'source' => $paidActive ? (in_array($ent->source, ['google_play', 'manual'], true) ? $ent->source : 'manual') : ($trialActive ? 'trial' : $ent->source),
+            'source' => $paidActive ? (in_array($ent->source, ['google_play', 'razorpay', 'manual', 'coupon'], true) ? $ent->source : 'manual') : ($trialActive ? 'trial' : $ent->source),
             'trial_ends_at' => optional($ent->trial_ends_at)->toIso8601String(),
             'days_left' => max(0, $daysLeft),
             'expiry_time' => optional($ent->expiry_time)->toIso8601String(),

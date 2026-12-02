@@ -28,6 +28,7 @@ class EntitlementForm
                     ->options([
                         'manual' => 'Given by admin',
                         'google_play' => 'Google Play',
+                        'razorpay' => 'Razorpay (Windows / Mac)',
                         'trial' => 'Trial',
                     ])
                     ->helperText('To give a plan by hand (e.g. the Play reviewer): Given by admin + an expiry date.')

@@ -18,7 +18,9 @@ void main() {
     final File activity =
         File('android/app/src/main/kotlin/com/medikabiz/app/MainActivity.kt');
     expect(activity.existsSync(), isTrue);
-    expect(activity.readAsStringSync(), startsWith('package $packageId\n'));
+    // A Windows checkout may have CRLF line endings.
+    expect(activity.readAsStringSync().replaceAll('\r\n', '\n'),
+        startsWith('package $packageId\n'));
   });
 
   group('main AndroidManifest (the release build)', () {

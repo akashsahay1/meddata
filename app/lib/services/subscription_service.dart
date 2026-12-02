@@ -35,6 +35,16 @@ class SubscriptionService extends ChangeNotifier {
 
   int trialDays = 7;
 
+  /// Key id the server sends when it has no Razorpay keys (its dev fallback,
+  /// local only): there is nothing real to pay with then.
+  static const String devKeyId = 'rzp_test_dev';
+
+  /// Whether [keyId] is a real Razorpay key (neither missing nor [devKeyId]).
+  static bool isRealKey(String keyId) => keyId.isNotEmpty && keyId != devKeyId;
+
+  /// Razorpay's public key id from /config (Windows and Mac apps).
+  String razorpayKeyId = '';
+
   /// The auth Bearer token (wired from AuthService in main.dart).
   String? Function()? tokenProvider;
 
@@ -98,11 +108,9 @@ class SubscriptionService extends ChangeNotifier {
     final Map<String, dynamic>? ent =
         await _api.fetchEntitlement(deviceId, token: token);
     if (ent != null) {
-      // Cache "paid premium" separately from trial so the lock logic is correct
-      // even offline (trial handled locally by trialEndsAt).
-      await _settings.setPremium(isPaid(ent));
-      final DateTime? tEnds = _parseDate(ent['trial_ends_at']);
-      if (tEnds != null) await _settings.setTrialEndsAt(tEnds);
+      // Cache "paid premium" (and which plan, until when) separately from
+      // the trial so the lock logic is correct even offline.
+      await _settings.applyEntitlement(ent);
     }
     notifyListeners();
   }
@@ -111,6 +119,7 @@ class SubscriptionService extends ChangeNotifier {
     final Map<String, dynamic>? config = await _api.fetchConfig();
     if (config == null) return <SubscriptionPlan>[];
     trialDays = (config['trial_days'] as num?)?.toInt() ?? 7;
+    razorpayKeyId = (config['razorpay_key_id'] as String?) ?? '';
     final List<dynamic> plans = config['plans'] as List<dynamic>? ?? <dynamic>[];
     return plans
         .map((dynamic p) =>
@@ -150,6 +159,47 @@ class SubscriptionService extends ChangeNotifier {
   /// app installed again); they arrive on the purchase stream.
   Future<void> restore() async => store?.restore();
 
+  // ---- Razorpay: Windows and Mac apps only ----
+
+  Future<Map<String, dynamic>?> validateCoupon(String code, int planId) =>
+      _api.validateCoupon(
+          code: code, planId: planId, token: tokenProvider?.call());
+
+  Future<({int status, Map<String, dynamic>? body})> createOrder(
+          int planId, String? couponCode,
+          {String? token}) =>
+      _api.createOrder(
+          deviceId: deviceId,
+          planId: planId,
+          couponCode: couponCode,
+          token: token);
+
+  /// Verify a Razorpay payment (debug test mode); on success caches premium.
+  Future<bool> verifyPayment({
+    required int planId,
+    required String orderId,
+    required String paymentId,
+    required String signature,
+    String? couponCode,
+    String? token,
+  }) async {
+    final Map<String, dynamic>? res = await _api.verifyPayment(
+      deviceId: deviceId,
+      planId: planId,
+      orderId: orderId,
+      paymentId: paymentId,
+      signature: signature,
+      couponCode: couponCode,
+      token: token,
+    );
+    final bool ok = (res?['premium'] as bool?) ?? false;
+    if (ok) {
+      await _settings.setPremium(true);
+      notifyListeners();
+    }
+    return ok;
+  }
+
   Future<void> _onPurchases(List<StorePurchase> purchases) async {
     for (final StorePurchase p in purchases) {
       switch (p.status) {
@@ -186,7 +236,7 @@ class SubscriptionService extends ChangeNotifier {
     final Map<String, dynamic>? body = r.body;
     if (r.status == 200 && body != null) {
       final bool paid = isPaid(body);
-      await _settings.setPremium(paid);
+      await _settings.applyEntitlement(body);
       await _complete(p);
       notifyListeners();
       if (paid) {

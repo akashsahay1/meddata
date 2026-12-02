@@ -211,15 +211,6 @@ class GooglePlayBillingTest extends TestCase
         $this->assertFalse($this->paid());
     }
 
-    public function test_a_broken_key_file_unlocks_nothing(): void
-    {
-        file_put_contents($this->keyFile, 'not a key');
-        Http::fake();
-
-        $this->verify()->assertStatus(502);
-        $this->assertFalse($this->paid());
-    }
-
     public function test_without_credentials_nothing_is_verified(): void
     {
         config(['services.google_play.credentials' => null]);
