@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.medstock.med_stock"
+        applicationId = "com.medikabiz.app"
         // Flutter 3.44's default, 24 (Android 7.0). Plugins such as
         // flutter_secure_storage need 24, so it is also the effective floor.
         minSdk = flutter.minSdkVersion
