@@ -55,6 +55,11 @@ class OrderPaymentService
 
             $ent = $this->entitlements->forUser($user, $deviceId);
             $wasPaid = $ent->isActivePaid();
+            // Renewing or changing plan while one is still running: the new
+            // period starts when the current one ends, so no paid day is lost.
+            $start = ($wasPaid && $ent->expiry_time && $ent->expiry_time->isFuture())
+                ? $ent->expiry_time->copy()
+                : now();
 
             $ent->fill([
                 'plan_id' => $plan->id,
@@ -62,7 +67,7 @@ class OrderPaymentService
                 'source' => 'razorpay',
                 'is_premium' => true,
                 'status' => 'active',
-                'expiry_time' => $this->expiryForPlan($plan),
+                'expiry_time' => $this->expiryForPlan($plan, $start),
                 'razorpay_payment_id' => $razorpayPaymentId,
                 'razorpay_order_id' => $order->razorpay_order_id,
                 'coupon_id' => $order->coupon_id,
@@ -109,13 +114,13 @@ class OrderPaymentService
         });
     }
 
-    /** Subscription expiry for a plan's billing period. */
-    private function expiryForPlan(Plan $plan): ?Carbon
+    /** Subscription expiry for a plan's billing period, counted from [$start]. */
+    private function expiryForPlan(Plan $plan, Carbon $start): ?Carbon
     {
         return match ($plan->billing_period) {
             'lifetime' => null,
-            'yearly' => now()->addYear(),
-            default => now()->addMonth(),
+            'yearly' => $start->copy()->addYear(),
+            default => $start->copy()->addMonth(),
         };
     }
 
