@@ -60,7 +60,12 @@ class PaymentController extends Controller
         }
 
         $amount = (float) $plan->price;
-        [$coupon, $discount] = $this->resolveCoupon($data['coupon_code'] ?? null, $plan, $amount);
+        [$coupon, $discount, $refused] = $this->resolveCoupon($data['coupon_code'] ?? null, $plan, $amount);
+        // A coupon that stopped working after "Apply" (used up, expired):
+        // say so, rather than quietly charging the full price.
+        if ($refused !== null) {
+            return response()->json(['message' => $refused, 'error' => 'coupon_invalid'], 422);
+        }
         $finalAmount = round($amount - $discount, 2);
         $amountPaise = (int) round($finalAmount * 100);
 
@@ -190,25 +195,25 @@ class PaymentController extends Controller
     /**
      * Look up and validate a coupon for a plan/amount.
      *
-     * @return array{0: ?Coupon, 1: float} [coupon, discount]
+     * @return array{0: ?Coupon, 1: float, 2: ?string} [coupon, discount, why it was refused]
      */
     private function resolveCoupon(?string $code, Plan $plan, float $amount): array
     {
         if (! $code) {
-            return [null, 0.0];
+            return [null, 0.0, null];
         }
 
         $coupon = Coupon::where('code', $code)->first();
         if (! $coupon) {
-            return [null, 0.0];
+            return [null, 0.0, 'Invalid coupon code.'];
         }
 
         $check = $coupon->isValidFor((int) $plan->id, $amount);
         if (! $check['ok']) {
-            return [null, 0.0];
+            return [null, 0.0, $check['message']];
         }
 
-        return [$coupon, $coupon->discountFor($amount)];
+        return [$coupon, $coupon->discountFor($amount), null];
     }
 
     /** Whether [deviceId] is one of the user's Android or iOS devices (as it last synced). */

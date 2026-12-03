@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/data/models/subscription_plan.dart';
 import 'package:medikabiz/presentation/screens/subscribe_view.dart';
+import 'package:medikabiz/services/auth_service.dart';
 import 'package:medikabiz/services/settings_service.dart';
 import 'package:medikabiz/services/subscription_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/reports_fixture.dart' show MemoryTokenStore;
 
 /// Two plans; WELCOME20 takes 20% off whichever plan it is checked against.
 class _Sub extends SubscriptionService {
@@ -20,8 +23,19 @@ class _Sub extends SubscriptionService {
         currency: 'INR', period: 'monthly'),
   ];
 
+  /// The coupon ran out between "Apply" and "Continue".
+  bool usedUp = false;
+
   @override
   Future<List<SubscriptionPlan>> fetchPlans() async => plans;
+
+  @override
+  Future<({int status, Map<String, dynamic>? body})> createOrder(int planId, String? couponCode,
+          {String? token}) async =>
+      usedUp
+          ? (status: 422, body: <String, dynamic>{
+              'error': 'coupon_invalid', 'message': 'This coupon has reached its usage limit.'})
+          : (status: 0, body: null);
 
   @override
   Future<Map<String, dynamic>?> validateCoupon(String code, int planId) async {
@@ -64,5 +78,37 @@ void main() {
         reason: 'the same code is checked again for the new plan');
     expect(find.text('Applied'), findsOneWidget);
     expect(find.textContaining('79.20'), findsWidgets, reason: '20% off ₹99');
+  });
+
+  testWidgets('a coupon used up before paying says so and shows the full price again',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SettingsService settings = SettingsService();
+    await settings.init();
+    final _Sub sub = _Sub(settings)..usedUp = true;
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MultiProvider(
+      providers: <ChangeNotifierProvider<ChangeNotifier>>[
+        ChangeNotifierProvider<SettingsService>.value(value: settings),
+        ChangeNotifierProvider<SubscriptionService>.value(value: sub),
+        ChangeNotifierProvider<AuthService>.value(
+            value: AuthService(settings, 'dev', null, MemoryTokenStore())),
+      ],
+      child: const MaterialApp(home: Scaffold(body: SubscribeView())),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Have a coupon code?'), 'welcome20');
+    await tester.tap(find.text('Apply'));
+    // "Coupon applied" covers the button: close it.
+    ScaffoldMessenger.of(tester.element(find.text('Apply'))).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Continue · '));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This coupon has reached its usage limit.'), findsWidgets);
+    expect(find.textContaining('connection'), findsNothing);
+    expect(find.textContaining('Continue · ₹999'), findsOneWidget);
   });
 }

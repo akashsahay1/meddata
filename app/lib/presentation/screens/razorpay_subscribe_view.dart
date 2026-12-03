@@ -108,6 +108,16 @@ class _RazorpaySubscribeViewState extends State<RazorpaySubscribeView> {
     if (!mounted) return;
     final Map<String, dynamic>? order =
         created.status >= 200 && created.status < 300 ? created.body : null;
+    if (order == null && created.body?['error'] == 'coupon_invalid') {
+      // Used up or expired since "Apply": drop it, so the full price shows.
+      setState(() {
+        _busy = false;
+        _couponResult = null;
+        _couponApplied = null;
+      });
+      _snack((created.body!['message'] as String?) ?? 'This coupon no longer works.');
+      return;
+    }
     if (order == null) {
       setState(() => _busy = false);
       _snack(created.status == 503
