@@ -2,7 +2,7 @@
 // (light grey) and shows a spinner, which must be dark to be seen.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/presentation/screens/auth/forgot_password_screen.dart';
 import 'package:medikabiz/presentation/screens/auth/login_screen.dart';

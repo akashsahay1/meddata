@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -381,7 +381,7 @@ void main() {
     await tester.pumpAndSettle();
     if (screen.tab != null) {
       await tester.tap(screen.byTooltip
-          ? find.byTooltip(screen.tab!)
+          ? byTooltip(screen.tab!)
           : find.text(screen.tab!));
       await tester.pumpAndSettle();
     }
@@ -447,18 +447,18 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       final TestApp app = await start(tester);
       await show(tester, app, _home);
-      expect(find.byTooltip('Profile'), findsOneWidget);
-      expect(find.byTooltip('Add medicine'), findsOneWidget);
+      expect(byTooltip('Profile'), findsOneWidget);
+      expect(byTooltip('Add medicine'), findsOneWidget);
       expect(find.bySemanticsLabel('Sync: Not synced'), findsOneWidget);
       expect(find.bySemanticsLabel('Alerts, 5 need attention'), findsOneWidget,
           reason: 'the badge count is announced with the tab');
 
       await tester.tap(find.text('Inventory'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Scan barcode'), findsOneWidget);
+      expect(byTooltip('Scan barcode'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'para');
       await tester.pump();
-      expect(find.byTooltip('Clear search'), findsOneWidget);
+      expect(byTooltip('Clear search'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -468,8 +468,8 @@ void main() {
       final TestApp app = await start(tester);
       final Medicine dolo = _batch(app, 'Dolo 650');
       await show(tester, app, _medicineDetail);
-      expect(find.byTooltip('Edit medicine'), findsOneWidget);
-      expect(find.byTooltip('Delete medicine'), findsOneWidget);
+      expect(byTooltip('Edit medicine'), findsOneWidget);
+      expect(byTooltip('Delete medicine'), findsOneWidget);
 
       tester.semantics.tap(find.semantics.byLabel('Add 1 to stock'));
       await tester.pumpAndSettle();
@@ -480,10 +480,10 @@ void main() {
 
       // A finger on the button, or in the extra touch area around it, acts
       // once.
-      await tester.tap(find.byTooltip('Add 1 to stock'));
+      await tester.tap(byTooltip('Add 1 to stock'));
       await tester.pumpAndSettle();
       expect(app.medicines.findById(dolo.id)!.quantity, 6);
-      final Rect edit = tester.getRect(find.byTooltip('Edit medicine'));
+      final Rect edit = tester.getRect(byTooltip('Edit medicine'));
       await tester.tapAt(edit.topLeft + const Offset(2, 2)); // outside the 38dp box
       await tester.pumpAndSettle();
       expect(find.byType(AddEditMedicineScreen), findsOneWidget);
@@ -495,7 +495,7 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       final TestApp app = await start(tester, height: 2000);
       await show(tester, app, _editWithMfg);
-      expect(find.byTooltip('Back'), findsOneWidget);
+      expect(byTooltip('Back'), findsOneWidget);
       expect(
           find.bySemanticsLabel(
               RegExp(r'^Manufacture date: \d\d \w{3} \d{4}$')),
@@ -579,7 +579,7 @@ void main() {
         'One more',
         'Clear bill',
       ]) {
-        expect(find.byTooltip(tip), findsOneWidget, reason: tip);
+        expect(byTooltip(tip), findsOneWidget, reason: tip);
       }
       expect(
           tester.getSemantics(find.text('Cash')),
@@ -596,7 +596,7 @@ void main() {
         (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await open(tester, 'Bill detail');
-      expect(find.byTooltip('More actions'), findsOneWidget);
+      expect(byTooltip('More actions'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'Paid · UPI\n.*\nTotal\n₹364\.00$')),
           findsOneWidget);
       await tester.pumpWidget(const SizedBox());
@@ -611,10 +611,10 @@ void main() {
         (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await open(tester, 'Invoice review');
-      expect(find.byTooltip('Edit Paracetamol 500'), findsOneWidget);
-      expect(find.byTooltip('Remove Paracetamol 500'), findsOneWidget);
+      expect(byTooltip('Edit Paracetamol 500'), findsOneWidget);
+      expect(byTooltip('Remove Paracetamol 500'), findsOneWidget);
       expect(
-          find.byTooltip('Remove AZITHROMYCIN 500 MG TABLETS (STRIP OF 5)'),
+          byTooltip('Remove AZITHROMYCIN 500 MG TABLETS (STRIP OF 5)'),
           findsOneWidget);
       expect(
           find.bySemanticsLabel(

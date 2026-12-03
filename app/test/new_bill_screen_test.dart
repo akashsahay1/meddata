@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/finders.dart' show byTooltip;
 import 'package:medikabiz/data/models/medicine.dart';
 import 'package:medikabiz/data/repositories/billing_repository.dart';
 import 'package:medikabiz/data/repositories/medicine_repository.dart';
@@ -156,7 +157,7 @@ void main() {
     await tester.tap(find.text('Dolo 650'));
     await tester.pumpAndSettle();
     expect(find.textContaining('B1 · Exp 12/30 · MRP ₹30.00 × 1'), findsOneWidget);
-    await tester.tap(find.byTooltip('One more'));
+    await tester.tap(byTooltip('One more'));
     await tester.pumpAndSettle();
     expect(find.text('₹60.00'), findsWidgets);
 
@@ -258,7 +259,7 @@ void main() {
     String qty() => tester.widget<TextField>(qtyBox).controller!.text;
 
     // + moves a whole strip.
-    await tester.tap(find.byTooltip('One strip more'));
+    await tester.tap(byTooltip('One strip more'));
     await tester.pumpAndSettle();
     expect(qty(), '30');
     expect(find.text('= 2 strips'), findsOneWidget);
@@ -272,11 +273,11 @@ void main() {
     expect(find.text('₹48.00'), findsWidgets, reason: '24 x 30 / 15');
 
     // From a part strip, − and + land on the full strips either side.
-    await tester.tap(find.byTooltip('One strip more'));
+    await tester.tap(byTooltip('One strip more'));
     await tester.pump();
     expect(qty(), '30');
     await tester.enterText(qtyBox, '24');
-    await tester.tap(find.byTooltip('One strip less'));
+    await tester.tap(byTooltip('One strip less'));
     await tester.pump();
     expect(qty(), '15');
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove)).onPressed, isNull,

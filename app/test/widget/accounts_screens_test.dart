@@ -1,8 +1,9 @@
 // Widget tests for the accounts screens (parties, ledger, payments,
 // returns, purchases, GST reports) and the invoice scan's purchase entry,
 // against a fake accounting server.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/finders.dart' show byTooltip;
 import 'package:medikabiz/data/models/bill.dart';
 import 'package:medikabiz/data/models/medicine.dart';
 import 'package:medikabiz/data/repositories/billing_repository.dart';
@@ -163,8 +164,8 @@ void main() {
 
     expect(find.textContaining('up to 2'), findsOneWidget, reason: '3 sold, 1 already returned');
     expect(find.text('Make credit note'), findsOneWidget);
-    await tester.tap(find.byTooltip('One more Dolo 650'));
-    await tester.tap(find.byTooltip('One more Dolo 650'));
+    await tester.tap(byTooltip('One more Dolo 650'));
+    await tester.tap(byTooltip('One more Dolo 650'));
     await tester.pump();
     final IconButton more = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add_circle_outline));
     expect(more.onPressed, isNull, reason: 'no more than 2');
@@ -216,7 +217,7 @@ void main() {
     await tester.tap(find.text('Return to supplier'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Free goods are not returned here'), findsOneWidget);
-    await tester.tap(find.byTooltip('One more Azithral 500'));
+    await tester.tap(byTooltip('One more Azithral 500'));
     await tester.pump();
     // Debit note preview: ₹50 less 10% + 12% GST = ₹50.40.
     expect(find.text('₹50.00'), findsOneWidget);
@@ -546,7 +547,7 @@ void main() {
       expect(find.byType(InvoiceScanScreen), findsOneWidget);
 
       // "Only add to stock" goes back to the local add.
-      await tester.tap(find.byTooltip('Only add to stock'));
+      await tester.tap(byTooltip('Only add to stock'));
       await tester.pump();
       expect(find.text('Add 1 item'), findsOneWidget);
     });

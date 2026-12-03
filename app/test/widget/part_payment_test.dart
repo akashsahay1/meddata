@@ -1,7 +1,8 @@
 // Part-paid bills: what the bill and the bills list show, "Mark as paid",
 // and the Pending filter.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/finders.dart' show byTooltip;
 import 'package:medikabiz/presentation/screens/billing/bill_detail_screen.dart';
 import 'package:medikabiz/presentation/screens/billing/bills_screen.dart';
 import 'package:medikabiz/services/billing_api.dart';
@@ -72,7 +73,7 @@ void main() {
     await app.open(
         tester, BillDetailScreen(billId: 'b-1', api: BillingApi(app.server.client), accountingApi: app.server.api));
     expect(find.text('Credit - to be paid'), findsOneWidget);
-    await tester.tap(find.byTooltip('More actions'));
+    await tester.tap(byTooltip('More actions'));
     await tester.pumpAndSettle();
     expect(find.text('Mark as paid'), findsWidgets);
   });

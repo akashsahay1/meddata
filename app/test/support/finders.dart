@@ -1,5 +1,5 @@
 // Finders and small actions shared by the widget tests.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/presentation/widgets/ui_kit.dart';
 
@@ -54,3 +54,10 @@ Future<void> tapChip(WidgetTester tester, String label) async {
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
 }
+
+/// The widget with tooltip [message]. `find.byTooltip` in flutter_test still
+/// matches the old package:flutter/material.dart Tooltip, not material_ui's.
+// ponytail: drop once flutter_test's find.byTooltip knows material_ui.
+Finder byTooltip(String message) => find.byWidgetPredicate(
+    (Widget w) => w is Tooltip && w.message == message,
+    description: 'Tooltip "$message"');

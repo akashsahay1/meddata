@@ -1,7 +1,7 @@
 // On a PC window the main tabs use desktop layouts (full width, tables,
 // columns), not the phone's single column of cards; phones keep the cards.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/presentation/screens/accounts/gst_reports_screen.dart';

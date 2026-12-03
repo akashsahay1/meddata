@@ -2,7 +2,7 @@
 // medicine from the tab shell, find it on Home and in Inventory, then check
 // the expiry alerts planned and scheduled for it. The notifications plugin
 // is replaced by a fake platform channel, so nothing native runs.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,7 +73,7 @@ void main() {
     // An exact day (not month/year): through the calendar.
     await tester.tap(find.text('Pick a day'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Switch to input'));
+    await tester.tap(byTooltip('Switch to input'));
     await tester.pumpAndSettle();
     final MaterialLocalizations l10n = MaterialLocalizations.of(
         tester.element(find.byType(DatePickerDialog)));

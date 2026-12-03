@@ -1,7 +1,8 @@
 // Editing a bill in place: the bill screen's menu opens the counter screen
 // filled from the bill; saving sends the edit and shows the saved bill.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/finders.dart' show byTooltip;
 import 'package:intl/intl.dart';
 import 'package:medikabiz/data/repositories/billing_repository.dart';
 import 'package:medikabiz/domain/fefo.dart';
@@ -71,7 +72,7 @@ void main() {
             repository: batches));
     expect(find.textContaining('Edited'), findsNothing);
 
-    await tester.tap(find.byTooltip('More actions'));
+    await tester.tap(byTooltip('More actions'));
     await tester.pumpAndSettle();
     expect(find.text('Cancel bill'), findsOneWidget);
     expect(find.text('Delete bill'), findsNothing, reason: 'bills are never deleted (gap-free numbers)');
@@ -85,7 +86,7 @@ void main() {
     expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Name')).controller!.text, 'Alok');
 
     // One more strip, then save.
-    await tester.tap(find.byTooltip('One more'));
+    await tester.tap(byTooltip('One more'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();

@@ -2,7 +2,7 @@
 // email: changing the email keeps everything (and uploads what is waiting).
 // When a different account signs in while the previous one still has changes
 // that were never uploaded, nothing is deleted until the user decides.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/data/db/database_helper.dart';
 import 'package:medikabiz/data/models/medicine.dart';

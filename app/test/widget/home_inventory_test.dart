@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/core/formatters.dart';
 import 'package:medikabiz/presentation/screens/accounts/gst_reports_screen.dart';
@@ -110,7 +110,7 @@ void main() {
         expect(find.descendant(of: find.byType(AlertsScreen), matching: find.text('All good')),
             findsOneWidget);
 
-        await tester.tap(find.byTooltip('Back'));
+        await tester.tap(byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertsScreen), findsNothing);
       });
@@ -131,7 +131,7 @@ void main() {
         await tester.tap(find.text(name));
         await tester.pumpAndSettle();
         expect(find.byType(screen), findsOneWidget, reason: name);
-        await tester.tap(find.byTooltip('Back'));
+        await tester.tap(byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(find.byType(screen), findsNothing, reason: name);
       }
@@ -154,7 +154,7 @@ void main() {
       await tester.pumpWidget(app.wrap(const AlertsScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Alerts'), findsOneWidget);
-      expect(find.byTooltip('Back'), findsNothing);
+      expect(byTooltip('Back'), findsNothing);
     });
   });
 

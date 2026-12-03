@@ -1,7 +1,7 @@
 // On desktop the mouse shows a hand over everything that can be clicked, and
 // the plain arrow over things that can't (or are disabled).
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/presentation/screens/auth/login_screen.dart';
