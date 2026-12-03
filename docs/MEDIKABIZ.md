@@ -450,7 +450,7 @@ cd app && flutter test test/integration/
 
 ### Owner feedback, 3 Dec 2026
 - [x] Required fields: the `*` is red (`FieldLabel` in `ui_kit.dart`) and read out as "required"; a party's name is marked required
-- [ ] About screen (Profile → About)
+- [x] About screen (Profile → Support → About Medikabiz): version, WhatsApp/call/email/website, address, policies; contact details pinned to `backend/config/legal.php` by a test. Profile showed "v1.0.0" (hard-coded) — the version now comes from `AppInfo`, pinned to `pubspec.yaml`
 - [ ] Bill line discount in % or ₹
 - [ ] Supplier (party) on each stock entry
 - [ ] Schedule H / H1 / X / NRx medicines: prescription details on the bill, Prescription register with export

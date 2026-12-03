@@ -26,6 +26,8 @@ import 'reports_screen.dart';
 import 'billing/shop_settings_screen.dart';
 import 'import/import_wizard_screen.dart';
 import 'upgrade_screen.dart';
+import 'about_screen.dart';
+import '../../core/app_info.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/desktop_kit.dart';
 
@@ -37,7 +39,6 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const String _appVersion = '1.0.0';
   static const Color _chevron = Color(0xFFB4C4C1);
 
   // Developer / testing options (7 taps on the version). Debug builds only: a
@@ -248,6 +249,13 @@ builder: (_) => const ImportWizardScreen()),
           label: 'Send feedback',
           onTap: () => _sendFeedback(auth),
         ),
+        _menuRow(
+          icon: Icons.info_outline,
+          label: 'About Medikabiz',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const AboutScreen(),
+          )),
+        ),
       ]),
 
       if (kDebugMode && _devUnlocked) ...<Widget>[
@@ -292,7 +300,7 @@ builder: (_) => const ImportWizardScreen()),
             // 48dp tall: it answers taps (developer options in debug builds).
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              'Medikabiz v$_appVersion',
+              'Medikabiz v${AppInfo.version}',
               // Small muted text needs w600: at w500 the thin
               // strokes never reach the full colour (contrast test).
               style: TextStyle(
@@ -371,7 +379,7 @@ builder: (_) => const ImportWizardScreen()),
         .where((String v) => v.isNotEmpty)
         .join(' · ');
     final String platform = AppPlatform.name;
-    return '— $who\nMedikabiz v$_appVersion ($platform)';
+    return '— $who\nMedikabiz v${AppInfo.version} ($platform)';
   }
 
   /// The support WhatsApp number from /config (digits with country code), or

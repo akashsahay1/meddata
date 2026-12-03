@@ -12,6 +12,7 @@ import 'package:http/testing.dart';
 import 'package:medikabiz/data/models/bill.dart';
 import 'package:medikabiz/data/models/medicine.dart';
 import 'package:medikabiz/data/repositories/billing_repository.dart';
+import 'package:medikabiz/presentation/screens/about_screen.dart';
 import 'package:medikabiz/presentation/screens/accounts/gst_reports_screen.dart';
 import 'package:medikabiz/presentation/screens/accounts/parties_screen.dart';
 import 'package:medikabiz/presentation/screens/accounts/party_detail_screen.dart';
@@ -131,6 +132,7 @@ final List<_Screen> _otherScreens = <_Screen>[
   _Screen('Purchases', (_) => const PurchasesScreen()),
   _Screen('Purchase detail', (_) => const PurchaseDetailScreen(purchaseId: 'x')),
   _Screen('GST returns', (_) => const GstReportsScreen()),
+  _Screen('About', (_) => const AboutScreen()),
 ];
 
 /// The shop's server for the billing screens: shop details, one page of
