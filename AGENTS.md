@@ -75,8 +75,11 @@ the C++ ATL component; run `flutter clean` once after pulling plugin changes.
 - Commit one fix per commit with a plain-English message saying what was wrong
   and what changed; update `docs/MEDIKABIZ.md` (§8 task list, §9 decisions) when
   behaviour or decisions change. Don't push unless asked.
-- Schema changes: edit the create migrations in place (no upgrade migrations
-  while there are no real users; deploy does `migrate:fresh`).
+- Schema changes: real shops are live (Dec 2026), so never edit a create
+  migration or run `migrate:fresh` on the server. Add a new migration that
+  only adds columns/tables, and on the app bump `_dbVersion` in
+  `database_helper.dart` with an `_onUpgrade` step (plus the same column in
+  `_onCreate`) and a test that upgrades an old database.
 - Plain UI copy: short, concrete, no jargon (staff use it at the counter).
 - Accessibility test (`app/test/widget/accessibility_test.dart`) enforces 48dp
   targets, labels and contrast; small muted text must be w600.

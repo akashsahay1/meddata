@@ -89,5 +89,7 @@ strip when the pack size applies), and each line is computed as
 `backend/tests/Unit/GstMathTest.php` share the same test vectors — change both
 together.
 
-**Schema** — backend: edit the `create_*` migrations in place (deploy does
-`migrate:fresh`). App: the local SQLite schema is in `database_helper.dart`.
+**Schema** — real shops are live, so no `migrate:fresh` on the server and no
+editing past migrations. Backend: add a new migration that only adds columns
+or tables. App: bump `_dbVersion` in `database_helper.dart`, add an
+`_onUpgrade` step and the same column in `_onCreate`, and test the upgrade.

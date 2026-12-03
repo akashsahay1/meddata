@@ -485,7 +485,7 @@ cd app && flutter test test/integration/
 | Party balance sign | + = party owes the shop (to collect), − = shop owes the party (to pay) — **confirm** |
 | Purchases add stock on the server | A purchase entry creates the batches/movements server-side; devices pull them (never counted twice) |
 | Bill refusal | Any edit to a batch since the device loaded it refuses the bill (409), even if the price is unchanged |
-| Schema changes | Wipe DB + re-upload (no upgrade migrations while there are no real users) |
+| Schema changes | Real shops are live (Dec 2026): new additive migrations on the server, an `_onUpgrade` step on the app (bump `_dbVersion`); never `migrate:fresh` or edit a past migration |
 | Master catalog | Shop's new medicines auto-added without moderation (max 200/shop/day) |
 | AI invoice | Server-side processing, not on-device |
 | App look | Owner's decision (17 Oct 2026), from the HTML design board (option A of three): the logo's **navy and green**, as on medikabiz.com: navy headers and side menu, green (#007056) buttons and links, red/amber only for problems; fonts **Hanken Grotesk** (headings) + **Figtree** (text, has ₹ and →), bundled for offline use. Same features and layouts; screens restyled one by one |
@@ -512,7 +512,7 @@ cd app && flutter test test/integration/
 
 ## 10. Deploy checklist (before going live)
 
-- [ ] `php artisan migrate:fresh --seed` (schema changed, fresh DB required; no real users yet)
+- [ ] `php artisan migrate --force` (never `migrate:fresh`: real shops are on the live database)
 - [ ] `php artisan medicines:import <csv>` (CSV path is now a required argument)
 - [ ] Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`
 - [ ] Set `APP_ENV=production` and `APP_DEBUG=false`, then run `php artisan config:cache`
