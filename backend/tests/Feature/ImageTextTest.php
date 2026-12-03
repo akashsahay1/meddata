@@ -50,9 +50,10 @@ class ImageTextTest extends TestCase
             $text = app(ImageText::class)->extract($this->photo($degrees));
 
             $this->assertNotNull($text, "turned {$degrees}°");
-            foreach (['DOLO 650', 'B21265', 'K2601216', '38.60', 'MANFORCE 100'] as $printed) {
-                $this->assertStringContainsString($printed, $text, "turned {$degrees}°");
-            }
+            // On failure, show the whole text read (the default diff cuts it short).
+            $missing = array_values(array_filter(['DOLO 650', 'B21265', 'K2601216', '38.60', 'MANFORCE 100'],
+                fn ($printed) => ! str_contains($text, $printed)));
+            $this->assertSame([], $missing, "turned {$degrees}°, read:\n{$text}");
         }
     }
 
