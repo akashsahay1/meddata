@@ -4,8 +4,8 @@
 class AppInfo {
   AppInfo._();
 
-  static const String version = '1.0.2';
-  static const int build = 3;
+  static const String version = '1.0.3';
+  static const int build = 4;
 
   static const String website = 'https://www.medikabiz.com';
   static const String supportEmail = 'support@medikabiz.com';
