@@ -113,7 +113,11 @@ class AdminPanelSmokeTest extends TestCase
             // A shared link shows the logo card (WhatsApp, Facebook, LinkedIn).
             ->assertSee('<meta property="og:image" content="http', false)
             ->assertSee('/images/og-medikabiz.png">', false)
-            ->assertDontSee('Sign in');
+            ->assertDontSee('Sign in')
+            // The Android app is live on Google Play: both buttons link to it.
+            ->assertDontSee('Coming soon')
+            ->assertSee('href="https://play.google.com/store/apps/details?id=com.medikabiz.app"', false);
+        $this->assertSame(2, substr_count($this->get('/')->getContent(), 'play.google.com/store/apps/details?id=com.medikabiz.app'));
         $this->assertFileExists(public_path('images/og-medikabiz.png'));
 
         $this->get('/admin')->assertRedirect('/admin/login');
