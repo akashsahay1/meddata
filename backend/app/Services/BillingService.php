@@ -331,6 +331,7 @@ class BillingService
         $items = [];
         $calcs = [];
         $tooMuchOff = [];
+        $scheduled = [];
         foreach ($lines as $i => $line) {
             $batch = $batches[$line['batch_id']];
             $product = $products[$batch->product_id];
@@ -356,7 +357,11 @@ class BillingService
                 'mrp_paise' => (int) $batch->mrp_paise,
                 'discount_bp' => $discountBp,
                 'gst_rate_bp' => $gstRate,
+                'schedule' => $product->schedule,
             ] + array_diff_key($calc, ['gross_paise' => true]);
+            if ($product->schedule !== null) {
+                $scheduled[] = $this->lineRef($i, $line, $batch, $product) + ['schedule' => $product->schedule];
+            }
             $calcs[] = $calc;
         }
         if ($tooMuchOff) {
@@ -366,8 +371,9 @@ class BillingService
                 'lines' => $tooMuchOff,
             ]);
         }
+        $rx = $this->prescription($data, $scheduled);
         $totals = GstMath::totals($calcs);
-        $customer = [
+        $customer = $rx + [
             'party_id' => $party?->id,
             'customer_name' => $data['customer_name'] ?? null,
             'customer_phone' => $data['customer_phone'] ?? null,
@@ -597,6 +603,34 @@ class BillingService
                 'lines' => $short,
             ]);
         }
+    }
+
+    /**
+     * The bill's prescription: required (patient name and address, doctor
+     * and registration no.) when a line is a scheduled medicine, else none.
+     */
+    private function prescription(array $data, array $scheduled): array
+    {
+        $fields = ['rx_patient_name', 'rx_patient_address', 'rx_doctor_name', 'rx_doctor_reg_no', 'rx_number'];
+        $rx = [];
+        foreach ($fields as $f) {
+            $v = trim((string) ($data[$f] ?? ''));
+            $rx[$f] = $scheduled && $v !== '' ? $v : null;
+        }
+        if (! $scheduled) {
+            return $rx;
+        }
+        $missing = array_values(array_filter(array_slice($fields, 0, 4), fn ($f) => $rx[$f] === null));
+        if ($missing) {
+            throw new BillRefused(422, [
+                'message' => 'This bill has a prescription medicine. Fill in the patient and doctor details.',
+                'error' => 'prescription_required',
+                'missing' => $missing,
+                'lines' => $scheduled,
+            ]);
+        }
+
+        return $rx;
     }
 
     private function lineRef(int $index, array $line, ?Batch $batch, ?Product $product): array

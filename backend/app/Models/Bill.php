@@ -192,6 +192,13 @@ class Bill extends Model
             'paid_paise' => $this->paidPaise(),
             'balance_paise' => $this->balancePaise(),
             ...$this->receivedAtBilling(),
+            'prescription' => $this->rx_patient_name === null ? null : [
+                'patient_name' => $this->rx_patient_name,
+                'patient_address' => $this->rx_patient_address,
+                'doctor_name' => $this->rx_doctor_name,
+                'doctor_reg_no' => $this->rx_doctor_reg_no,
+                'rx_number' => $this->rx_number,
+            ],
             'items' => $this->items->map(fn (BillItem $i) => $i->toApi())->all(),
             'tax_summary' => $this->taxSummary(),
         ];

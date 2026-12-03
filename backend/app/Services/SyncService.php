@@ -364,6 +364,7 @@ class SyncService
                 'discount_bp' => ['nullable', 'integer', 'min:0', 'max:10000'],
                 'master_id' => ['nullable', 'integer'],
                 'notes' => ['nullable', 'string', 'max:2000'],
+                'schedule' => ['nullable', 'in:'.implode(',', Product::SCHEDULES)],
             ],
             Batch::class => [
                 'product_id' => [$creating ? 'required' : 'prohibited', 'uuid'],

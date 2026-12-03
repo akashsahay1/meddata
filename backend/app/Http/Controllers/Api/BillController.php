@@ -197,6 +197,12 @@ class BillController extends Controller
             'customer_gstin' => ['nullable', 'string', new Gstin],
             'customer_state_code' => ['nullable', 'string', Rule::in(GstStates::codes())],
             'customer_address' => ['nullable', 'string', 'max:500'],
+            // Prescription: needed when a line is a Schedule H/H1/X/NRx medicine.
+            'rx_patient_name' => ['nullable', 'string', 'max:100'],
+            'rx_patient_address' => ['nullable', 'string', 'max:500'],
+            'rx_doctor_name' => ['nullable', 'string', 'max:100'],
+            'rx_doctor_reg_no' => ['nullable', 'string', 'max:50'],
+            'rx_number' => ['nullable', 'string', 'max:50'],
             'lines' => ['required', 'array', 'min:1', 'max:200'],
             'lines.*.batch_id' => ['required', 'uuid'],
             'lines.*.qty_units' => ['required', 'integer', 'min:1', 'max:100000'],

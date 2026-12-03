@@ -81,6 +81,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
 
         // Reports from server data: profit from bills (P4).
         Route::get('reports/profit', [ReportController::class, 'profit']);
+        Route::get('prescription-register', [ReportController::class, 'prescriptionRegister']);
 
         // Accounting (online-only): parties, purchases, payments, returns, GST summaries.
         Route::get('parties', [PartyController::class, 'index']);

@@ -56,6 +56,7 @@ class BillItem extends Model
             'discount_bp' => $this->discount_bp,
             'discount_paise' => $this->discount_paise,
             'gst_rate_bp' => $this->gst_rate_bp,
+            'schedule' => $this->schedule,
             'taxable_paise' => $this->taxable_paise,
             'cgst_paise' => $this->cgst_paise,
             'sgst_paise' => $this->sgst_paise,

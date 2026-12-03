@@ -11,12 +11,15 @@ class Product extends Model
 {
     use SyncedRow;
 
+    /** Drug schedules sold only on a doctor's prescription. */
+    public const SCHEDULES = ['H', 'H1', 'X', 'NRx'];
+
     public static function clientFields(): array
     {
         return [
             'name', 'manufacturer', 'category', 'composition', 'unit', 'pack_size',
             'hsn', 'gst_rate_bp', 'barcode', 'low_stock_threshold_units',
-            'discount_bp', 'master_id', 'notes',
+            'discount_bp', 'master_id', 'notes', 'schedule',
         ];
     }
 
