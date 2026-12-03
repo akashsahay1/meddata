@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Entitlements\Pages\EditEntitlement;
 use App\Models\Entitlement;
 use App\Models\User;
 use App\Services\EntitlementService;
@@ -13,6 +14,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -291,6 +293,49 @@ class GooglePlayBillingTest extends TestCase
         $ent = Entitlement::where('user_id', $this->user->id)->first();
         $this->assertSame('tok-2', $ent->purchase_token);
         $this->assertSame('premium_yearly', $ent->product_id);
+        $this->assertTrue($this->paid());
+    }
+
+    public function test_buying_lifetime_stops_the_running_subscription_so_nobody_pays_twice(): void
+    {
+        $this->subscribed('tok-1');
+        $this->google([
+            self::API.'purchases/products/premium_lifetime/tokens/life' => Http::response([
+                'purchaseState' => 0, 'acknowledgementState' => 1,
+                'obfuscatedExternalAccountId' => GooglePlayVerifier::accountId($this->user->id),
+            ]),
+            '*:cancel' => Http::response([], 200),
+        ]);
+
+        $this->verify('premium_lifetime', 'life')->assertOk()->assertJsonPath('product_id', 'premium_lifetime');
+        Http::assertSent(fn (Request $r) => $r->url() === self::API.'purchases/subscriptions/premium_monthly/tokens/tok-1:cancel');
+    }
+
+    public function test_a_plan_change_google_already_made_cancels_nothing(): void
+    {
+        $this->subscribed('tok-1');
+        $this->google([self::API.'purchases/subscriptionsv2/tokens/tok-2' => Http::response($this->subscription(
+            'SUBSCRIPTION_STATE_ACTIVE', '2027-11-13T10:00:00Z', [
+                'linkedPurchaseToken' => 'tok-1',
+                'lineItems' => [['productId' => 'premium_yearly', 'expiryTime' => '2027-11-13T10:00:00Z']],
+            ]))]);
+
+        $this->verify('premium_yearly', 'tok-2')->assertOk()->assertJsonPath('product_id', 'premium_yearly');
+        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), ':cancel'));
+    }
+
+    public function test_the_admin_stops_a_play_renewal(): void
+    {
+        $this->subscribed('tok-1');
+        $this->google(['*:cancel' => Http::response([], 200)]);
+        $this->actingAs(User::where('is_admin', true)->firstOrFail());
+        $ent = Entitlement::where('user_id', $this->user->id)->first();
+
+        Livewire::test(EditEntitlement::class, ['record' => $ent->getRouteKey()])
+            ->callAction('cancelPlayRenewal')->assertHasNoActionErrors();
+
+        Http::assertSent(fn (Request $r) => $r->url() === self::API.'purchases/subscriptions/premium_monthly/tokens/tok-1:cancel');
+        // The paid days stay; only the renewal stops.
         $this->assertTrue($this->paid());
     }
 

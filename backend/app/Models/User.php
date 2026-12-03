@@ -58,13 +58,15 @@ class User extends Authenticatable implements FilamentUser
      * Issue a new bearer token for this user.
      * Stores only the SHA-256 hash; returns the PLAINTEXT token once.
      */
-    public function issueToken(string $name = 'app'): string
+    public function issueToken(string $name = 'app', ?string $deviceId = null, ?string $platform = null): string
     {
         $plain = Str::random(64);
 
         $this->tokens()->create([
             'token' => ApiToken::hashToken($plain),
             'name' => $name,
+            'device_id' => $deviceId,
+            'platform' => $platform,
         ]);
 
         return $plain;

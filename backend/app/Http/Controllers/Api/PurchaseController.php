@@ -67,6 +67,7 @@ class PurchaseController extends Controller
         }
 
         $ent = $this->entitlements->forUser($user, $data['device_id'] ?? null);
+        $this->stopReplacedSubscription($ent, $purchase);
         $this->entitlements->applyPlayPurchase($ent, $purchase);
 
         return response()->json($this->entitlements->payload($ent));
@@ -137,6 +138,28 @@ class PurchaseController extends Controller
         }
         if ($ent) {
             $this->entitlements->applyPlayPurchase($ent, $purchase);
+        }
+    }
+
+    /**
+     * A new Play purchase (lifetime, or another plan bought without Play's
+     * plan change) while a subscription still renews: stop that renewal, so
+     * nobody pays for two plans. A plan change Google made (it links the
+     * old token) needs nothing.
+     */
+    private function stopReplacedSubscription(Entitlement $ent, PlayPurchase $purchase): void
+    {
+        $old = $ent->purchase_token;
+        $oldProduct = $ent->product_id;
+        if ($ent->source !== 'google_play' || ! $old || ! $oldProduct || $old === $purchase->purchaseToken
+            || $purchase->linkedPurchaseToken === $old || str_contains($oldProduct, 'lifetime') || ! $ent->isActivePaid()) {
+            return;
+        }
+        try {
+            $this->verifier->cancel($oldProduct, $old);
+        } catch (RuntimeException $e) {
+            // ponytail: logged for us to stop by hand (admin → Entitlements → Stop Google Play renewal).
+            Log::error('Could not stop the replaced Play subscription', ['user' => $ent->user_id, 'error' => $e->getMessage()]);
         }
     }
 

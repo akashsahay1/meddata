@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ApiToken extends Model
 {
     protected $fillable = [
-        'user_id', 'token', 'name', 'last_used_at',
+        'user_id', 'token', 'name', 'last_used_at', 'device_id', 'platform',
     ];
 
     protected $casts = [

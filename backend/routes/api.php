@@ -61,6 +61,8 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::middleware('auth.token')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
+        Route::get('auth/devices', [AuthController::class, 'devices']);
+        Route::delete('auth/devices/{id}', [AuthController::class, 'signOutDevice'])->whereNumber('id');
         Route::patch('auth/profile', [AuthController::class, 'updateProfile']);
         Route::post('auth/avatar', [AuthController::class, 'uploadAvatar']);
         Route::delete('auth/avatar', [AuthController::class, 'deleteAvatar']);

@@ -133,6 +133,19 @@ class GooglePlayVerifier
         return $purchase;
     }
 
+    /**
+     * Stops a subscription renewing (the paid days stay). Google treats a
+     * second cancel of the same purchase as done, so this is safe to repeat.
+     */
+    public function cancel(string $productId, string $purchaseToken): void
+    {
+        $res = $this->api()->post($this->base().'purchases/subscriptions/'.rawurlencode($productId)
+            .'/tokens/'.rawurlencode($purchaseToken).':cancel', (object) []);
+        if (! $res->successful()) {
+            throw new RuntimeException('Google Play cancel failed: HTTP '.$res->status());
+        }
+    }
+
     private function acknowledge(PlayPurchase $purchase): void
     {
         $kind = $purchase->subscription ? 'subscriptions' : 'products';

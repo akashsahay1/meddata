@@ -45,6 +45,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', Password::min(8)],
             'phone' => ['nullable', 'string', 'max:32'],
             'device_id' => ['nullable', 'string', 'max:255'],
+            'platform' => ['nullable', 'string', 'max:32'],
         ]);
 
         // is_admin is intentionally NOT taken from input; new API users are never admins.
@@ -58,7 +59,7 @@ class AuthController extends Controller
 
         $ent = $this->entitlements->ensureTrial($user, $data['device_id'] ?? null);
         $payload = $this->entitlements->payload($ent);
-        $token = $user->issueToken('app');
+        $token = $user->issueToken('app', $data['device_id'] ?? null, $data['platform'] ?? null);
 
         $this->sendWelcomeEmails($user, $payload);
 
@@ -79,6 +80,7 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'device_id' => ['nullable', 'string', 'max:255'],
+            'platform' => ['nullable', 'string', 'max:32'],
         ]);
 
         $user = User::where('email', $data['email'])->first();
@@ -88,7 +90,7 @@ class AuthController extends Controller
         }
 
         $ent = $this->entitlements->ensureTrial($user, $data['device_id'] ?? null);
-        $token = $user->issueToken('app');
+        $token = $user->issueToken('app', $data['device_id'] ?? null, $data['platform'] ?? null);
 
         return response()->json([
             'token' => $token,
@@ -107,6 +109,41 @@ class AuthController extends Controller
         if ($token instanceof ApiToken) {
             $token->delete();
         }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * GET /auth/devices (auth.token)
+     * Every device signed in to this account, last used first; the one
+     * asking is marked `current`.
+     */
+    public function devices(Request $request): JsonResponse
+    {
+        $current = $request->attributes->get('api_token');
+
+        return response()->json(['devices' => $request->user()->tokens()
+            ->orderByRaw('id = ? DESC', [$current?->id])
+            ->orderByDesc('last_used_at')->orderByDesc('id')
+            ->get()
+            ->map(fn (ApiToken $t) => [
+                'id' => $t->id,
+                'platform' => $t->platform,
+                'device_id' => $t->device_id,
+                'signed_in_at' => $t->created_at?->toIso8601String(),
+                'last_used_at' => $t->last_used_at?->toIso8601String(),
+                'current' => $t->id === $current?->id,
+            ])->all()]);
+    }
+
+    /**
+     * DELETE /auth/devices/{id} (auth.token)
+     * Sign one of this account's devices out (a lost phone): its token stops
+     * working at once.
+     */
+    public function signOutDevice(Request $request, int $id): JsonResponse
+    {
+        $request->user()->tokens()->whereKey($id)->firstOrFail()->delete();
 
         return response()->json(['ok' => true]);
     }
