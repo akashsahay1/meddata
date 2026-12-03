@@ -26,15 +26,21 @@ class ImageTextTest extends TestCase
         }
     }
 
-    /** A bill printed in GD's built-in font, enlarged like a phone photo, then turned [$degrees] clockwise. */
+    /**
+     * A bill printed in a real font (the app's invoice font), at the size a
+     * phone photo of an A4 bill has, then turned [$degrees] clockwise.
+     * ponytail: GD's pixel font enlarged 3x was blobby enough that CI's older
+     * tesseract misread digits even upright, which isn't what this tests.
+     */
     private function photo(int $degrees): string
     {
-        $img = imagecreatetruecolor(620, 190);
+        $font = base_path('tests/Fixtures/invoice-font.ttf');
+        $img = imagecreatetruecolor(1860, 570);
         imagefill($img, 0, 0, imagecolorallocate($img, 255, 255, 255));
+        $ink = imagecolorallocate($img, 20, 20, 20);
         foreach (self::LINES as $i => $line) {
-            imagestring($img, 5, 12, 12 + $i * 24, $line, imagecolorallocate($img, 20, 20, 20));
+            imagettftext($img, 26, 0, 36, 70 + $i * 72, $ink, $font, $line);
         }
-        $img = imagescale($img, 620 * 3, 190 * 3, IMG_BICUBIC);
         if ($degrees !== 0) {
             $img = imagerotate($img, -$degrees, imagecolorallocate($img, 255, 255, 255));
         }
