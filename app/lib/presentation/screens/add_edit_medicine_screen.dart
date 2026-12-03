@@ -85,6 +85,9 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
   String? _supplierId;
   String _supplierName = '';
 
+  /// Prescription schedule (H, H1, X, NRx) or null.
+  String? _schedule;
+
   String _unit = 'Tablets';
   String _category = 'Uncategorised';
   DateTime? _mfgDate;
@@ -123,6 +126,7 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
     _hsn = TextEditingController(text: m?.hsn ?? '');
     _gstRateBp = m?.gstRateBp;
     _supplierId = m?.supplierId;
+    _schedule = m?.schedule;
     _supplierName = m?.supplierName ?? '';
     _unit = m?.unit ?? 'Tablets';
     _packSize = TextEditingController(
@@ -430,6 +434,8 @@ builder: (_) =>
       supplierId: _supplierId,
       supplierName: _supplierName,
       clearSupplier: _supplierId == null,
+      schedule: _schedule,
+      clearSchedule: _schedule == null,
     );
     // copyWith keeps the old value for a null, so a manufacture date the
     // user cleared while editing has to be dropped explicitly.
@@ -718,6 +724,8 @@ builder: (_) =>
                       Expanded(child: _gstDropdown()),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  _scheduleDropdown(),
                   const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1229,6 +1237,48 @@ builder: (_) =>
           ],
           onChanged: (int? v) => setState(() => _gstRateBp = v),
         ),
+      ],
+    );
+  }
+
+  /// Schedule H / H1 / X / NRx: sold only against a doctor's
+  /// prescription, which the bill then asks for.
+  Widget _scheduleDropdown() {
+    const Map<String?, String> options = <String?, String>{
+      null: 'Not scheduled',
+      'H': 'Schedule H',
+      'H1': 'Schedule H1',
+      'X': 'Schedule X',
+      'NRx': 'NRx (narcotic)',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _fieldLabel('Prescription schedule'),
+        DropdownButtonFormField<String?>(
+          mouseCursor: WidgetStateMouseCursor.clickable,
+          dropdownMenuItemMouseCursor: WidgetStateMouseCursor.clickable,
+          initialValue: _schedule,
+          isExpanded: true,
+          icon: Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.muted),
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.ink,
+          ),
+          items: <DropdownMenuItem<String?>>[
+            for (final MapEntry<String?, String> o in options.entries)
+              DropdownMenuItem<String?>(value: o.key, child: Text(o.value)),
+          ],
+          onChanged: (String? v) => setState(() => _schedule = v),
+        ),
+        if (_schedule != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 2),
+            child: Text('Bills will ask for the patient and doctor.',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+          ),
       ],
     );
   }

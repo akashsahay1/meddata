@@ -194,6 +194,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 | GET/POST | `/purchase-returns`, GET `/purchase-returns/{id}` | Debit notes (422 `return_exceeds_bought`, `insufficient_stock`) |
 | GET | `/gst/gstr1`, `/gst/gstr3b` | Monthly GST summaries (`month=Y-m`), for CA review |
 | GET | `/reports/profit` | Profit by day/product/category from bills (`from`, `to`) |
+| GET | `/prescription-register` | Schedule H/H1/X/NRx lines sold, with patient and doctor (`from`, `to`, optional `schedule`) |
 | GET | `/medicines/search` | Search master catalog (`?q=` name prefix or `?barcode=`) |
 | POST | `/invoices/scan` | Upload purchase invoice photo/PDF for AI reading (202) |
 | GET | `/invoices/scan/{id}` | Scan status + extracted lines |
@@ -454,7 +455,7 @@ cd app && flutter test test/integration/
 - [x] About screen (Profile → Support → About Medikabiz): version, WhatsApp/call/email/website, address, policies; contact details pinned to `backend/config/legal.php` by a test. Profile showed "v1.0.0" (hard-coded) — the version now comes from `AppInfo`, pinned to `pubspec.yaml`
 - [x] Bill line discount in % or ₹: the Discount dialog has "% off MRP" / "₹ off"; rupees off a medicine are shared over its batches by amount (last takes the rest); never more than the price (app blocks, server 422 `discount_exceeds_amount`); a part return gives back its share of the rupees; bill detail, A4/80 mm and credit notes print "₹20.00" or "10%". Same maths in `gst.dart`/`GstMath.php` with shared vectors
 - [x] Supplier (party) on each stock entry: "Bought from" on the medicine form (optional; picked from the parties synced to the device, works offline; "Add new supplier" needs the internet); medicine detail and batch rows show it; supplier-bill stock gets the bill's supplier on the server. Server migration `2026_12_03_000001_add_supplier_to_batches` (gives existing parties new versions so synced devices pull them); app DB version 2
-- [ ] Schedule H / H1 / X / NRx medicines: prescription details on the bill, Prescription register with export
+- [x] Schedule H / H1 / X / NRx medicines: "Prescription schedule" on the medicine form (`products.schedule`, syncs); a bill with one asks for patient name + address, doctor name + registration no. (Rx no. optional) — app blocks, server 422 `prescription_required` (create and edit). Recent doctors/patients on this device are one tap (`RecentPrescriptions`). Each bill line keeps the schedule it had when sold; bill detail and A4/80 mm invoices print the prescription. Reports → Prescriptions (`GET /prescription-register?from&to&schedule`) lists every such sale with returns and cancelled bills marked; PDF/CSV export. Server migration `2026_12_03_000002_add_prescriptions`; app DB version 3
 - [ ] Plans: Monthly/Yearly switch, change/cancel, lost device (signed-in devices, admin cancels a Play renewal)
 - [ ] Coupons on Windows/Mac: end-to-end check from the admin panel
 
@@ -495,6 +496,7 @@ cd app && flutter test test/integration/
 | Party balance sign | + = party owes the shop (to collect), − = shop owes the party (to pay) — **confirm** |
 | Purchases add stock on the server | A purchase entry creates the batches/movements server-side; devices pull them (never counted twice) |
 | Bill refusal | Any edit to a batch since the device loaded it refuses the bill (409), even if the price is unchanged |
+| Prescription register | Kept on the server with the bills (never deleted, like invoices); the schedule is copied onto each bill line so a later change to the medicine doesn't rewrite the register. Cancelled bills stay listed, marked |
 | Rupee discounts | A line with `discount_bp = 0` and `discount_paise > 0` had its discount in rupees (no new column); quantity changes keep the rupees as typed |
 | Schema changes | Real shops are live (Dec 2026): new additive migrations on the server, an `_onUpgrade` step on the app (bump `_dbVersion`); never `migrate:fresh` or edit a past migration |
 | Master catalog | Shop's new medicines auto-added without moderation (max 200/shop/day) |

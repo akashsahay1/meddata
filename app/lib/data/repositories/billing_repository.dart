@@ -16,7 +16,7 @@ class BillingRepository {
     final Database db = await _db.database;
     final List<Map<String, Object?>> rows = await db.rawQuery('''
       SELECT b.id, b.product_id, p.name, p.unit, p.pack_size, p.hsn, p.gst_rate_bp,
-        p.discount_bp, b.batch_no, b.expiry_date, b.mrp_paise, b.version,
+        p.discount_bp, p.schedule, b.batch_no, b.expiry_date, b.mrp_paise, b.version,
         b.server_qty_units + IFNULL((SELECT SUM(m.delta_units) FROM inv_movements m
           WHERE m.batch_id = b.id AND m.synced = 0), 0) AS qty
       FROM batches b JOIN products p ON p.id = b.product_id
@@ -39,6 +39,7 @@ class BillingRepository {
               hsn: (r['hsn'] as String?) ?? '',
               gstRateBp: r['gst_rate_bp'] as int?,
               discountBp: (r['discount_bp'] as int?) ?? 0,
+              schedule: r['schedule'] as String?,
             ))
         .toList();
   }

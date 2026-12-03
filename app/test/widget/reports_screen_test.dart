@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:medikabiz/data/models/medicine.dart';
 import 'package:medikabiz/presentation/screens/reports_screen.dart';
 import 'package:medikabiz/services/api_client.dart';
@@ -23,6 +27,8 @@ void main() {
   Future<void> openTab(WidgetTester tester, TestApp app, String tab,
       {Widget? screen}) async {
     await tester.pumpWidget(app.wrap(screen ?? const ReportsScreen()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(tab));
     await tester.pumpAndSettle();
     await tester.tap(find.text(tab));
     await tester.pumpAndSettle();
@@ -142,6 +148,40 @@ void main() {
     await tester.tap(find.text('Last 7 days'));
     await tester.pumpAndSettle();
     expect(asked, hasLength(2));
+  });
+
+  testWidgets('prescriptions: who got which scheduled medicine, filter, export',
+      (WidgetTester tester) async {
+    final TestApp app = await start(tester);
+    final List<Uri> asked = <Uri>[];
+    final ApiClient server = ApiClient(MockClient((http.Request r) async {
+      asked.add(r.url);
+      Map<String, Object?> row(String inv, String name, String sch, int qty, int ret, String status) =>
+          <String, Object?>{'bill_id': inv, 'bill_date': '2026-10-05', 'invoice_no': inv, 'status': status,
+            'name': name, 'schedule': sch, 'batch_no': 'B1', 'expiry_date': '2027-10-31', 'unit': 'Strips',
+            'pack_size': 1, 'qty_units': qty, 'returned_units': ret, 'patient_name': 'Sunita Devi',
+            'patient_address': 'Ward 4, Unnao', 'doctor_name': 'Dr. R. K. Verma',
+            'doctor_reg_no': 'UPMC 45821', 'rx_number': null};
+      return http.Response(jsonEncode(<String, Object?>{'rows': <Object?>[
+        row('SM/26-27/000001', 'Alprax 0.25', 'H1', 3, 1, 'final'),
+        row('SM/26-27/000002', 'Corex', 'H', 1, 0, 'cancelled'),
+      ]}), 200, headers: <String, String>{'content-type': 'application/json'});
+    }));
+    final AuthService auth = await signedInAuth(app, server);
+    await openTab(tester, app, 'Prescriptions', screen: signedInReports(auth, server));
+
+    expect(asked.single.path, endsWith('/prescription-register'));
+    expect(asked.single.queryParameters.containsKey('schedule'), isFalse);
+    expect(find.text('Alprax 0.25'), findsOneWidget);
+    expect(find.textContaining('Sunita Devi'), findsWidgets);
+    expect(find.textContaining('Dr. R. K. Verma (Reg. UPMC 45821)'), findsWidgets);
+    expect(find.textContaining('1 returned'), findsOneWidget);
+    expect(find.textContaining('Cancelled'), findsOneWidget);
+    expect(find.text('Export PDF'), findsOneWidget);
+
+    await tester.tap(find.text('H1'));
+    await tester.pumpAndSettle();
+    expect(asked.last.queryParameters['schedule'], 'H1');
   });
 
   testWidgets('reports are open during the trial, locked with neither plan nor trial',

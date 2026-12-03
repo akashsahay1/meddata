@@ -46,10 +46,11 @@ class _Meds extends MedicineRepository {
 }
 
 class _Batches extends BillingRepository {
-  _Batches({this.unit = 'Strips', this.packSize = 1, this.qty = 10});
+  _Batches({this.unit = 'Strips', this.packSize = 1, this.qty = 10, this.schedule});
   final String unit;
   final int packSize;
   final int qty;
+  final String? schedule;
   Map<String, int>? appliedStock;
 
   @override
@@ -66,6 +67,7 @@ class _Batches extends BillingRepository {
           version: 7,
           qty: qty,
           gstRateBp: 500,
+          schedule: schedule,
         ),
       ];
 
@@ -335,5 +337,71 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('₹5.00'), findsOneWidget);
     expect(find.textContaining('₹5.00 off'), findsOneWidget);
+  });
+
+  testWidgets('a prescription medicine asks for the patient and doctor, and remembers them',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{'auth_token': 'tok', 'auth_email': 'a@b.c'});
+    final AuthService auth = AuthService(SettingsService(), 'phone-1', null, _MemoryTokenStore());
+    await auth.init();
+    final MedicineProvider meds = MedicineProvider(_Meds());
+    await meds.load();
+    final SyncEngine sync = SyncEngine(tokenProvider: () => null, userKeyProvider: () => null);
+    final _Server server = _Server()..online = true;
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    Future<void> openBill() async {
+      await tester.pumpWidget(MultiProvider(
+        providers: <ChangeNotifierProvider<ChangeNotifier>>[
+          ChangeNotifierProvider<AuthService>.value(value: auth),
+          ChangeNotifierProvider<MedicineProvider>.value(value: meds),
+          ChangeNotifierProvider<SyncEngine>.value(value: sync),
+        ],
+        child: MaterialApp(
+          key: UniqueKey(),
+          home: NewBillScreen(api: BillingApi(server), repository: _Batches(schedule: 'H1')),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'dolo');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dolo 650'));
+      await tester.pumpAndSettle();
+    }
+
+    await openBill();
+    // The line says it needs a prescription; the section appears.
+    expect(find.textContaining('Rx H1'), findsOneWidget);
+    expect(find.text('PRESCRIPTION'), findsOneWidget);
+    await tester.tap(find.text('Create bill'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Fill in the prescription'), findsWidgets);
+    expect(server.sent, isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextField, "Patient's name *"), 'Sunita Devi');
+    await tester.enterText(find.widgetWithText(TextField, "Patient's address *"), 'Ward 4, Unnao');
+    await tester.enterText(find.widgetWithText(TextField, "Doctor's name *"), 'Dr. R. K. Verma');
+    await tester.enterText(find.widgetWithText(TextField, "Doctor's registration no. *"), 'UPMC 45821');
+    server.answers.add((status: 201, body: <String, dynamic>{
+      'bill': sampleBill(), 'batches': <Map<String, dynamic>>[], 'replayed': false,
+    }));
+    await tester.tap(find.text('Create bill'));
+    await tester.pumpAndSettle();
+    expect(server.sent.single, allOf(
+      containsPair('rx_patient_name', 'Sunita Devi'),
+      containsPair('rx_doctor_reg_no', 'UPMC 45821'),
+    ));
+
+    // Next bill: the doctor and patient are a tap away.
+    await openBill();
+    await tester.tap(find.widgetWithText(ActionChip, 'Dr. R. K. Verma'));
+    await tester.tap(find.widgetWithText(ActionChip, 'Sunita Devi'));
+    await tester.pump();
+    final TextField reg = tester.widget<TextField>(find.widgetWithText(TextField, "Doctor's registration no. *"));
+    expect(reg.controller!.text, 'UPMC 45821');
+    final TextField address = tester.widget<TextField>(find.widgetWithText(TextField, "Patient's address *"));
+    expect(address.controller!.text, 'Ward 4, Unnao');
   });
 }

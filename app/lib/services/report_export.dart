@@ -12,6 +12,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../core/inr.dart';
 import '../domain/reports/expiry_loss.dart';
+import '../domain/pack_size.dart';
+import '../domain/reports/prescription_register.dart';
 import '../domain/reports/profit_report.dart';
 import '../domain/reports/stock_valuation.dart';
 import 'invoice_pdf.dart';
@@ -174,6 +176,31 @@ class ReportExport {
             'are left out.',
         'Cost = units sold x the batch purchase rate (excluding GST).',
         'Margin = gross profit / revenue, over lines with a known cost.',
+      ],
+    );
+  }
+
+  /// Prescription register: every scheduled medicine sold, to whom, on
+  /// whose prescription. Cancelled bills stay listed, marked.
+  static ReportDoc prescriptions(List<RxEntry> rows,
+      {required DateTime from, required DateTime to, required String? schedule}) {
+    return ReportDoc(
+      title: 'Prescription register',
+      subtitle: '${_dmy.format(from)} to ${_dmy.format(to)}'
+          '${schedule == null ? ' · Schedule H, H1, X, NRx' : ' · Schedule $schedule'}',
+      fileStem: 'prescription_register_${_ymd.format(from)}_${_ymd.format(to)}',
+      summary: <(String, String)>[('Entries', '${rows.length}')],
+      tables: <ReportTable>[
+        ReportTable('Sales', const <String>['Date', 'Bill no.', 'Medicine', 'Schedule', 'Batch', 'Qty',
+          'Returned', 'Patient', 'Address', 'Doctor', 'Reg. no.', 'Rx no.', 'Note'], <List<Object?>>[
+          for (final RxEntry r in rows)
+            <Object?>[
+              r.billDate, r.invoiceNo, r.name, r.schedule, r.batchNo,
+              PackSize.stock(r.qtyUnits, r.unit, r.packSize), '${r.returnedUnits}',
+              r.patientName, r.patientAddress, r.doctorName, r.doctorRegNo, r.rxNumber ?? '',
+              r.cancelled ? 'Bill cancelled' : '',
+            ],
+        ]),
       ],
     );
   }

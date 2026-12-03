@@ -379,6 +379,21 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
               const BillingSectionLabel('Customer'),
               _customerCard(bill),
             ],
+            if (bill.prescription case final Prescription rx) ...<Widget>[
+              const BillingSectionLabel('Prescription'),
+              BillingCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text('${rx.patientName}, ${rx.patientAddress}',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                    const SizedBox(height: 2),
+                    Text(rx.doctorLine,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                  ],
+                ),
+              ),
+            ],
             BillingSectionLabel('Items (${bill.items.length})'),
             BillingCard(
               padding: EdgeInsets.zero,

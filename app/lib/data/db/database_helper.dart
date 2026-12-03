@@ -21,7 +21,7 @@ class DatabaseHelper {
 
   // Old name kept on purpose: renaming it would leave installed copies empty.
   static const String _dbName = 'meddata.db';
-  static const int _dbVersion = 2;
+  static const int _dbVersion = 3;
 
   /// The schema version this build creates or upgrades to.
   static const int version = _dbVersion;
@@ -79,6 +79,7 @@ class DatabaseHelper {
         low_stock_threshold_units INTEGER NOT NULL DEFAULT 10,
         discount_bp INTEGER NOT NULL DEFAULT 0,
         master_id INTEGER,
+        schedule TEXT,
         notes TEXT,
         version INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL,
@@ -161,6 +162,10 @@ class DatabaseHelper {
       // parties (read-only copy from the server) to pick it offline.
       await db.execute('ALTER TABLE batches ADD COLUMN party_id TEXT');
       await _createParties(db);
+    }
+    if (oldV < 3) {
+      // Dec 2026: prescription schedule (H, H1, X, NRx) of a medicine.
+      await db.execute('ALTER TABLE products ADD COLUMN schedule TEXT');
     }
   }
 

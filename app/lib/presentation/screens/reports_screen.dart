@@ -14,6 +14,7 @@ import '../../state/medicine_provider.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import 'reports/expiry_section.dart';
+import 'reports/prescription_section.dart';
 import 'reports/profit_section.dart';
 import 'reports/stock_value_section.dart';
 import 'upgrade_screen.dart';
@@ -25,7 +26,7 @@ import '../widgets/adaptive_layout.dart';
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key, this.initialTab = 0, this.reportsApi});
 
-  /// 0 Overview, 1 Valuation, 2 Profit, 3 Expiry.
+  /// 0 Overview, 1 Valuation, 2 Profit, 3 Expiry, 4 Prescriptions.
   final int initialTab;
   final ReportsApi? reportsApi;
 
@@ -41,7 +42,7 @@ class _ReportsScreenState extends State<ReportsScreen>
   void initState() {
     super.initState();
     _tabs = TabController(
-        length: 4, vsync: this, initialIndex: widget.initialTab.clamp(0, 3))
+        length: 5, vsync: this, initialIndex: widget.initialTab.clamp(0, 4))
       ..addListener(() {
         if (!_tabs.indexIsChanging) setState(() {});
       });
@@ -94,6 +95,7 @@ class _ReportsScreenState extends State<ReportsScreen>
             Tab(height: 48, text: 'Valuation'),
             Tab(height: 48, text: 'Profit'),
             Tab(height: 48, text: 'Expiry'),
+            Tab(height: 48, text: 'Prescriptions'),
           ],
         ),
       ),
@@ -104,6 +106,7 @@ class _ReportsScreenState extends State<ReportsScreen>
           const StockValueSection(),
           ProfitSection(api: widget.reportsApi),
           const ExpirySection(),
+          PrescriptionSection(api: widget.reportsApi),
         ],
       ),
     );

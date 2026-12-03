@@ -17,6 +17,7 @@ class SaleBatch {
     this.hsn = '',
     this.gstRateBp,
     this.discountBp = 0,
+    this.schedule,
   });
 
   final String id;
@@ -44,6 +45,9 @@ class SaleBatch {
   /// The product's default selling discount.
   final int discountBp;
 
+  /// Prescription schedule (H, H1, X, NRx) of the product, or null.
+  final String? schedule;
+
   /// Pieces [mrpPaise] covers (a strip, or one unit).
   int get pricePack => PackSize.pricePack(unit, packSize);
 
@@ -64,6 +68,7 @@ class SaleBatch {
         hsn: hsn,
         gstRateBp: gstRateBp,
         discountBp: discountBp,
+        schedule: schedule,
       );
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);

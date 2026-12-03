@@ -125,7 +125,7 @@ class _ProfitSectionState extends State<ProfitSection> {
               (ProfitRange.lastMonth, 'Last month'),
               (ProfitRange.custom, 'Choose dates'),
             ])
-              _RangePill(
+              RangePill(
                 label: label,
                 selected: _range == r,
                 onTap: () => _pick(r),
@@ -389,8 +389,9 @@ class _ProfitSectionState extends State<ProfitSection> {
 
 /// A date-range choice: a pill like the Bills / Inventory filters, with a
 /// 48dp touch area.
-class _RangePill extends StatelessWidget {
-  const _RangePill({
+class RangePill extends StatelessWidget {
+  const RangePill({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,

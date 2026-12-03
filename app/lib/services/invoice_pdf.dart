@@ -244,6 +244,12 @@ class InvoicePdf {
                 if (bill.customerPhone != null) pw.Text('Phone: ${bill.customerPhone}'),
                 if (bill.customerGstin != null) pw.Text('GSTIN: ${bill.customerGstin}'),
                 if (bill.customerAddress != null) pw.Text(bill.customerAddress!),
+                if (bill.prescription case final Prescription rx) ...<pw.Widget>[
+                  pw.SizedBox(height: 4),
+                  pw.Text('PRESCRIPTION', style: label),
+                  pw.Text('Patient: ${rx.patientName}, ${rx.patientAddress}'),
+                  pw.Text('Doctor: ${rx.doctorLine}'),
+                ],
               ],
             ),
           ),
@@ -534,6 +540,10 @@ class InvoicePdf {
             _pair('Customer',
                 <String?>[bill.customerName, bill.customerPhone].whereType<String>().join(', ')),
           if (bill.customerGstin != null) _pair('GSTIN', bill.customerGstin!),
+          if (bill.prescription case final Prescription rx) ...<pw.Widget>[
+            _pair('Patient', '${rx.patientName}, ${rx.patientAddress}'),
+            _pair('Doctor', rx.doctorLine),
+          ],
           if (_registered(bill)) _pair('Place of supply', bill.placeOfSupplyLabel ?? '-'),
           rule(),
           pw.Row(children: <pw.Widget>[

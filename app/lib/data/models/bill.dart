@@ -124,6 +124,7 @@ class BillItem {
     required this.discountBp,
     required this.discountPaise,
     required this.gstRateBp,
+    this.schedule,
     required this.taxablePaise,
     required this.cgstPaise,
     required this.sgstPaise,
@@ -149,6 +150,7 @@ class BillItem {
         discountBp: _int(j['discount_bp']),
         discountPaise: _int(j['discount_paise']),
         gstRateBp: _int(j['gst_rate_bp']),
+        schedule: _str(j['schedule']),
         taxablePaise: _int(j['taxable_paise']),
         cgstPaise: _int(j['cgst_paise']),
         sgstPaise: _int(j['sgst_paise']),
@@ -176,6 +178,9 @@ class BillItem {
   final int discountBp;
   final int discountPaise;
   final int gstRateBp;
+
+  /// Prescription schedule when sold (H, H1, X, NRx), or null.
+  final String? schedule;
   final int taxablePaise;
   final int cgstPaise;
   final int sgstPaise;
@@ -219,6 +224,35 @@ class BillTaxRow {
 }
 
 /// A GST invoice as the server created it (the source of truth).
+/// The doctor's prescription a scheduled medicine was sold against.
+class Prescription {
+  const Prescription({
+    required this.patientName,
+    required this.patientAddress,
+    required this.doctorName,
+    required this.doctorRegNo,
+    this.rxNumber,
+  });
+
+  factory Prescription.fromJson(Map<String, dynamic> j) => Prescription(
+        patientName: _str(j['patient_name']) ?? '',
+        patientAddress: _str(j['patient_address']) ?? '',
+        doctorName: _str(j['doctor_name']) ?? '',
+        doctorRegNo: _str(j['doctor_reg_no']) ?? '',
+        rxNumber: _str(j['rx_number']),
+      );
+
+  final String patientName;
+  final String patientAddress;
+  final String doctorName;
+  final String doctorRegNo;
+  final String? rxNumber;
+
+  /// "Dr. R. K. Verma (Reg. UPMC 45821) · Rx OPD-118"
+  String get doctorLine => '$doctorName (Reg. $doctorRegNo)'
+      '${rxNumber == null ? '' : ' · Rx $rxNumber'}';
+}
+
 class Bill {
   const Bill({
     required this.id,
@@ -233,6 +267,7 @@ class Bill {
     this.customerGstin,
     this.customerStateCode,
     this.customerAddress,
+    this.prescription,
     this.placeOfSupply,
     required this.isInterState,
     required this.seller,
@@ -272,6 +307,9 @@ class Bill {
         customerGstin: _str(j['customer_gstin']),
         customerStateCode: _str(j['customer_state_code']),
         customerAddress: _str(j['customer_address']),
+        prescription: j['prescription'] is Map
+            ? Prescription.fromJson(Map<String, dynamic>.from(j['prescription'] as Map))
+            : null,
         placeOfSupply: _str(j['place_of_supply']),
         isInterState: j['is_inter_state'] == true,
         seller: SellerDetails.fromJson(
@@ -319,6 +357,9 @@ class Bill {
   final String? customerGstin;
   final String? customerStateCode;
   final String? customerAddress;
+
+  /// Patient and doctor, when the bill has a Schedule H/H1/X/NRx medicine.
+  final Prescription? prescription;
   final String? placeOfSupply;
   final bool isInterState;
   final SellerDetails seller;

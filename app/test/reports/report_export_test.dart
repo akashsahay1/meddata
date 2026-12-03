@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:csv/csv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medikabiz/domain/reports/prescription_register.dart';
 import 'package:medikabiz/domain/reports/expiry_loss.dart';
 import 'package:medikabiz/domain/reports/profit_report.dart';
 import 'package:medikabiz/domain/reports/stock_valuation.dart';
@@ -70,5 +71,19 @@ void main() {
         compress: false);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(bytes.length, greaterThan(1000));
+  });
+
+  test('the prescription register exports one row per medicine sold', () {
+    final ReportDoc doc = ReportExport.prescriptions(<RxEntry>[
+      RxEntry.fromJson(<String, dynamic>{'bill_date': '2026-10-05', 'invoice_no': 'SM/1', 'status': 'cancelled',
+        'name': 'Corex', 'schedule': 'H', 'batch_no': 'C1', 'unit': 'Bottles', 'pack_size': 1, 'qty_units': 2,
+        'returned_units': 1, 'patient_name': 'Mohan Lal', 'patient_address': 'Station Rd',
+        'doctor_name': 'Dr. A. Khan', 'doctor_reg_no': 'UPMC 1102', 'rx_number': 'OPD-9'}),
+    ], from: DateTime(2026, 10), to: DateTime(2026, 10, 31), schedule: null);
+    expect(doc.tables.single.header, <String>['Date', 'Bill no.', 'Medicine', 'Schedule', 'Batch', 'Qty',
+      'Returned', 'Patient', 'Address', 'Doctor', 'Reg. no.', 'Rx no.', 'Note']);
+    expect(doc.tables.single.rows.single, <Object?>['2026-10-05', 'SM/1', 'Corex', 'H', 'C1', '2 Bottles', '1',
+      'Mohan Lal', 'Station Rd', 'Dr. A. Khan', 'UPMC 1102', 'OPD-9', 'Bill cancelled']);
+    expect(doc.fileStem, 'prescription_register_2026-10-01_2026-10-31');
   });
 }

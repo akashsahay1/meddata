@@ -114,6 +114,17 @@ void main() {
     }
   });
 
+  test('a prescription bill prints the patient and doctor on both layouts', () async {
+    final Bill rx = Bill.fromJson(sampleBill()
+      ..['prescription'] = <String, dynamic>{'patient_name': 'Sunita Devi', 'patient_address': 'Ward 4, Unnao',
+        'doctor_name': 'Dr. R. K. Verma', 'doctor_reg_no': 'UPMC 45821'});
+    for (final InvoiceLayout layout in InvoiceLayout.values) {
+      final int plain = (await InvoicePdf.build(Bill.fromJson(sampleBill()), layout: layout, fonts: fonts, compress: false)).length;
+      final int withRx = (await InvoicePdf.build(rx, layout: layout, fonts: fonts, compress: false)).length;
+      expect(withRx, greaterThan(plain + 200), reason: '$layout');
+    }
+  });
+
   test('a part-paid bill prints Paid and Balance due on both layouts', () async {
     final Bill part = Bill.fromJson(sampleBill()
       ..['payment_mode'] = 'credit'

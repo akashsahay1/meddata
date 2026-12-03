@@ -320,7 +320,7 @@ class SyncEngine extends ChangeNotifier {
               for (final String k in <String>[
                 'name', 'manufacturer', 'category', 'composition', 'unit',
                 'pack_size', 'hsn', 'gst_rate_bp', 'barcode',
-                'low_stock_threshold_units', 'discount_bp', 'notes',
+                'low_stock_threshold_units', 'discount_bp', 'notes', 'schedule',
               ])
                 k: p[k],
             });
@@ -522,6 +522,7 @@ class SyncEngine extends ChangeNotifier {
                 'discount_bp': row['discount_bp'] ?? 0,
                 'master_id': row['master_id'],
                 'notes': row['notes'],
+                'schedule': row['schedule'],
               }
             : <String, Object?>{
                 'product_id': row['product_id'],

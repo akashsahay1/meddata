@@ -1,3 +1,4 @@
+import '../domain/reports/prescription_register.dart';
 import '../domain/reports/profit_report.dart';
 import 'api_client.dart';
 import 'billing_api.dart';
@@ -30,5 +31,27 @@ class ReportsApi {
     }
     return ApiOutcome<ProfitReport>.failed(
         r.status, BillingApi.errorMessage(r.status, r.body));
+  }
+
+  /// GET /prescription-register for [from]..[to], one [schedule] or all.
+  Future<ApiOutcome<List<RxEntry>>> prescriptions(String token,
+      {required DateTime from, required DateTime to, String? schedule}) async {
+    final ({int status, Map<String, dynamic>? body}) r = await _api.getResult(
+      '/prescription-register',
+      token: token,
+      query: <String, String>{
+        'from': BillingApi.ymd(from),
+        'to': BillingApi.ymd(to),
+        'schedule': ?schedule,
+      },
+      timeout: const Duration(seconds: 30),
+    );
+    if (r.status == 200 && r.body?['rows'] is List) {
+      return ApiOutcome<List<RxEntry>>.ok(<RxEntry>[
+        for (final Object? row in r.body!['rows'] as List<Object?>)
+          RxEntry.fromJson(Map<String, dynamic>.from(row! as Map)),
+      ]);
+    }
+    return ApiOutcome<List<RxEntry>>.failed(r.status, BillingApi.errorMessage(r.status, r.body));
   }
 }

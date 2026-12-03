@@ -58,7 +58,7 @@ class _Server extends ApiClient {
             party('s-9', 'supplier', 'Gone Traders', deleted: true),
           ],
           'products': <Map<String, Object?>>[
-            <String, Object?>{'id': 'p-1', 'name': 'Dolo 650', 'unit': 'Strips', 'edit_version': 3},
+            <String, Object?>{'id': 'p-1', 'name': 'Dolo 650', 'unit': 'Strips', 'schedule': 'H1', 'edit_version': 3},
           ],
           'batches': <Map<String, Object?>>[
             <String, Object?>{'id': 'b-1', 'product_id': 'p-1', 'party_id': 's-2', 'batch_no': 'D1',
@@ -115,6 +115,8 @@ void main() {
                 'created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, is_deleted INTEGER NOT NULL DEFAULT 0)');
             await db.insert('batches', <String, Object?>{'id': 'b-old', 'product_id': 'p', 'expiry_date': 0,
               'created_at': 0, 'updated_at': 0});
+            await db.execute('CREATE TABLE products (id TEXT PRIMARY KEY, name TEXT NOT NULL)');
+            await db.insert('products', <String, Object?>{'id': 'p', 'name': 'Alprax'});
           },
         ));
     await old.close();
@@ -126,6 +128,8 @@ void main() {
     expect(rows.single.containsKey('party_id'), isTrue);
     expect(rows.single['party_id'], isNull);
     expect(await db.query('parties'), isEmpty);
+    // Version 3: a medicine's prescription schedule.
+    expect((await db.query('products')).single, <String, Object?>{'id': 'p', 'name': 'Alprax', 'schedule': null});
   });
 
   test('suppliers come down with the stock; a new batch sends its supplier', () async {
@@ -145,15 +149,19 @@ void main() {
     // The other device's batch shows its supplier.
     final Medicine theirs = (await repo.getById('b-1'))!;
     expect(<Object?>[theirs.supplierId, theirs.supplierName], <Object?>['s-2', 'Shree Pharma']);
+    expect(theirs.schedule, 'H1', reason: "the medicine's schedule syncs too");
 
     // A batch added here sends its supplier, and shows the name offline.
-    final Medicine mine = med(supplierId: 's-1');
+    final Medicine mine = med(supplierId: 's-1').copyWith(schedule: 'X');
     await repo.insert(mine);
     expect((await repo.getById(mine.id))!.supplierName, 'Agarwal Distributors');
     await sync.syncNow();
     final Map<String, Object?> sent = server.pushed
         .firstWhere((Map<String, Object?> m) => m['table'] == 'batches' && m['id'] == mine.id);
     expect((sent['data']! as Map<String, Object?>)['party_id'], 's-1');
+    final Map<String, Object?> product = server.pushed.firstWhere((Map<String, Object?> m) =>
+        m['table'] == 'products' && (m['data']! as Map<String, Object?>)['name'] == 'Azithral 500');
+    expect((product['data']! as Map<String, Object?>)['schedule'], 'X');
 
     // Changed to no supplier: sent as null.
     await repo.update((await repo.getById(mine.id))!.copyWith(clearSupplier: true));

@@ -103,4 +103,16 @@ void main() {
     expect(q['due'], '1');
     expect(q.containsKey('from'), isFalse, reason: 'pending bills of any date');
   });
+
+  testWidgets('a bill sold on prescription shows the patient and doctor', (WidgetTester tester) async {
+    final AccountsApp app = await start(tester);
+    app.server.billDetail = partPaid()
+      ..['prescription'] = <String, dynamic>{'patient_name': 'Sunita Devi', 'patient_address': 'Ward 4, Unnao',
+        'doctor_name': 'Dr. R. K. Verma', 'doctor_reg_no': 'UPMC 45821', 'rx_number': 'OPD-118'};
+    await app.open(
+        tester, BillDetailScreen(billId: 'b-1', api: BillingApi(app.server.client), accountingApi: app.server.api));
+    expect(find.text('PRESCRIPTION'), findsOneWidget);
+    expect(find.text('Sunita Devi, Ward 4, Unnao'), findsOneWidget);
+    expect(find.text('Dr. R. K. Verma (Reg. UPMC 45821) · Rx OPD-118'), findsOneWidget);
+  });
 }

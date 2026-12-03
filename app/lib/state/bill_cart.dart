@@ -19,6 +19,7 @@ class CartItem {
     this.packSize = 1,
     required this.qty,
     this.discountBp = 0,
+    this.schedule,
   });
 
   final String productId;
@@ -38,6 +39,9 @@ class CartItem {
 
   /// The batch the user chose to sell from first (null = earliest expiry).
   String? pinnedBatchId;
+
+  /// Prescription schedule (H, H1, X, NRx), or null.
+  final String? schedule;
 }
 
 /// One line of the bill as it is sent: units of one batch.
@@ -91,6 +95,16 @@ class BillCart extends ChangeNotifier {
   String customerPhone = '';
   String customerGstin = '';
   String customerAddress = '';
+
+  /// The prescription, needed when a medicine is Schedule H/H1/X/NRx.
+  String rxPatientName = '';
+  String rxPatientAddress = '';
+  String rxDoctorName = '';
+  String rxDoctorRegNo = '';
+  String rxNumber = '';
+
+  /// Whether a medicine on the bill is sold only on prescription.
+  bool get needsPrescription => items.any((CartItem i) => i.schedule != null);
 
   /// Place of supply chosen for the customer (null = from GSTIN / shop).
   String? customerStateCode;
@@ -161,6 +175,7 @@ class BillCart extends ChangeNotifier {
       packSize: first.packSize,
       qty: 1,
       discountBp: first.discountBp,
+      schedule: first.schedule,
     );
     item.qty = qty ?? _oneStep(item);
     items.add(item);
@@ -314,6 +329,15 @@ class BillCart extends ChangeNotifier {
             'is more than its price (${Inr.format(gross)}).';
       }
     }
+    if (needsPrescription) {
+      final List<String> missing = <String>[
+        if (rxPatientName.trim().isEmpty) "patient's name",
+        if (rxPatientAddress.trim().isEmpty) "patient's address",
+        if (rxDoctorName.trim().isEmpty) "doctor's name",
+        if (rxDoctorRegNo.trim().isEmpty) "doctor's registration number",
+      ];
+      if (missing.isNotEmpty) return 'Fill in the prescription: ${missing.join(', ')}.';
+    }
     final String gstin = Gstin.normalize(customerGstin);
     if (gstin.isNotEmpty && !Gstin.isValid(gstin)) {
       return "The customer's GSTIN is not valid.";
@@ -348,6 +372,13 @@ class BillCart extends ChangeNotifier {
       'customer_gstin': opt(Gstin.normalize(customerGstin)),
       'customer_state_code': customerStateCode,
       'customer_address': opt(customerAddress),
+      if (needsPrescription) ...<String, Object?>{
+        'rx_patient_name': opt(rxPatientName),
+        'rx_patient_address': opt(rxPatientAddress),
+        'rx_doctor_name': opt(rxDoctorName),
+        'rx_doctor_reg_no': opt(rxDoctorRegNo),
+        'rx_number': opt(rxNumber),
+      },
       'lines': <Map<String, Object?>>[
         for (final CartLine l in lines)
           <String, Object?>{
@@ -449,6 +480,7 @@ class BillCart extends ChangeNotifier {
         packSize: line.packSize,
         qty: line.qty,
         discountBp: line.discountBp,
+        schedule: line.schedule,
       )
         ..pinnedBatchId = line.batchId
         ..discountPaise = rupeesOff);
@@ -461,6 +493,12 @@ class BillCart extends ChangeNotifier {
     customerGstin = bill.customerGstin ?? '';
     customerAddress = bill.customerAddress ?? '';
     customerStateCode = bill.customerGstin == null ? bill.customerStateCode : null;
+    final Prescription? rx = bill.prescription;
+    rxPatientName = rx?.patientName ?? '';
+    rxPatientAddress = rx?.patientAddress ?? '';
+    rxDoctorName = rx?.doctorName ?? '';
+    rxDoctorRegNo = rx?.doctorRegNo ?? '';
+    rxNumber = rx?.rxNumber ?? '';
     if (bill.paymentMode != PaymentMode.credit) {
       paymentMode = bill.paymentMode;
     } else if (bill.receivedPaise > 0) {
@@ -477,6 +515,7 @@ class BillCart extends ChangeNotifier {
     items.clear();
     _batches.clear();
     customerName = customerPhone = customerGstin = customerAddress = '';
+    rxPatientName = rxPatientAddress = rxDoctorName = rxDoctorRegNo = rxNumber = '';
     party = null;
     customerStateCode = null;
     paymentMode = PaymentMode.cash;

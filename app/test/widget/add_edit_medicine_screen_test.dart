@@ -143,6 +143,21 @@ void main() {
     });
   });
 
+  testWidgets('a medicine can be marked Schedule H1', (WidgetTester tester) async {
+    final TestApp app = await start(tester);
+    await app.open(tester, AddEditMedicineScreen(api: app.backend.api));
+    await tester.enterText(fieldLabeled('Medicine name *'), 'Alprax 0.25');
+    await tester.enterText(fieldLabeled('Quantity *'), '15');
+    await tester.ensureVisible(find.text('Not scheduled'));
+    await tester.tap(find.text('Not scheduled'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Schedule H1').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Bills will ask for the patient and doctor.'), findsOneWidget);
+    await save(tester, 'Add medicine');
+    expect(app.medicines.products.single.batches.single.schedule, 'H1');
+  });
+
   group('dates', () {
     testWidgets('manufacture date is at most today; expiry comes after it',
         (WidgetTester tester) async {

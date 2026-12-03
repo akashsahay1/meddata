@@ -30,7 +30,8 @@ import 'bill_detail_screen.dart';
 import 'billing_widgets.dart';
 import 'shop_settings_screen.dart';
 import '../../widgets/adaptive_layout.dart';
-import '../../widgets/ui_kit.dart' show TapTarget;
+import '../../widgets/ui_kit.dart' show FieldLabel, TapTarget;
+import '../../../services/recent_prescriptions.dart';
 
 enum _Gate { checking, ready, offline, failed }
 
@@ -68,6 +69,14 @@ class _NewBillScreenState extends State<NewBillScreen> {
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _gstin = TextEditingController();
   final TextEditingController _address = TextEditingController();
+  // Prescription (Schedule H/H1/X/NRx medicines).
+  final TextEditingController _rxPatient = TextEditingController();
+  final TextEditingController _rxAddress = TextEditingController();
+  final TextEditingController _rxDoctor = TextEditingController();
+  final TextEditingController _rxReg = TextEditingController();
+  final TextEditingController _rxNo = TextEditingController();
+  List<(String, String)> _recentDoctors = const <(String, String)>[];
+  List<(String, String)> _recentPatients = const <(String, String)>[];
   final TextEditingController _received = TextEditingController();
 
   _Gate _gate = _Gate.checking;
@@ -93,6 +102,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
       ..dispose();
     for (final TextEditingController c in <TextEditingController>[
       _search, _name, _phone, _gstin, _address, _received,
+      _rxPatient, _rxAddress, _rxDoctor, _rxReg, _rxNo,
     ]) {
       c.dispose();
     }
@@ -109,6 +119,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
     _cart.reset();
     for (final TextEditingController c in <TextEditingController>[
       _search, _name, _phone, _gstin, _address, _received,
+      _rxPatient, _rxAddress, _rxDoctor, _rxReg, _rxNo,
     ]) {
       c.clear();
     }
@@ -185,10 +196,18 @@ class _NewBillScreenState extends State<NewBillScreen> {
       _phone.text = _cart.customerPhone;
       _gstin.text = _cart.customerGstin;
       _address.text = _cart.customerAddress;
+      _rxPatient.text = _cart.rxPatientName;
+      _rxAddress.text = _cart.rxPatientAddress;
+      _rxDoctor.text = _cart.rxDoctorName;
+      _rxReg.text = _cart.rxDoctorRegNo;
+      _rxNo.text = _cart.rxNumber;
       _received.text = _cart.receivedPaise == null ? '' : (_cart.receivedPaise! / 100).toStringAsFixed(2);
       _formSeed++;
       _showCustomer = _cart.party != null || _cart.customerName.isNotEmpty;
     }
+    _recentDoctors = await RecentPrescriptions.doctors();
+    _recentPatients = await RecentPrescriptions.patients();
+    if (!mounted) return;
     setState(() => _gate = _Gate.ready);
     // Send this device's pending changes now, so the server has them by
     // the time the bill is made.
@@ -323,6 +342,17 @@ class _NewBillScreenState extends State<NewBillScreen> {
   }
 
   Future<void> _created(BillCreated created) async {
+    if (_cart.needsPrescription) {
+      await RecentPrescriptions.remember(
+        doctorName: _cart.rxDoctorName,
+        doctorRegNo: _cart.rxDoctorRegNo,
+        patientName: _cart.rxPatientName,
+        patientAddress: _cart.rxPatientAddress,
+      );
+      _recentDoctors = await RecentPrescriptions.doctors();
+      _recentPatients = await RecentPrescriptions.patients();
+      if (!mounted) return;
+    }
     final MedicineProvider mp = context.read<MedicineProvider>();
     final SyncEngine sync = context.read<SyncEngine>();
     final NavigatorState nav = Navigator.of(context);
@@ -545,6 +575,7 @@ builder: (_) => ShopSettingsScreen(api: _api)));
       if (_cart.isEmpty) _emptyCart() else ..._cartCards(),
     ];
     final List<Widget> side = <Widget>[
+      if (_cart.needsPrescription) _prescriptionSection(),
       _customerSection(),
       _paymentSection(),
       const BillingSectionLabel('Total'),
@@ -807,6 +838,74 @@ builder: (_) => ShopSettingsScreen(api: _api)));
       ),
     );
     if (picked is String) _cart.pinBatch(item, picked.isEmpty ? null : picked);
+  }
+
+  /// Patient and doctor, required when a medicine on the bill is Schedule
+  /// H/H1/X/NRx; recent ones from this device fill both fields at a tap.
+  Widget _prescriptionSection() {
+    Widget field(TextEditingController c, String label, int max, void Function(String) set,
+            {TextCapitalization caps = TextCapitalization.words}) =>
+        TextField(
+          controller: c,
+          maxLength: max,
+          textCapitalization: caps,
+          decoration: InputDecoration(counterText: '', label: FieldLabel(label, style: const TextStyle())),
+          onChanged: (String v) => _cart.update(() => set(v)),
+        );
+    Widget recent(List<(String, String)> list, void Function((String, String)) use) => list.isEmpty
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(spacing: 6, runSpacing: 2, children: <Widget>[
+              for (final (String, String) e in list.take(4))
+                ActionChip(label: Text(e.$1), onPressed: () => setState(() => use(e))),
+            ]),
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const BillingSectionLabel('Prescription'),
+        BillingCard(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('A medicine on this bill is sold only on a doctor\'s prescription.',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              const SizedBox(height: 8),
+              field(_rxPatient, "Patient's name *", 100, (String v) => _cart.rxPatientName = v),
+              recent(_recentPatients, ((String, String) p) {
+                _rxPatient.text = p.$1;
+                _rxAddress.text = p.$2;
+                _cart.update(() {
+                  _cart.rxPatientName = p.$1;
+                  _cart.rxPatientAddress = p.$2;
+                });
+              }),
+              const SizedBox(height: 10),
+              field(_rxAddress, "Patient's address *", 500, (String v) => _cart.rxPatientAddress = v,
+                  caps: TextCapitalization.sentences),
+              const SizedBox(height: 10),
+              field(_rxDoctor, "Doctor's name *", 100, (String v) => _cart.rxDoctorName = v),
+              recent(_recentDoctors, ((String, String) d) {
+                _rxDoctor.text = d.$1;
+                _rxReg.text = d.$2;
+                _cart.update(() {
+                  _cart.rxDoctorName = d.$1;
+                  _cart.rxDoctorRegNo = d.$2;
+                });
+              }),
+              const SizedBox(height: 10),
+              field(_rxReg, "Doctor's registration no. *", 50, (String v) => _cart.rxDoctorRegNo = v,
+                  caps: TextCapitalization.characters),
+              const SizedBox(height: 10),
+              field(_rxNo, 'Prescription no.', 50, (String v) => _cart.rxNumber = v,
+                  caps: TextCapitalization.characters),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _customerSection() {
@@ -1271,6 +1370,7 @@ class _CartItemCardState extends State<_CartItemCard> {
                     const SizedBox(height: 2),
                     Text(
                       <String>[
+                        if (item.schedule != null) 'Rx ${item.schedule}',
                         if (item.unit.isNotEmpty) item.unit,
                         if (rate != null) 'GST ${Inr.percent(rate)}',
                         if (_discountLabel(item) case final String off) '$off off',

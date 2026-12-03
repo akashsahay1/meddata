@@ -10,7 +10,7 @@ void main() {
   final DateTime today = DateTime(2026, 10, 5);
 
   SaleBatch b(String id, String product, DateTime expiry, int qty,
-          {int mrp = 3000, int version = 7, int? gst = 500, int discount = 0}) =>
+          {int mrp = 3000, int version = 7, int? gst = 500, int discount = 0, String? schedule}) =>
       SaleBatch(
         id: id,
         productId: product,
@@ -25,6 +25,7 @@ void main() {
         qty: qty,
         gstRateBp: gst,
         discountBp: discount,
+        schedule: schedule,
       );
 
   final Map<String, List<SaleBatch>> stock = <String, List<SaleBatch>>{
@@ -38,6 +39,7 @@ void main() {
     'none': <SaleBatch>[b('N1', 'none', DateTime(2027, 1, 1), 0)],
     'tabs': <SaleBatch>[b('Z1', 'tabs', DateTime(2028, 1, 1), 100, mrp: 3550, gst: 1200)],
     'tabsfew': <SaleBatch>[b('F1', 'tabsfew', DateTime(2028, 1, 1), 7, mrp: 3550)],
+    'alprax': <SaleBatch>[b('A1', 'alprax', DateTime(2028, 1, 1), 30, schedule: 'H1')],
   };
 
   BillCart cart() => BillCart(
@@ -175,6 +177,41 @@ void main() {
       ],
     }));
     expect(<Object?>[c.items.single.discountBp, c.items.single.discountPaise], <Object?>[0, 1000]);
+  });
+
+  test('a prescription medicine needs the patient and doctor before the bill goes', () async {
+    final BillCart c = cart();
+    await c.addProduct('dolo');
+    expect(c.needsPrescription, isFalse);
+    expect(c.requestBody().keys.where((String k) => k.startsWith('rx_')), isEmpty);
+
+    await c.addProduct('alprax');
+    expect(c.needsPrescription, isTrue);
+    expect(c.problem(), "Fill in the prescription: patient's name, patient's address, doctor's name, doctor's registration number.");
+    c.update(() {
+      c.rxPatientName = ' Sunita Devi ';
+      c.rxPatientAddress = 'Ward 4, Unnao';
+      c.rxDoctorName = 'Dr. R. K. Verma';
+    });
+    expect(c.problem(), "Fill in the prescription: doctor's registration number.");
+    c.update(() => c.rxDoctorRegNo = 'UPMC 45821');
+    expect(c.problem(), isNull);
+    expect(c.requestBody(), allOf(
+      containsPair('rx_patient_name', 'Sunita Devi'),
+      containsPair('rx_doctor_reg_no', 'UPMC 45821'),
+      containsPair('rx_number', null),
+    ));
+
+    // Editing a bill brings its prescription back; a new bill starts empty.
+    await c.loadBill(Bill.fromJson(<String, dynamic>{
+      'id': 'b-rx', 'invoice_no': 'X', 'bill_date': '2026-10-05', 'payment_mode': 'cash', 'total_paise': 100,
+      'prescription': <String, dynamic>{'patient_name': 'Mohan Lal', 'patient_address': 'Station Rd',
+        'doctor_name': 'Dr. A. Khan', 'doctor_reg_no': 'UPMC 1102', 'rx_number': 'OPD-9'},
+      'items': <Object>[]}));
+    expect(<String>[c.rxPatientName, c.rxPatientAddress, c.rxDoctorName, c.rxDoctorRegNo, c.rxNumber],
+        <String>['Mohan Lal', 'Station Rd', 'Dr. A. Khan', 'UPMC 1102', 'OPD-9']);
+    c.reset();
+    expect(c.rxPatientName, '');
   });
 
   test('what blocks a bill', () async {

@@ -38,6 +38,10 @@ class Medicine {
   final String? supplierId;
   final String supplierName;
 
+  /// Prescription schedule of the product: H, H1, X or NRx (sold only
+  /// against a doctor's prescription); null for an ordinary medicine.
+  final String? schedule;
+
   const Medicine({
     required this.id,
     this.productId = '',
@@ -62,6 +66,7 @@ class Medicine {
     this.gstRateBp,
     this.supplierId,
     this.supplierName = '',
+    this.schedule,
   });
 
   /// Pieces a price covers: the strip when the pack size applies, else 1.
@@ -94,6 +99,8 @@ class Medicine {
     String? supplierId,
     String? supplierName,
     bool clearSupplier = false,
+    String? schedule,
+    bool clearSchedule = false,
   }) {
     return Medicine(
       id: id,
@@ -119,6 +126,7 @@ class Medicine {
       gstRateBp: clearGstRate ? null : (gstRateBp ?? this.gstRateBp),
       supplierId: clearSupplier ? null : (supplierId ?? this.supplierId),
       supplierName: clearSupplier ? '' : (supplierName ?? this.supplierName),
+      schedule: clearSchedule ? null : (schedule ?? this.schedule),
     );
   }
 
@@ -147,6 +155,7 @@ class Medicine {
       'gst_rate_bp': gstRateBp,
       'supplier_id': supplierId,
       'supplier_name': supplierName,
+      'schedule': schedule,
     };
   }
 
@@ -181,6 +190,7 @@ class Medicine {
       gstRateBp: (map['gst_rate_bp'] as num?)?.toInt(),
       supplierId: map['supplier_id'] as String?,
       supplierName: (map['supplier_name'] as String?) ?? '',
+      schedule: map['schedule'] as String?,
     );
   }
 }
