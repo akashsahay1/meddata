@@ -137,9 +137,10 @@ class SubscriptionService extends ChangeNotifier {
     return s.products(plans.map((SubscriptionPlan p) => p.productId).toSet());
   }
 
-  /// Opens Google Play's payment sheet for [product]. Returns a message when
+  /// Opens Google Play's payment sheet for [product] ([replacing]: the
+  /// subscription it replaces, for a plan change). Returns a message when
   /// it can't; the result arrives later on [events].
-  Future<String?> buy(StoreProduct product) async {
+  Future<String?> buy(StoreProduct product, {String? replacing}) async {
     final AppStore? s = store;
     if (s == null) return 'Plans are bought in the Android app.';
     final String? userId = userIdProvider?.call();
@@ -147,8 +148,11 @@ class SubscriptionService extends ChangeNotifier {
       return 'Sign out and sign in again, then subscribe.';
     }
     try {
-      final bool opened = await s.buy(product, accountId: accountId(userId));
+      final bool opened = await s.buy(product, accountId: accountId(userId), replacing: replacing);
       return opened ? null : 'Google Play could not start the payment.';
+    } on ReplacedPlanNotHere {
+      return 'Your plan was paid with a different Google account. Sign in to '
+          'Google Play with the Google account you paid with, then change the plan.';
     } catch (e) {
       debugPrint('[Billing] buy failed: $e');
       return 'Google Play could not start the payment.';

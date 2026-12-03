@@ -27,6 +27,7 @@ import 'billing/shop_settings_screen.dart';
 import 'import/import_wizard_screen.dart';
 import 'upgrade_screen.dart';
 import 'about_screen.dart';
+import 'signed_in_devices_screen.dart';
 import '../../core/app_info.dart';
 import '../widgets/adaptive_layout.dart';
 import '../widgets/desktop_kit.dart';
@@ -113,6 +114,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           icon: Icons.lock_outline,
           label: 'Change password',
           onTap: () => _changePassword(context),
+        ),
+        _menuRow(
+          icon: Icons.devices_outlined,
+          label: 'Signed-in devices',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const SignedInDevicesScreen(),
+          )),
         ),
         _menuRow(
           icon: Icons.delete_forever_outlined,

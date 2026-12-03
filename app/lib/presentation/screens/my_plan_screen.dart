@@ -137,6 +137,19 @@ class _MyPlanScreenState extends State<MyPlanScreen> {
           ]),
           const SizedBox(height: 18),
           ..._actions(context, s, viaPlay: viaPlay, lifetime: lifetime),
+          const SizedBox(height: 18),
+          _card(<Widget>[
+            Text('Lost your phone?', style: _heading),
+            const SizedBox(height: 6),
+            Text(
+              'Your plan belongs to your account, not the phone. Sign in on '
+              'any phone or computer and it is still yours. Sign the lost '
+              'phone out from Profile → Signed-in devices.'
+              '${viaPlay ? ' To stop the plan renewing without the phone, open '
+                  'play.google.com → Payments & subscriptions with the same Google account.' : ''}',
+              style: _note.copyWith(color: AppColors.ink),
+            ),
+          ]),
         ],
       ),
     );
@@ -145,19 +158,39 @@ class _MyPlanScreenState extends State<MyPlanScreen> {
   List<Widget> _actions(BuildContext context, SettingsService s,
       {required bool viaPlay, required bool lifetime}) {
     if (viaPlay) {
+      final bool canChange = !lifetime && context.read<SubscriptionService>().canBuy;
       return <Widget>[
-        ElevatedButton.icon(
+        if (canChange) ...<Widget>[
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (BuildContext ctx) => Scaffold(
+                backgroundColor: AppColors.canvas,
+                appBar: AppBar(title: const Text('Change plan')),
+                body: SubscribeView(
+                  changeFrom: s.planProductId,
+                  onUnlocked: () => Navigator.of(ctx).maybePop(),
+                ),
+              ),
+            )),
+            style: _buttonStyle,
+            child: const Text('Change plan'),
+          ),
+          const SizedBox(height: 10),
+        ],
+        OutlinedButton.icon(
           onPressed: () => launchUrl(
             MyPlanScreen.playSubscriptionUrl(s.planProductId),
             mode: LaunchMode.externalApplication,
           ),
           icon: const Icon(Icons.open_in_new, size: 18),
-          label: const Text('Manage in Google Play'),
-          style: _buttonStyle,
+          label: Text(canChange ? 'Cancel in Google Play' : 'Manage in Google Play'),
+          style: _outlineStyle,
         ),
         const SizedBox(height: 8),
         Text(
-          'Cancel, upgrade or downgrade your plan in Google Play.',
+          canChange
+              ? 'Cancelling stops the renewal; the days you paid for stay.'
+              : 'Cancel, upgrade or downgrade your plan in Google Play.',
           textAlign: TextAlign.center,
           style: _note,
         ),
@@ -194,6 +227,11 @@ class _MyPlanScreenState extends State<MyPlanScreen> {
   }
 
   static final ButtonStyle _buttonStyle = ElevatedButton.styleFrom(
+    minimumSize: const Size.fromHeight(48),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+  );
+
+  static final ButtonStyle _outlineStyle = OutlinedButton.styleFrom(
     minimumSize: const Size.fromHeight(48),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
   );

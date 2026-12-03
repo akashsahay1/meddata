@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/platform.dart';
+
 /// Thin client for the Laravel backend. Every call is best-effort: the app
 /// stays fully functional offline, so callers must handle null/failure.
 class ApiClient {
@@ -182,6 +184,8 @@ class ApiClient {
         'password': password,
         if (phone != null && phone.isNotEmpty) 'phone': phone,
         'device_id': ?deviceId,
+        // Names the device in Profile → Signed-in devices.
+        'platform': AppPlatform.name,
       });
 
   Future<({int status, Map<String, dynamic>? body})> login({
@@ -193,6 +197,8 @@ class ApiClient {
         'email': email,
         'password': password,
         'device_id': ?deviceId,
+        // Names the device in Profile → Signed-in devices.
+        'platform': AppPlatform.name,
       });
 
   Future<void> logout(String token) => _post('/auth/logout', <String, dynamic>{},

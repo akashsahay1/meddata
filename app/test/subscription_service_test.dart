@@ -16,6 +16,12 @@ class FakeStore implements AppStore {
       StreamController<List<StorePurchase>>.broadcast();
   final List<StorePurchase> completed = <StorePurchase>[];
   final List<(String, String)> bought = <(String, String)>[];
+
+  /// The plan each buy replaced (null = a new plan).
+  final List<String?> replaced = <String?>[];
+
+  /// Play has no purchase of the plan being replaced on this phone.
+  bool replacedMissing = false;
   bool available = true;
   int restores = 0;
   Map<String, StoreProduct> catalog = <String, StoreProduct>{
@@ -37,8 +43,10 @@ class FakeStore implements AppStore {
       };
 
   @override
-  Future<bool> buy(StoreProduct product, {required String accountId}) async {
+  Future<bool> buy(StoreProduct product, {required String accountId, String? replacing}) async {
+    if (replacing != null && replacedMissing) throw const ReplacedPlanNotHere();
     bought.add((product.id, accountId));
+    replaced.add(replacing);
     return true;
   }
 
@@ -107,6 +115,19 @@ void main() {
     expect(store.bought, <(String, String)>[
       ('premium_monthly', SubscriptionService.accountId('42')),
     ]);
+  });
+
+  test('changing plan tells Google Play which plan it replaces', () async {
+    final SubscriptionService sub = await service(200);
+    store.catalog['premium_yearly'] = const StoreProduct(id: 'premium_yearly', price: '₹999.00');
+    expect(await sub.buy(store.catalog['premium_yearly']!, replacing: 'premium_monthly'), isNull);
+    expect(store.replaced, <String?>['premium_monthly']);
+
+    // Bought with another Google account (or another phone's Play): say how.
+    store.replacedMissing = true;
+    expect(await sub.buy(store.catalog['premium_yearly']!, replacing: 'premium_monthly'),
+        contains('Google account you paid with'));
+    expect(store.bought, hasLength(1));
   });
 
   test('a purchase the server confirms unlocks Pro, then is completed',

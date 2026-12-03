@@ -22,21 +22,26 @@ import 'razorpay_subscribe_view.dart';
 /// Windows / Mac: Razorpay with coupons (RazorpaySubscribeView).
 class SubscribeView extends StatelessWidget {
   final VoidCallback? onUnlocked;
-  const SubscribeView({super.key, this.onUnlocked});
+
+  /// The Play subscription being changed (My plan → Change plan): it isn't
+  /// offered, and the new one replaces it in Google Play.
+  final String? changeFrom;
+  const SubscribeView({super.key, this.onUnlocked, this.changeFrom});
 
   @override
   Widget build(BuildContext context) {
     // Google Play where the app can buy through it (Android); Razorpay in
     // the Windows and Mac apps, with coupons.
     return context.read<SubscriptionService>().canBuy
-        ? _PlaySubscribeView(onUnlocked: onUnlocked)
+        ? _PlaySubscribeView(onUnlocked: onUnlocked, changeFrom: changeFrom)
         : RazorpaySubscribeView(onUnlocked: onUnlocked);
   }
 }
 
 class _PlaySubscribeView extends StatefulWidget {
   final VoidCallback? onUnlocked;
-  const _PlaySubscribeView({this.onUnlocked});
+  final String? changeFrom;
+  const _PlaySubscribeView({this.onUnlocked, this.changeFrom});
 
   @override
   State<_PlaySubscribeView> createState() => _SubscribeViewState();
@@ -84,7 +89,8 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
       products = await sub.storeProducts(plans);
       // Only what Google Play actually sells can be bought.
       plans = plans
-          .where((SubscriptionPlan p) => products.containsKey(p.productId))
+          .where((SubscriptionPlan p) =>
+              products.containsKey(p.productId) && p.productId != widget.changeFrom)
           .toList();
     }
     if (!mounted) return;
@@ -111,7 +117,10 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
         _selected == null ? null : _products[_selected!.productId];
     if (product == null) return;
     setState(() => _busy = true);
-    final String? error = await _sub.buy(product);
+    // A one-time plan (lifetime) can't replace a subscription in Play; the
+    // server stops the old renewal once it is bought.
+    final String? error = await _sub.buy(product,
+        replacing: _selected!.period == 'lifetime' ? null : widget.changeFrom);
     if (!mounted) return;
     // The result comes later, as a BillingEvent.
     setState(() => _busy = false);
@@ -262,7 +271,7 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
         const BrandMark(size: 44),
         const SizedBox(height: 16),
         Text(
-          'Unlock Medikabiz Pro',
+          widget.changeFrom == null ? 'Unlock Medikabiz Pro' : 'Change your plan',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 26,
@@ -273,7 +282,10 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
         ),
         const SizedBox(height: 8),
         Text(
-          trialLine,
+          widget.changeFrom == null
+              ? trialLine
+              : 'Google Play counts the days left on your current plan '
+                  'towards the new one. You are never charged for both.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 14,
@@ -545,7 +557,7 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
           child: _busy ? spinner : const Text("I've subscribed, check now"),
         ),
       ];
-    } else if (settings.isPremium) {
+    } else if (settings.isPremium && widget.changeFrom == null) {
       // Already paid: changing or cancelling the plan happens in Play.
       buttons = <Widget>[
         ElevatedButton(
@@ -562,13 +574,16 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
               ? spinner
               : Text(plan == null
                   ? 'Subscribe'
-                  : 'Subscribe · ${_price(plan, cur)}'),
+                  : '${widget.changeFrom == null ? 'Subscribe' : 'Switch to ${plan.name}'}'
+                      ' · ${_price(plan, cur)}'),
         ),
-        const SizedBox(height: 4),
-        TextButton(
-          onPressed: _busy ? null : _restore,
-          child: const Text('Restore purchase'),
-        ),
+        if (widget.changeFrom == null) ...<Widget>[
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: _busy ? null : _restore,
+            child: const Text('Restore purchase'),
+          ),
+        ],
       ];
     }
     return Container(

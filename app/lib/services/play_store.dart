@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 /// A plan for sale in the store, with the store's own formatted price
@@ -38,6 +39,12 @@ class StorePurchase {
   final PurchaseDetails? raw;
 }
 
+/// Changing plan, but Google Play has no purchase of the current plan for
+/// the Google account on this phone (it was paid with another account).
+class ReplacedPlanNotHere implements Exception {
+  const ReplacedPlanNotHere();
+}
+
 /// What the app needs from an app store. [PlayStore] is Google Play; tests
 /// use a fake.
 abstract class AppStore {
@@ -47,8 +54,10 @@ abstract class AppStore {
   Future<Map<String, StoreProduct>> products(Set<String> ids);
 
   /// Opens the store's payment sheet. [accountId] ties the purchase to the
-  /// signed-in Medikabiz account (Play's obfuscatedAccountId).
-  Future<bool> buy(StoreProduct product, {required String accountId});
+  /// signed-in Medikabiz account (Play's obfuscatedAccountId). [replacing]
+  /// is the subscription this one replaces (a plan change: Play ends the
+  /// old one and credits its unused days), or null for a new plan.
+  Future<bool> buy(StoreProduct product, {required String accountId, String? replacing});
   Future<void> restore();
   Future<void> complete(StorePurchase purchase);
 }
@@ -85,13 +94,27 @@ class PlayStore implements AppStore {
   }
 
   @override
-  Future<bool> buy(StoreProduct product, {required String accountId}) =>
-      _iap.buyNonConsumable(
-        purchaseParam: PurchaseParam(
-          productDetails: product.details!,
-          applicationUserName: accountId,
-        ),
-      );
+  Future<bool> buy(StoreProduct product, {required String accountId, String? replacing}) async {
+    ChangeSubscriptionParam? change;
+    if (replacing != null) {
+      final QueryPurchaseDetailsResponse past = await _iap
+          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
+          .queryPastPurchases();
+      final GooglePlayPurchaseDetails? old = past.pastPurchases
+          .where((GooglePlayPurchaseDetails p) => p.productID == replacing)
+          .firstOrNull;
+      if (old == null) throw const ReplacedPlanNotHere();
+      change = ChangeSubscriptionParam(
+          oldPurchaseDetails: old, replacementMode: ReplacementMode.withTimeProration);
+    }
+    return _iap.buyNonConsumable(
+      purchaseParam: GooglePlayPurchaseParam(
+        productDetails: product.details!,
+        applicationUserName: accountId,
+        changeSubscriptionParam: change,
+      ),
+    );
+  }
 
   @override
   Future<void> restore() => _iap.restorePurchases();

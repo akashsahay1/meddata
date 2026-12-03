@@ -3,10 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medikabiz/data/models/subscription_plan.dart';
 import 'package:medikabiz/presentation/screens/my_plan_screen.dart';
 import 'package:medikabiz/presentation/screens/upgrade_screen.dart';
+import 'package:medikabiz/services/api_client.dart';
+import 'package:medikabiz/services/play_store.dart';
 import 'package:medikabiz/services/settings_service.dart';
 import 'package:medikabiz/services/subscription_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../subscription_service_test.dart' show FakeStore;
 
 class _Sub extends SubscriptionService {
   _Sub(SettingsService s) : super(s, 'dev');
@@ -21,6 +25,17 @@ class _Sub extends SubscriptionService {
       ];
 }
 
+/// The Android app with Google Play (a fake store selling both plans).
+class _PlaySub extends SubscriptionService {
+  _PlaySub(this.s, FakeStore fake) : super(s, 'phone-1', ApiClient(), fake) {
+    userIdProvider = () => '42';
+  }
+  final SettingsService s;
+
+  @override
+  Future<List<SubscriptionPlan>> fetchPlans() => _Sub(s).fetchPlans();
+}
+
 Future<SettingsService> _settings(Map<String, dynamic> entitlement) async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
   final SettingsService s = SettingsService();
@@ -29,13 +44,13 @@ Future<SettingsService> _settings(Map<String, dynamic> entitlement) async {
   return s;
 }
 
-Future<void> _pump(WidgetTester tester, SettingsService s, Widget home) async {
+Future<void> _pump(WidgetTester tester, SettingsService s, Widget home, {SubscriptionService? sub}) async {
   await tester.binding.setSurfaceSize(const Size(420, 1200));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(MultiProvider(
     providers: <ChangeNotifierProvider<ChangeNotifier>>[
       ChangeNotifierProvider<SettingsService>.value(value: s),
-      ChangeNotifierProvider<SubscriptionService>.value(value: _Sub(s)),
+      ChangeNotifierProvider<SubscriptionService>.value(value: sub ?? _Sub(s)),
     ],
     child: MaterialApp(home: home),
   ));
@@ -125,5 +140,28 @@ void main() {
 
     expect(find.textContaining('Windows or Mac app. Renew'), findsOneWidget);
     expect(find.text('Renew or change plan'), findsNothing);
+  });
+
+  testWidgets('on the phone: switch Monthly to Yearly through Play; a lost phone is explained',
+      (WidgetTester tester) async {
+    final SettingsService s = await _settings(<String, dynamic>{
+      'premium': true, 'source': 'google_play',
+      'product_id': 'premium_monthly', 'expiry_time': inForty,
+    });
+    final FakeStore store = FakeStore()
+      ..catalog['premium_yearly'] = const StoreProduct(id: 'premium_yearly', price: '₹999.00');
+    await _pump(tester, s, const MyPlanScreen(desktop: false), sub: _PlaySub(s, store));
+
+    expect(find.textContaining('Lost your phone?'), findsOneWidget);
+    expect(find.textContaining('Signed-in devices'), findsOneWidget);
+    expect(find.text('Cancel in Google Play'), findsOneWidget);
+
+    await tester.tap(find.text('Change plan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monthly Plan'), findsNothing, reason: 'the plan you are on is not offered again');
+    await tester.tap(find.text('Switch to Yearly Plan · ₹999.00'));
+    await tester.pumpAndSettle();
+    expect(store.bought.single.$1, 'premium_yearly');
+    expect(store.replaced.single, 'premium_monthly');
   });
 }
