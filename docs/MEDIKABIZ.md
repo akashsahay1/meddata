@@ -448,6 +448,15 @@ cd app && flutter test test/integration/
 - [ ] Play Console: create the app, products, store listing, Data safety, content rating, app access (reviewer account with a plan) — see `docs/PLAY_STORE_RELEASE.md`
 - [ ] Internal testing track: buy, restore, cancel and refund with a licence tester on a real phone
 
+### Owner feedback, 3 Dec 2026
+- [x] Required fields: the `*` is red (`FieldLabel` in `ui_kit.dart`) and read out as "required"; a party's name is marked required
+- [ ] About screen (Profile → About)
+- [ ] Bill line discount in % or ₹
+- [ ] Supplier (party) on each stock entry
+- [ ] Schedule H / H1 / X / NRx medicines: prescription details on the bill, Prescription register with export
+- [ ] Plans: Monthly/Yearly switch, change/cancel, lost device (signed-in devices, admin cancels a Play renewal)
+- [ ] Coupons on Windows/Mac: end-to-end check from the admin panel
+
 ### Remaining from original task list
 
 - [ ] Verify notification reliability under battery optimization (real OEM device test)

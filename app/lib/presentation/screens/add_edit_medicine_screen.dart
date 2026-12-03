@@ -866,7 +866,7 @@ builder: (_) =>
   Widget _fieldLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7, left: 2),
-      child: Text(
+      child: FieldLabel(
         text,
         style: TextStyle(
           fontSize: 12,

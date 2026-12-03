@@ -775,7 +775,7 @@ class _ImportWizardScreenState extends State<ImportWizardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
+        FieldLabel(
           f.required ? '${f.label} *' : f.label,
           style: TextStyle(
             fontSize: 14,

@@ -61,3 +61,12 @@ Future<void> tapChip(WidgetTester tester, String label) async {
 Finder byTooltip(String message) => find.byWidgetPredicate(
     (Widget w) => w is Tooltip && w.message == message,
     description: 'Tooltip "$message"');
+
+/// The colour of the " *" in the label [name] + " *".
+Color? starColor(WidgetTester tester, String name) {
+  final Text label = tester.widget<Text>(find.text('$name *'));
+  final TextSpan star =
+      (label.textSpan! as TextSpan).children!.single as TextSpan;
+  expect(star.text, ' *');
+  return star.style!.color;
+}

@@ -1995,7 +1995,7 @@ class _LineEditorState extends State<_LineEditor> {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 6, left: 2),
-    child: Text(
+    child: FieldLabel(
       text,
       style: TextStyle(
         fontSize: 12,

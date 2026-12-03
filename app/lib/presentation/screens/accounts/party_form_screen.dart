@@ -10,6 +10,7 @@ import '../../../services/accounting_api.dart';
 import '../../../services/auth_service.dart';
 import '../../../theme/app_theme.dart';
 import '../billing/billing_widgets.dart';
+import '../../widgets/ui_kit.dart' show FieldLabel;
 import 'accounts_widgets.dart';
 
 /// Add or edit a customer / supplier. Pops with the saved [Party].
@@ -202,7 +203,7 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
               maxLength: 100,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                labelText: 'Name',
+                label: FieldLabel('Name *', style: TextStyle()),
                 counterText: '',
               ),
               validator: (String? v) =>

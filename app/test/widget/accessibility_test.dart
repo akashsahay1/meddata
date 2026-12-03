@@ -628,7 +628,7 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await open(tester, 'Import: columns');
       expect(
-          find.bySemanticsLabel('Medicine name *\ne.g. Paracetamol 500\nA · Item Name'),
+          find.bySemanticsLabel('Medicine name, required\ne.g. Paracetamol 500\nA · Item Name'),
           findsOneWidget);
       expect(find.bySemanticsLabel('Category\nNot in file'), findsOneWidget);
       expect(find.bySemanticsLabel('Unit for rows that have none\nTablets'),

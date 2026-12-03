@@ -542,6 +542,27 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
+/// A field label. A trailing " *" marks the field required: the star is
+/// drawn red and read out as "required".
+class FieldLabel extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  const FieldLabel(this.text, {super.key, required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!text.endsWith(' *')) return Text(text, style: style);
+    final String name = text.substring(0, text.length - 2);
+    return Text.rich(
+      TextSpan(text: name, children: <InlineSpan>[
+        TextSpan(text: ' *', style: TextStyle(color: AppColors.statusRedInk)),
+      ]),
+      style: style,
+      semanticsLabel: '$name, required',
+    );
+  }
+}
+
 /// A muted 12px label above a themed text field.
 class LabeledField extends StatelessWidget {
   final String label;
@@ -577,7 +598,7 @@ class LabeledField extends StatelessWidget {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 7, left: 2),
-          child: Text(
+          child: FieldLabel(
             label,
             style: TextStyle(
               fontSize: 12,

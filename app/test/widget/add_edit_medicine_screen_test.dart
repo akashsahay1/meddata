@@ -6,6 +6,7 @@ import 'package:medikabiz/domain/product_stock.dart';
 import 'package:medikabiz/presentation/screens/add_edit_medicine_screen.dart';
 
 import '../support/finders.dart';
+import 'package:medikabiz/theme/app_theme.dart';
 import '../support/test_app.dart';
 
 void main() {
@@ -304,6 +305,10 @@ void main() {
       final TestApp app = await start(tester);
       await app.open(tester, AddEditMedicineScreen(api: app.backend.api));
       expect(find.text('Quantity *'), findsOneWidget);
+      // Required fields carry a red star.
+      for (final String name in <String>['Medicine name', 'Quantity', 'Expiry date']) {
+        expect(starColor(tester, name), AppColors.statusRedInk, reason: name);
+      }
       expect(find.text('Tablets per strip'), findsOneWidget,
           reason: 'the default unit counts pieces');
 

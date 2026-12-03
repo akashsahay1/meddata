@@ -3,7 +3,7 @@
 // against a fake accounting server.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../support/finders.dart' show byTooltip;
+import '../support/finders.dart' show byTooltip, starColor;
 import 'package:medikabiz/data/models/bill.dart';
 import 'package:medikabiz/data/models/medicine.dart';
 import 'package:medikabiz/data/repositories/billing_repository.dart';
@@ -23,6 +23,7 @@ import 'package:medikabiz/services/invoice_scan_service.dart';
 
 import '../support/accounting_fake.dart';
 import '../support/test_app.dart' show loadAppFont, usePhoneScreen;
+import 'package:medikabiz/theme/app_theme.dart';
 
 Bill _bill({String payment = 'cash', String? partyId}) => Bill.fromJson(<String, dynamic>{
       'id': 'b-1',
@@ -83,9 +84,11 @@ void main() {
       (WidgetTester tester) async {
     final AccountsApp app = await start(tester);
     await app.open(tester, PartyFormScreen(api: app.server.api));
+    // A party needs a name: its label has the red required star.
+    expect(starColor(tester, 'Name'), AppColors.statusRedInk);
 
     await tester.tap(find.text('Supplier'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Bengaluru Pharma');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name *'), 'Bengaluru Pharma');
     await tester.enterText(find.widgetWithText(TextFormField, 'GSTIN (optional)'), '29aabcu9603r1zx');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

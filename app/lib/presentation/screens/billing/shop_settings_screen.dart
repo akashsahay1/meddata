@@ -8,6 +8,7 @@ import '../../../domain/gst.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/billing_api.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/ui_kit.dart' show FieldLabel;
 import 'billing_widgets.dart';
 
 /// The shop's details printed on its invoices: names, GSTIN and state,
@@ -187,7 +188,9 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
               TextFormField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Shop name *'),
+                decoration: const InputDecoration(
+                  label: FieldLabel('Shop name *', style: TextStyle()),
+                ),
                 validator: (String? v) => (v ?? '').trim().isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: 12),
