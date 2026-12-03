@@ -206,6 +206,30 @@ class BillingApiTest extends TestCase
             ->assertJsonPath('shop.fssai_no', null);
     }
 
+    public function test_a_discount_in_rupees_comes_off_the_line_and_cannot_exceed_it(): void
+    {
+        $token = $this->token();
+        $this->shop($token);
+        $syrup = $this->stock($token, ['name' => 'Cough Syrup', 'unit' => 'Bottles', 'pack_size' => 1, 'gst_rate_bp' => 1200],
+            ['mrp_paise' => 11250]);
+
+        // Rs 20 off three bottles at 112.50: same maths as the shared vector.
+        $item = $this->bill($token, [$this->line($syrup, 3, ['discount_paise' => 2000])])
+            ->assertCreated()->json('bill.items.0');
+        $this->assertSame([0, 2000, 28348, 1701, 1701, 31750, 9449],
+            [$item['discount_bp'], $item['discount_paise'], $item['taxable_paise'], $item['cgst_paise'],
+                $item['sgst_paise'], $item['total_paise'], $item['rate_paise']]);
+
+        // More off than the line costs: refused, nothing sold.
+        $this->bill($token, [$this->line($syrup, 1, ['discount_paise' => 11251])])
+            ->assertStatus(422)->assertJsonPath('error', 'discount_exceeds_amount')
+            ->assertJsonPath('lines.0.amount_paise', 11250);
+        // A line has a % or a rupee discount, not both.
+        $this->bill($token, [$this->line($syrup, 1, ['discount_bp' => 500, 'discount_paise' => 100])])
+            ->assertStatus(422)->assertJsonValidationErrors('lines.0.discount_paise');
+        $this->assertSame(17, (int) Batch::find($syrup['batch'])->qty_units);
+    }
+
     public function test_customer_from_another_state_gets_igst(): void
     {
         $token = $this->token();

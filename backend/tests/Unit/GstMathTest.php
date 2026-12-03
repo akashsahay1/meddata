@@ -34,13 +34,17 @@ class GstMathTest extends TestCase
             'strip of 15, loose tablets' => [3550, 23, 0, 1200, false, [0, 4859, 292, 292, 0, 5443, 3169], 15],
             'strip of 15, 7 tablets inter-state' => [3550, 7, 0, 500, true, [0, 1578, 0, 0, 79, 1657, 3381], 15],
             'strip of 10 with 10% off' => [10550, 25, 1000, 1200, false, [2638, 21193, 1272, 1272, 0, 23737, 8477], 10],
+            // A discount in rupees (last value, paise) instead of a percentage.
+            'Rs 20 off intra 12%' => [11250, 3, 0, 1200, false, [2000, 28348, 1701, 1701, 0, 31750, 9449], 1, 2000],
+            'Rs off more than the line is capped' => [500, 1, 0, 500, true, [500, 0, 0, 0, 0, 0, 0], 1, 800],
+            'strip of 10, Rs 10 off loose tablets' => [10550, 25, 0, 1200, false, [1000, 22657, 1359, 1359, 0, 25375, 9063], 10, 1000],
         ];
     }
 
     #[DataProvider('lines')]
-    public function test_line_maths(int $mrp, int $qty, int $discBp, int $rateBp, bool $inter, array $expected, int $pack = 1): void
+    public function test_line_maths(int $mrp, int $qty, int $discBp, int $rateBp, bool $inter, array $expected, int $pack = 1, ?int $offPaise = null): void
     {
-        $line = GstMath::line($mrp, $qty, $discBp, $rateBp, $inter, $pack);
+        $line = GstMath::line($mrp, $qty, $discBp, $rateBp, $inter, $pack, $offPaise);
 
         $this->assertSame($expected, [
             $line['discount_paise'], $line['taxable_paise'], $line['cgst_paise'],

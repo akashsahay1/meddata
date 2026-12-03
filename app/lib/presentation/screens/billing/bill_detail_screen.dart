@@ -577,7 +577,7 @@ class _BillDetailScreenState extends State<BillDetailScreen> {
                   '${i.qty} × ${Inr.format(i.mrpPaise)}'
                   '${i.pricePack > 1 ? '/${PackSize.packNoun(i.unit ?? '')}' : ''}'
                   '${packs.isEmpty ? '' : ' ($packs)'}'
-                  '${i.discountBp > 0 ? ' · ${Inr.percent(i.discountBp)} off' : ''}'
+                  '${_discountNote(i)}'
                   '${registered ? ' · GST ${Inr.percent(i.gstRateBp)}' : ''}',
                   style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
@@ -687,4 +687,10 @@ class _ActionTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// " · 10% off" or " · ₹20.00 off" after a line's price; empty without one.
+String _discountNote(BillItem i) {
+  final String? d = Inr.discount(i.discountBp, i.discountPaise);
+  return d == null ? '' : ' · $d off';
 }

@@ -32,6 +32,10 @@ class CartItem {
   int qty;
   int discountBp;
 
+  /// A discount in rupees (paise) on the whole item instead of a %; null
+  /// when the discount is a %.
+  int? discountPaise;
+
   /// The batch the user chose to sell from first (null = earliest expiry).
   String? pinnedBatchId;
 }
@@ -179,10 +183,25 @@ class BillCart extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A % discount (replaces a rupee one).
   void setDiscount(CartItem item, int bp) {
     item.discountBp = bp.clamp(0, 10000);
+    item.discountPaise = null;
     notifyListeners();
   }
+
+  /// A discount in rupees on the whole item (replaces a % one).
+  void setRupeesOff(CartItem item, int paise) {
+    item.discountBp = 0;
+    item.discountPaise = paise < 0 ? 0 : paise;
+    notifyListeners();
+  }
+
+  /// The item's price before any discount (all its batches).
+  int grossOf(CartItem item) => allocation(item).takes.fold(
+      0,
+      (int sum, BatchTake t) =>
+          sum + GstMath.roundDiv(t.batch.mrpPaise * t.qty, t.batch.pricePack));
 
   void pinBatch(CartItem item, String? batchId) {
     item.pinnedBatchId = batchId;
@@ -231,24 +250,51 @@ class BillCart extends ChangeNotifier {
 
   List<CartLine> get lines {
     final bool inter = isInterState;
-    return <CartLine>[
-      for (final CartItem item in items)
-        for (final BatchTake take in allocation(item).takes)
-          CartLine(
-            item,
-            take.batch,
-            take.qty,
-            gstRateOf(take.batch),
-            GstMath.line(
-              mrpPaise: take.batch.mrpPaise,
-              qty: take.qty,
-              discountBp: item.discountBp,
-              gstRateBp: gstRateOf(take.batch),
-              interState: inter,
-              packSize: take.batch.pricePack,
-            ),
+    final List<CartLine> out = <CartLine>[];
+    for (final CartItem item in items) {
+      final List<BatchTake> takes = allocation(item).takes;
+      // A rupee discount is shared over the batches by their amount; the
+      // last one takes what is left, so the shares add up exactly.
+      final List<int>? shares = item.discountPaise == null
+          ? null
+          : _share(
+              item.discountPaise!,
+              <int>[
+                for (final BatchTake t in takes)
+                  GstMath.roundDiv(t.batch.mrpPaise * t.qty, t.batch.pricePack),
+              ],
+            );
+      for (int i = 0; i < takes.length; i++) {
+        final BatchTake take = takes[i];
+        out.add(CartLine(
+          item,
+          take.batch,
+          take.qty,
+          gstRateOf(take.batch),
+          GstMath.line(
+            mrpPaise: take.batch.mrpPaise,
+            qty: take.qty,
+            discountBp: item.discountBp,
+            discountPaise: shares?[i],
+            gstRateBp: gstRateOf(take.batch),
+            interState: inter,
+            packSize: take.batch.pricePack,
           ),
+        ));
+      }
+    }
+    return out;
+  }
+
+  /// [total] split in proportion to [weights], the remainder on the last.
+  static List<int> _share(int total, List<int> weights) {
+    final int sum = weights.fold(0, (int a, int b) => a + b);
+    if (weights.isEmpty) return const <int>[];
+    final List<int> out = <int>[
+      for (final int w in weights.take(weights.length - 1))
+        sum == 0 ? 0 : GstMath.roundDiv(total * w, sum),
     ];
+    return out..add(total - out.fold(0, (int a, int b) => a + b));
   }
 
   GstTotals get totals => GstMath.totals(lines.map((CartLine l) => l.gst));
@@ -259,6 +305,13 @@ class BillCart extends ChangeNotifier {
     for (final CartItem i in items) {
       if (!allocation(i).isComplete) {
         return 'Only ${available(i)} ${i.unit} of ${i.name} can be sold.';
+      }
+    }
+    for (final CartItem i in items) {
+      final int gross = grossOf(i);
+      if ((i.discountPaise ?? 0) > gross) {
+        return 'The discount on ${i.name} (${Inr.format(i.discountPaise!)}) '
+            'is more than its price (${Inr.format(gross)}).';
       }
     }
     final String gstin = Gstin.normalize(customerGstin);
@@ -303,6 +356,7 @@ class BillCart extends ChangeNotifier {
             'mrp_paise': l.batch.mrpPaise,
             'batch_version': l.batch.version,
             'discount_bp': l.item.discountBp,
+            if (l.item.discountPaise != null) 'discount_paise': l.gst.discountPaise,
           },
       ],
     };
@@ -375,8 +429,12 @@ class BillCart extends ChangeNotifier {
     }
     for (final BillItem line in bill.items) {
       final CartItem? same = items.where((CartItem c) => c.productId == line.productId).firstOrNull;
+      // A line with money off but no % had its discount in rupees.
+      final int? rupeesOff =
+          line.discountBp == 0 && line.discountPaise > 0 ? line.discountPaise : null;
       if (same != null) {
         same.qty += line.qty;
+        if (rupeesOff != null) same.discountPaise = (same.discountPaise ?? 0) + rupeesOff;
         continue;
       }
       final List<SaleBatch> batches = <SaleBatch>[
@@ -391,7 +449,9 @@ class BillCart extends ChangeNotifier {
         packSize: line.packSize,
         qty: line.qty,
         discountBp: line.discountBp,
-      )..pinnedBatchId = line.batchId);
+      )
+        ..pinnedBatchId = line.batchId
+        ..discountPaise = rupeesOff);
     }
     if (bill.partyId != null) {
       party = Party(id: bill.partyId!, type: PartyType.customer, name: bill.customerName ?? '');

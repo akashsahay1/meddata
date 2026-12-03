@@ -8,7 +8,8 @@
 /// Per line:
 ///   gross    = mrp x qty / packSize (rounded half up; the MRP is per pack
 ///              of [packSize] pieces, qty in pieces - see PackSize)
-///   discount = gross x discount% (rounded half up)
+///   discount = gross x discount% (rounded half up), or a discount in
+///              rupees ([discountPaise]) when given, never more than gross
 ///   amount   = gross - discount            what the customer pays for it
 ///   inter-state: taxable = amount x 100 / (100 + rate%), IGST = the rest
 ///   intra-state: CGST = SGST = amount x (rate%/2) / (100 + rate%),
@@ -27,9 +28,12 @@ class GstMath {
     required int gstRateBp,
     required bool interState,
     int packSize = 1,
+    int? discountPaise,
   }) {
     final int gross = roundDiv(mrpPaise * qty, packSize);
-    final int discount = roundDiv(gross * discountBp, 10000);
+    final int discount = discountPaise != null
+        ? discountPaise.clamp(0, gross)
+        : roundDiv(gross * discountBp, 10000);
     final int amount = gross - discount;
     final int taxable;
     int cgst = 0, sgst = 0, igst = 0;

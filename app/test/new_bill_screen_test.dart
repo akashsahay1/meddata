@@ -309,14 +309,31 @@ void main() {
     await tester.enterText(qtyBox, '15');
     await tester.pump();
 
-    // The one-number dialog (discount) closes cleanly too.
+    // The discount dialog: a % of the MRP ...
     await tester.tap(find.text('Discount'));
     await tester.pumpAndSettle();
-    expect(find.text('Discount % on MRP'), findsOneWidget);
+    expect(find.text('Discount'), findsWidgets);
+    expect(find.text('% off MRP'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, '10');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('10%'), findsOneWidget);
     expect(find.textContaining('10% off'), findsOneWidget);
+
+    // ... or rupees off the line, never more than its price.
+    await tester.tap(find.text('10%'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('₹ off'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Price before discount'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '99999');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('More than the price'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '5');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹5.00'), findsOneWidget);
+    expect(find.textContaining('₹5.00 off'), findsOneWidget);
   });
 }

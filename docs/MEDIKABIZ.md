@@ -177,7 +177,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 | POST | `/backup` | Upload backup |
 | GET | `/backup/latest` | Download latest backup |
 | GET | `/bills` | Bills by date range/search/status (`due=1`: money still due), paginated, with range total and balance due |
-| POST | `/bills` | Create bill (201; 200 + `replayed` on retry; 409 price changed; 422 stock/batch, `received_exceeds_total`, `party_required`) |
+| POST | `/bills` | Create bill (201; 200 + `replayed` on retry; 409 price changed; 422 stock/batch, `received_exceeds_total`, `party_required`, `discount_exceeds_amount`). A line's discount is `discount_bp` (%) or `discount_paise` (rupees off), not both |
 | GET | `/bills/{id}` | Bill with items + GST summary (other shop → 404) |
 | PATCH/PUT | `/bills/{id}` | Edit bill in place, same body as create (422 `bill_cancelled`, `has_returns`, `has_payments`, `payments_exceed_total`, stock; 409 price) |
 | POST | `/bills/{id}/cancel` | Cancel bill: stock back, number stays used |
@@ -451,7 +451,7 @@ cd app && flutter test test/integration/
 ### Owner feedback, 3 Dec 2026
 - [x] Required fields: the `*` is red (`FieldLabel` in `ui_kit.dart`) and read out as "required"; a party's name is marked required
 - [x] About screen (Profile → Support → About Medikabiz): version, WhatsApp/call/email/website, address, policies; contact details pinned to `backend/config/legal.php` by a test. Profile showed "v1.0.0" (hard-coded) — the version now comes from `AppInfo`, pinned to `pubspec.yaml`
-- [ ] Bill line discount in % or ₹
+- [x] Bill line discount in % or ₹: the Discount dialog has "% off MRP" / "₹ off"; rupees off a medicine are shared over its batches by amount (last takes the rest); never more than the price (app blocks, server 422 `discount_exceeds_amount`); a part return gives back its share of the rupees; bill detail, A4/80 mm and credit notes print "₹20.00" or "10%". Same maths in `gst.dart`/`GstMath.php` with shared vectors
 - [ ] Supplier (party) on each stock entry
 - [ ] Schedule H / H1 / X / NRx medicines: prescription details on the bill, Prescription register with export
 - [ ] Plans: Monthly/Yearly switch, change/cancel, lost device (signed-in devices, admin cancels a Play renewal)
@@ -494,6 +494,7 @@ cd app && flutter test test/integration/
 | Party balance sign | + = party owes the shop (to collect), − = shop owes the party (to pay) — **confirm** |
 | Purchases add stock on the server | A purchase entry creates the batches/movements server-side; devices pull them (never counted twice) |
 | Bill refusal | Any edit to a batch since the device loaded it refuses the bill (409), even if the price is unchanged |
+| Rupee discounts | A line with `discount_bp = 0` and `discount_paise > 0` had its discount in rupees (no new column); quantity changes keep the rupees as typed |
 | Schema changes | Real shops are live (Dec 2026): new additive migrations on the server, an `_onUpgrade` step on the app (bump `_dbVersion`); never `migrate:fresh` or edit a past migration |
 | Master catalog | Shop's new medicines auto-added without moderation (max 200/shop/day) |
 | AI invoice | Server-side processing, not on-device |

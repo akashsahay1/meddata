@@ -83,7 +83,7 @@ class ReturnService
                 $calc = $qty === $item->qty_units - $returned[$itemId]['qty']
                     ? GstMath::remainder($this->billItemCalc($item), $returned[$itemId]['calcs'])
                     : GstMath::line((int) $item->mrp_paise, $qty, (int) $item->discount_bp, (int) $item->gst_rate_bp, (bool) $bill->is_inter_state,
-                        PackSize::pricePack($item->unit, (int) $item->pack_size));
+                        PackSize::pricePack($item->unit, (int) $item->pack_size), $this->rupeesOffFor($item, $qty));
                 $calcs[] = $calc;
                 $rows[] = [
                     'line_no' => count($rows) + 1,
@@ -405,5 +405,18 @@ class ReturnService
     private function amounts(array $calc): array
     {
         return array_intersect_key($calc, array_flip(['discount_paise', 'taxable_paise', 'cgst_paise', 'sgst_paise', 'igst_paise', 'total_paise']));
+    }
+
+    /**
+     * The share of a rupee discount (a line with no % but money off) that goes
+     * with $qty of the line's units; null for a % discount.
+     */
+    private function rupeesOffFor(BillItem $item, int $qty): ?int
+    {
+        if ((int) $item->discount_bp > 0 || (int) $item->discount_paise === 0) {
+            return null;
+        }
+
+        return GstMath::roundDiv((int) $item->discount_paise * $qty, max(1, (int) $item->qty_units));
     }
 }

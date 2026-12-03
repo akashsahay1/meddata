@@ -348,7 +348,7 @@ class InvoicePdf {
               _cell(_exp(i.expiryDate)),
               _cell('${i.qty}', right: true),
               _cell(_amt(i.mrpPaise), right: true),
-              _cell(i.discountBp > 0 ? Inr.percent(i.discountBp) : '-', right: true),
+              _cell(Inr.discount(i.discountBp, i.discountPaise) ?? '-', right: true),
               if (gst) _cell(_amt(i.ratePaise), right: true),
               if (gst) _cell(Inr.percent(i.gstRateBp), right: true),
               if (gst) _cell(_amt(i.taxablePaise), right: true),
@@ -565,7 +565,7 @@ class InvoicePdf {
                       'Exp ${_exp(i.expiryDate)}',
                       'MRP ${_amt(i.mrpPaise)}'
                           '${i.pricePack > 1 ? '/${PackSize.packNoun(i.unit ?? '')}' : ''}',
-                      if (i.discountBp > 0) 'Disc ${Inr.percent(i.discountBp)}',
+                      if (Inr.discount(i.discountBp, i.discountPaise) case final String d) 'Disc $d',
                       if (_registered(bill)) 'GST ${Inr.percent(i.gstRateBp)}',
                       if (_registered(bill) && i.hsn != null) 'HSN ${i.hsn}',
                     ].join(' · '),

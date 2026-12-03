@@ -37,4 +37,10 @@ void main() {
     expect(Inr.parsePercent('101'), isNull);
     expect(Inr.parsePercent('abc'), isNull);
   });
+
+  test('a line discount reads as a % or as rupees off', () {
+    expect(Inr.discount(1000, 3375), '10%');
+    expect(Inr.discount(0, 2000), '₹20.00');
+    expect(Inr.discount(0, 0), isNull);
+  });
 }

@@ -330,12 +330,18 @@ class BillingService
 
         $items = [];
         $calcs = [];
+        $tooMuchOff = [];
         foreach ($lines as $i => $line) {
             $batch = $batches[$line['batch_id']];
             $product = $products[$batch->product_id];
             $gstRate = (int) ($product->gst_rate_bp ?? $shop->default_gst_rate_bp);
             $discountBp = (int) ($line['discount_bp'] ?? 0);
-            $calc = GstMath::line((int) $batch->mrp_paise, (int) $line['qty_units'], $discountBp, $gstRate, $interState, $product->pricePack());
+            $discountPaise = isset($line['discount_paise']) ? (int) $line['discount_paise'] : null;
+            $calc = GstMath::line((int) $batch->mrp_paise, (int) $line['qty_units'], $discountBp, $gstRate, $interState,
+                $product->pricePack(), $discountPaise);
+            if ($discountPaise !== null && $discountPaise > $calc['gross_paise']) {
+                $tooMuchOff[] = $this->lineRef($i, $line, $batch, $product) + ['amount_paise' => $calc['gross_paise']];
+            }
             $items[] = [
                 'line_no' => $i + 1,
                 'product_id' => $product->id,
@@ -352,6 +358,13 @@ class BillingService
                 'gst_rate_bp' => $gstRate,
             ] + array_diff_key($calc, ['gross_paise' => true]);
             $calcs[] = $calc;
+        }
+        if ($tooMuchOff) {
+            throw new BillRefused(422, [
+                'message' => 'A discount is more than the price of its line.',
+                'error' => 'discount_exceeds_amount',
+                'lines' => $tooMuchOff,
+            ]);
         }
         $totals = GstMath::totals($calcs);
         $customer = [

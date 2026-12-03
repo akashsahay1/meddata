@@ -251,7 +251,7 @@ class AccountingPdf {
                 _cell(n.items[i].batchNo ?? '-'),
                 _cell('${n.items[i].qty}', right: true),
                 _cell(_amt(n.items[i].ratePaise), right: true),
-                _cell(n.items[i].discountBp > 0 ? Inr.percent(n.items[i].discountBp) : '-', right: true),
+                _cell(Inr.discount(n.items[i].discountBp, n.items[i].discountPaise) ?? '-', right: true),
                 if (gst) _cell(Inr.percent(n.items[i].gstRateBp), right: true),
                 if (gst) _cell(_amt(n.items[i].taxablePaise), right: true),
                 _cell(_amt(n.items[i].totalPaise), right: true, bold: true),

@@ -82,6 +82,25 @@ class ReturnApiTest extends TestCase
         $this->assertSame(2, (int) DB::table('document_series')->where('fy', '26-27')->value('last_seq'));
     }
 
+    public function test_a_rupee_discount_is_returned_in_proportion_and_adds_up(): void
+    {
+        $token = $this->token();
+        $this->shop($token);
+        $syrup = $this->stock($token, ['name' => 'Cough Syrup', 'unit' => 'Bottles'], ['mrp_paise' => 11250]);
+        $bill = $this->bill($token, [$this->line($syrup, 3, ['discount_paise' => 2000])])->assertCreated()->json('bill');
+        $item = $bill['items'][0];
+
+        // One bottle of three takes a third of the Rs 20 off (6.67).
+        $one = $this->saleReturn($token, $bill['id'], [['bill_item_id' => $item['id'], 'qty_units' => 1]])
+            ->assertCreated()->json('sale_return.items.0');
+        $this->assertSame([0, 667, 10583], [$one['discount_bp'], $one['discount_paise'], $one['total_paise']]);
+
+        // The rest takes what is left, so the returns add up to the bill line.
+        $rest = $this->saleReturn($token, $bill['id'], [['bill_item_id' => $item['id'], 'qty_units' => 2]])
+            ->assertCreated()->json('sale_return.items.0');
+        $this->assertSame([2000, 31750], [$one['discount_paise'] + $rest['discount_paise'], $one['total_paise'] + $rest['total_paise']]);
+    }
+
     public function test_sale_return_rules_retries_and_isolation(): void
     {
         $alice = $this->token();

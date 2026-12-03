@@ -27,6 +27,10 @@ void main() {
       'strip of 15, loose tablets': (<Object>[3550, 23, 0, 1200, false, 15], <int>[0, 4859, 292, 292, 0, 5443, 3169]),
       'strip of 15, 7 tablets inter-state': (<Object>[3550, 7, 0, 500, true, 15], <int>[0, 1578, 0, 0, 79, 1657, 3381]),
       'strip of 10 with 10% off': (<Object>[10550, 25, 1000, 1200, false, 10], <int>[2638, 21193, 1272, 1272, 0, 23737, 8477]),
+      // A discount in rupees (7th value, paise) instead of a percentage.
+      'Rs 20 off intra 12%': (<Object>[11250, 3, 0, 1200, false, 1, 2000], <int>[2000, 28348, 1701, 1701, 0, 31750, 9449]),
+      'Rs off more than the line is capped': (<Object>[500, 1, 0, 500, true, 1, 800], <int>[500, 0, 0, 0, 0, 0, 0]),
+      'strip of 10, Rs 10 off loose tablets': (<Object>[10550, 25, 0, 1200, false, 10, 1000], <int>[1000, 22657, 1359, 1359, 0, 25375, 9063]),
     };
 
     vectors.forEach((String name, (List<Object>, List<int>) v) {
@@ -39,6 +43,7 @@ void main() {
           gstRateBp: i[3] as int,
           interState: i[4] as bool,
           packSize: i.length > 5 ? i[5] as int : 1,
+          discountPaise: i.length > 6 ? i[6] as int : null,
         );
         expect(<int>[
           l.discountPaise, l.taxablePaise, l.cgstPaise, l.sgstPaise,

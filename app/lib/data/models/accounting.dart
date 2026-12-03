@@ -567,6 +567,7 @@ class ReturnNoteItem {
     required this.qty,
     required this.ratePaise,
     required this.discountBp,
+    this.discountPaise = 0,
     required this.gstRateBp,
     required this.taxablePaise,
     required this.taxPaise,
@@ -581,6 +582,7 @@ class ReturnNoteItem {
         qty: _int(j['qty']),
         ratePaise: _int(j['rate_paise']),
         discountBp: _int(j['discount_bp']),
+        discountPaise: _int(j['discount_paise']),
         gstRateBp: _int(j['gst_rate_bp']),
         taxablePaise: _int(j['taxable_paise']),
         taxPaise: _int(j['cgst_paise']) + _int(j['sgst_paise']) + _int(j['igst_paise']),
@@ -596,6 +598,9 @@ class ReturnNoteItem {
   /// Credit notes: MRP (GST included); debit notes: purchase rate (before GST).
   final int ratePaise;
   final int discountBp;
+
+  /// Money off the line (from a % or rupees off).
+  final int discountPaise;
   final int gstRateBp;
   final int taxablePaise;
   final int taxPaise;

@@ -37,7 +37,12 @@ class Inr {
   }
 
   /// "12.5" -> 1250 basis points; null if not a number in 0..100.
-  static int? parsePercent(String text) {
+/// A bill line's discount: "10%" when it was a %, "₹20.00" when it was
+  /// rupees off (no % but money off), null when there was none.
+  static String? discount(int bp, int paise) =>
+      bp > 0 ? percent(bp) : (paise > 0 ? format(paise) : null);
+
+    static int? parsePercent(String text) {
     final String t = text.trim().replaceAll('%', '');
     if (t.isEmpty) return 0;
     final double? v = double.tryParse(t);

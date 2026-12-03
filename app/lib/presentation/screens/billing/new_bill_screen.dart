@@ -741,31 +741,18 @@ builder: (_) => ShopSettingsScreen(api: _api)));
   }
 
   Future<void> _editDiscount(CartItem item) async {
-    final String? v = await _numberDialog(
-      title: 'Discount % on MRP',
-      initial: item.discountBp == 0 ? '' : Inr.percent(item.discountBp).replaceAll('%', ''),
-      decimal: true,
-      validate: (String v) => Inr.parsePercent(v) == null ? 'Enter 0 to 100' : null,
+    final ({bool rupees, int value})? d = await showDialog<({bool rupees, int value})>(
+      context: context,
+      builder: (_) => _DiscountDialog(
+        rupees: item.discountPaise != null,
+        initialBp: item.discountBp,
+        initialPaise: item.discountPaise,
+        pricePaise: _cart.grossOf(item),
+      ),
     );
-    final int? bp = v == null ? null : Inr.parsePercent(v);
-    if (bp != null) _cart.setDiscount(item, bp);
+    if (d == null) return;
+    d.rupees ? _cart.setRupeesOff(item, d.value) : _cart.setDiscount(item, d.value);
   }
-
-  Future<String?> _numberDialog({
-    required String title,
-    required String initial,
-    required bool decimal,
-    required String? Function(String) validate,
-  }) =>
-      showDialog<String>(
-        context: context,
-        builder: (_) => _NumberDialog(
-          title: title,
-          initial: initial,
-          decimal: decimal,
-          validate: validate,
-        ),
-      );
 
   Future<void> _changeBatch(CartItem item) async {
     final DateTime today = _cart.today;
@@ -1286,7 +1273,7 @@ class _CartItemCardState extends State<_CartItemCard> {
                       <String>[
                         if (item.unit.isNotEmpty) item.unit,
                         if (rate != null) 'GST ${Inr.percent(rate)}',
-                        if (item.discountBp > 0) '${Inr.percent(item.discountBp)} off',
+                        if (_discountLabel(item) case final String off) '$off off',
                       ].join(' · '),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
                     ),
@@ -1350,7 +1337,7 @@ class _CartItemCardState extends State<_CartItemCard> {
                   child: TextButton.icon(
                     onPressed: widget.onEditDiscount,
                     icon: const Icon(Icons.percent, size: 16),
-                    label: Text(item.discountBp > 0 ? Inr.percent(item.discountBp) : 'Discount',
+                    label: Text(_discountLabel(item) ?? 'Discount',
                         maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
@@ -1434,25 +1421,37 @@ class _StepButton extends StatelessWidget {
 /// One-number dialog (discount %). A StatefulWidget so its controller is
 /// disposed with the route, after the exit animation: disposing it at pop
 /// left the fading dialog rebuilding its field on a dead controller.
-class _NumberDialog extends StatefulWidget {
-  const _NumberDialog({
-    required this.title,
-    required this.initial,
-    required this.decimal,
-    required this.validate,
+/// "10%" or "₹5.00" for the item's discount; null when there is none.
+String? _discountLabel(CartItem item) => item.discountPaise != null
+    ? (item.discountPaise! > 0 ? Inr.format(item.discountPaise!) : null)
+    : (item.discountBp > 0 ? Inr.percent(item.discountBp) : null);
+
+/// A line's discount: a % of the MRP or rupees off the line (never more
+/// than its price). Pops (rupees, value): value in paise or basis points.
+class _DiscountDialog extends StatefulWidget {
+  const _DiscountDialog({
+    required this.rupees,
+    required this.initialBp,
+    required this.initialPaise,
+    required this.pricePaise,
   });
 
-  final String title;
-  final String initial;
-  final bool decimal;
-  final String? Function(String) validate;
+  final bool rupees;
+  final int initialBp;
+  final int? initialPaise;
+  final int pricePaise;
 
   @override
-  State<_NumberDialog> createState() => _NumberDialogState();
+  State<_DiscountDialog> createState() => _DiscountDialogState();
 }
 
-class _NumberDialogState extends State<_NumberDialog> {
-  late final TextEditingController _ctrl = TextEditingController(text: widget.initial);
+class _DiscountDialogState extends State<_DiscountDialog> {
+  late bool _rupees = widget.rupees;
+  late final TextEditingController _ctrl = TextEditingController(
+    text: widget.rupees
+        ? ((widget.initialPaise ?? 0) == 0 ? '' : Inr.format(widget.initialPaise!, symbol: false).replaceAll(',', ''))
+        : (widget.initialBp == 0 ? '' : Inr.percent(widget.initialBp).replaceAll('%', '')),
+  );
   String? _error;
 
   @override
@@ -1462,27 +1461,61 @@ class _NumberDialogState extends State<_NumberDialog> {
   }
 
   void _done() {
-    final String? e = widget.validate(_ctrl.text.trim());
-    if (e != null) {
-      setState(() => _error = e);
-      return;
+    final String t = _ctrl.text.trim();
+    if (_rupees) {
+      final double? r = t.isEmpty ? 0 : double.tryParse(t);
+      final int? paise = r == null || r < 0 ? null : (r * 100).round();
+      if (paise == null) return setState(() => _error = 'Enter an amount in rupees');
+      if (paise > widget.pricePaise) {
+        return setState(() => _error = 'More than the price (${Inr.format(widget.pricePaise)})');
+      }
+      Navigator.of(context).pop((rupees: true, value: paise));
+    } else {
+      final int? bp = Inr.parsePercent(t);
+      if (bp == null) return setState(() => _error = 'Enter 0 to 100');
+      Navigator.of(context).pop((rupees: false, value: bp));
     }
-    Navigator.of(context).pop(_ctrl.text.trim());
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        controller: _ctrl,
-        autofocus: true,
-        keyboardType: TextInputType.numberWithOptions(decimal: widget.decimal),
-        inputFormatters: <TextInputFormatter>[
-          FilteringTextInputFormatter.allow(RegExp(widget.decimal ? r'[0-9.]' : r'[0-9]')),
+      title: const Text('Discount'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SegmentedButton<bool>(
+            segments: const <ButtonSegment<bool>>[
+              ButtonSegment<bool>(value: false, label: Text('% off MRP')),
+              ButtonSegment<bool>(value: true, label: Text('₹ off')),
+            ],
+            selected: <bool>{_rupees},
+            showSelectedIcon: false,
+            onSelectionChanged: (Set<bool> v) => setState(() {
+              _rupees = v.single;
+              _ctrl.clear();
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _ctrl,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+            ],
+            onSubmitted: (_) => _done(),
+            decoration: InputDecoration(
+              prefixText: _rupees ? '₹ ' : null,
+              suffixText: _rupees ? null : '%',
+              hintText: '0',
+              helperText: _rupees ? 'Price before discount ${Inr.format(widget.pricePaise)}' : null,
+              errorText: _error,
+            ),
+          ),
         ],
-        onSubmitted: (_) => _done(),
-        decoration: InputDecoration(errorText: _error),
       ),
       actions: <Widget>[
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),

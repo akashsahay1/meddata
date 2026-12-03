@@ -135,6 +135,48 @@ void main() {
     ]);
   });
 
+  test('a discount in rupees is split over the batches and adds up exactly', () async {
+    final BillCart c = cart();
+    await c.addProduct('dolo', qty: 5); // D1 3 x 30.00 + D2 2 x 32.00 = 154.00
+    final CartItem item = c.items.single;
+    c.setDiscount(item, 500);
+    c.setRupeesOff(item, 1000);
+    expect(<Object?>[item.discountBp, item.discountPaise], <Object?>[0, 1000],
+        reason: 'a rupee discount replaces the %');
+
+    // Shared by amount: 1000 x 90/154 = 584, the rest (416) on the last batch.
+    expect(c.lines.map((CartLine l) => (l.batch.id, l.gst.discountPaise)), <(String, int)>[('D1', 584), ('D2', 416)]);
+    expect(c.totals.discountPaise, 1000);
+    expect(c.totals.totalPaise, 14400);
+    expect((c.requestBody()['lines']! as List<Map<String, Object?>>).map((Map<String, Object?> l) => (l['discount_bp'], l['discount_paise'])),
+        <(Object?, Object?)>[(0, 584), (0, 416)]);
+    expect(c.problem(), isNull);
+
+    // Fewer strips than the discount is worth: the bill can't go as it is.
+    c.setQty(item, 1);
+    c.setRupeesOff(item, 3500);
+    expect(c.problem(), 'The discount on Dolo 650 (₹35.00) is more than its price (₹30.00).');
+
+    // Back to a %: the rupees are gone.
+    c.setDiscount(item, 1000);
+    expect(<Object?>[item.discountBp, item.discountPaise], <Object?>[1000, null]);
+    expect((c.requestBody()['lines']! as List<Map<String, Object?>>).single.containsKey('discount_paise'), isFalse);
+  });
+
+  test('editing a bill with a rupee discount brings it back in rupees', () async {
+    final BillCart c = cart();
+    await c.loadBill(Bill.fromJson(<String, dynamic>{
+      'id': 'bill-9', 'invoice_no': 'X', 'bill_date': '2026-10-05', 'payment_mode': 'cash', 'total_paise': 14400,
+      'items': <Map<String, dynamic>>[
+        <String, dynamic>{'line_no': 1, 'product_id': 'dolo', 'batch_id': 'D1', 'name': 'Dolo 650', 'unit': 'Strips',
+          'qty_units': 3, 'mrp_paise': 3000, 'discount_bp': 0, 'discount_paise': 584, 'total_paise': 8416},
+        <String, dynamic>{'line_no': 2, 'product_id': 'dolo', 'batch_id': 'D2', 'name': 'Dolo 650', 'unit': 'Strips',
+          'qty_units': 2, 'mrp_paise': 3200, 'discount_bp': 0, 'discount_paise': 416, 'total_paise': 5984},
+      ],
+    }));
+    expect(<Object?>[c.items.single.discountBp, c.items.single.discountPaise], <Object?>[0, 1000]);
+  });
+
   test('what blocks a bill', () async {
     final BillCart c = cart();
     expect(c.problem(), 'Add at least one medicine.');

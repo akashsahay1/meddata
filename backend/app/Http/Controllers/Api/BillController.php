@@ -203,6 +203,8 @@ class BillController extends Controller
             'lines.*.mrp_paise' => ['required', 'integer', 'min:0'],
             'lines.*.batch_version' => ['required', 'integer', 'min:0'],
             'lines.*.discount_bp' => ['nullable', 'integer', 'min:0', 'max:10000'],
+            // A discount in rupees instead of a %: one or the other per line.
+            'lines.*.discount_paise' => ['nullable', 'integer', 'min:0', 'prohibited_unless:lines.*.discount_bp,0,null'],
             // Money taken at the counter; less than the total makes it a credit
             // bill for the rest. Default: all of it (none for credit).
             'received_paise' => ['nullable', 'integer', 'min:0', 'max:100000000000',

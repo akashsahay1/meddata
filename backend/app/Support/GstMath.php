@@ -13,7 +13,8 @@ use DateTimeInterface;
  * Per line:
  *   gross    = mrp x qty / packSize (rounded half up: the MRP is per pack of
  *              packSize pieces and qty is in pieces - see PackSize)
- *   discount = gross x discount% (rounded half up)
+ *   discount = gross x discount% (rounded half up), or a discount in
+ *              rupees ($discountPaise) when given, never more than gross
  *   amount   = gross - discount          what the customer pays for it
  *   inter-state: taxable = amount x 100 / (100 + rate%), IGST = amount - taxable
  *   intra-state: CGST = SGST = amount x (rate%/2) / (100 + rate%),
@@ -33,10 +34,12 @@ final class GstMath
      * @return array{gross_paise: int, discount_paise: int, rate_paise: int, taxable_paise: int,
      *               cgst_paise: int, sgst_paise: int, igst_paise: int, total_paise: int}
      */
-    public static function line(int $mrpPaise, int $qty, int $discountBp, int $gstRateBp, bool $interState, int $packSize = 1): array
+    public static function line(int $mrpPaise, int $qty, int $discountBp, int $gstRateBp, bool $interState, int $packSize = 1, ?int $discountPaise = null): array
     {
         $gross = self::roundDiv($mrpPaise * $qty, max(1, $packSize));
-        $discount = self::roundDiv($gross * $discountBp, 10000);
+        $discount = $discountPaise !== null
+            ? max(0, min($discountPaise, $gross))
+            : self::roundDiv($gross * $discountBp, 10000);
         $amount = $gross - $discount;
 
         if ($interState) {
