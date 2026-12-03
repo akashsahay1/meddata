@@ -301,6 +301,13 @@ class MedicineProvider extends ChangeNotifier {
     return AddResult.success;
   }
 
+  /// The shop's suppliers as synced to this device (works offline).
+  Future<List<({String id, String name})>> suppliers() => _repo.suppliers();
+
+  /// Keep a party just made on the server until the next sync brings it.
+  Future<void> rememberParty({required String id, required String type, required String name}) =>
+      _repo.rememberParty(id: id, type: type, name: name);
+
   /// See [MedicineRepository.update] for [stockMultiply] / [stockDivide].
   Future<void> update(Medicine m,
       {int stockMultiply = 1, int stockDivide = 1}) async {

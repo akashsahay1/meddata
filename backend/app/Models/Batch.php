@@ -15,7 +15,7 @@ class Batch extends Model
 
     public static function clientFields(): array
     {
-        return ['product_id', 'batch_no', 'expiry_date', 'mfg_date', 'mrp_paise', 'purchase_rate_paise'];
+        return ['product_id', 'party_id', 'batch_no', 'expiry_date', 'mfg_date', 'mrp_paise', 'purchase_rate_paise'];
     }
 
     protected function casts(): array

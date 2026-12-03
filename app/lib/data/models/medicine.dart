@@ -33,6 +33,11 @@ class Medicine {
   final String hsn;
   final int? gstRateBp;
 
+  /// The party this batch was bought from (null: not recorded), and its
+  /// name as last synced ('' when unknown).
+  final String? supplierId;
+  final String supplierName;
+
   const Medicine({
     required this.id,
     this.productId = '',
@@ -55,6 +60,8 @@ class Medicine {
     this.isDeleted = false,
     this.hsn = '',
     this.gstRateBp,
+    this.supplierId,
+    this.supplierName = '',
   });
 
   /// Pieces a price covers: the strip when the pack size applies, else 1.
@@ -84,6 +91,9 @@ class Medicine {
     String? hsn,
     int? gstRateBp,
     bool clearGstRate = false,
+    String? supplierId,
+    String? supplierName,
+    bool clearSupplier = false,
   }) {
     return Medicine(
       id: id,
@@ -107,6 +117,8 @@ class Medicine {
       isDeleted: isDeleted ?? this.isDeleted,
       hsn: hsn ?? this.hsn,
       gstRateBp: clearGstRate ? null : (gstRateBp ?? this.gstRateBp),
+      supplierId: clearSupplier ? null : (supplierId ?? this.supplierId),
+      supplierName: clearSupplier ? '' : (supplierName ?? this.supplierName),
     );
   }
 
@@ -133,6 +145,8 @@ class Medicine {
       'is_deleted': isDeleted ? 1 : 0,
       'hsn': hsn,
       'gst_rate_bp': gstRateBp,
+      'supplier_id': supplierId,
+      'supplier_name': supplierName,
     };
   }
 
@@ -165,6 +179,8 @@ class Medicine {
       isDeleted: ((map['is_deleted'] as int?) ?? 0) == 1,
       hsn: (map['hsn'] as String?) ?? '',
       gstRateBp: (map['gst_rate_bp'] as num?)?.toInt(),
+      supplierId: map['supplier_id'] as String?,
+      supplierName: (map['supplier_name'] as String?) ?? '',
     );
   }
 }

@@ -146,7 +146,7 @@ class PurchaseService
             $gstRate = (int) ($line['gst_rate_bp'] ?? $product->gst_rate_bp ?? $shop->default_gst_rate_bp);
             $hsn = ($line['hsn'] ?? null) ?: $product->hsn;
 
-            [$batch, $isNew] = $this->batch($shop, $user, $deviceId, $product, $line, $i, $upp, $rate, $discountBp);
+            [$batch, $isNew] = $this->batch($shop, $user, $deviceId, $product, $line, $i, $upp, $rate, $discountBp, $party);
             $this->fillProductTax($shop, $product, $line);
 
             $calc = GstMath::purchaseLine($rate, $qty, $discountBp, $gstRate, $interState);
@@ -257,7 +257,7 @@ class PurchaseService
      * @return array{0: Batch, 1: bool}
      */
     private function batch(Shop $shop, User $user, ?string $deviceId, Product $product, array $line, int $i,
-        int $upp, int $rate, int $discountBp): array
+        int $upp, int $rate, int $discountBp, Party $party): array
     {
         $batchNo = trim((string) ($line['batch_no'] ?? '')) ?: null;
         $id = isset($line['batch_id']) ? strtolower($line['batch_id']) : null;
@@ -293,6 +293,7 @@ class PurchaseService
         $batch->id = $id ?? (string) Str::uuid();
         $batch->fill([
             'product_id' => $product->id,
+            'party_id' => $party->id,
             'batch_no' => $batchNo,
             'expiry_date' => $line['expiry_date'],
             'mfg_date' => $line['mfg_date'] ?? null,

@@ -18,6 +18,8 @@ import '../../theme/app_theme.dart';
 import '../widgets/expiry_picker.dart';
 import '../widgets/ui_kit.dart';
 import 'barcode_scan_screen.dart';
+import 'accounts/party_form_screen.dart';
+import '../../data/models/accounting.dart' show Party, PartyType;
 import 'supplier_bills_screen.dart';
 import 'upgrade_screen.dart';
 import '../widgets/adaptive_layout.dart';
@@ -79,6 +81,10 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
   /// GST rate of the product in basis points; null = the shop's default.
   int? _gstRateBp;
 
+  /// The supplier this stock was bought from (null: not recorded).
+  String? _supplierId;
+  String _supplierName = '';
+
   String _unit = 'Tablets';
   String _category = 'Uncategorised';
   DateTime? _mfgDate;
@@ -116,6 +122,8 @@ class _AddEditMedicineScreenState extends State<AddEditMedicineScreen> {
     _notes = TextEditingController(text: m?.notes ?? '');
     _hsn = TextEditingController(text: m?.hsn ?? '');
     _gstRateBp = m?.gstRateBp;
+    _supplierId = m?.supplierId;
+    _supplierName = m?.supplierName ?? '';
     _unit = m?.unit ?? 'Tablets';
     _packSize = TextEditingController(
         text: (m?.packSize ?? 1) > 1 ? '${m!.packSize}' : '');
@@ -419,6 +427,9 @@ builder: (_) =>
       hsn: _hsn.text.trim(),
       gstRateBp: _gstRateBp,
       clearGstRate: _gstRateBp == null,
+      supplierId: _supplierId,
+      supplierName: _supplierName,
+      clearSupplier: _supplierId == null,
     );
     // copyWith keeps the old value for a null, so a manufacture date the
     // user cleared while editing has to be dropped explicitly.
@@ -679,6 +690,21 @@ builder: (_) =>
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  // This batch's supplier (optional), from the synced list.
+                  _dateField(
+                    label: 'Bought from',
+                    icon: Icons.local_shipping_outlined,
+                    value: _supplierId == null ? 'Choose supplier' : _supplierName,
+                    placeholder: _supplierId == null,
+                    onTap: _pickSupplier,
+                    onClear: _supplierId == null
+                        ? null
+                        : () => setState(() {
+                              _supplierId = null;
+                              _supplierName = '';
+                            }),
                   ),
                   const SizedBox(height: 16),
                   // Product-level GST details used on bills (all batches).
@@ -1283,6 +1309,7 @@ builder: (_) =>
     required VoidCallback onTap,
     bool placeholder = false,
     VoidCallback? onClear,
+    IconData icon = Icons.calendar_today_outlined,
   }) {
     final String name = label.replaceAll(' *', '');
     final Widget field = InkWell(
@@ -1303,8 +1330,7 @@ builder: (_) =>
           ),
           child: Row(
             children: <Widget>[
-              Icon(Icons.calendar_today_outlined,
-                  size: 17, color: AppColors.muted),
+              Icon(icon, size: 17, color: AppColors.muted),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -1354,6 +1380,69 @@ builder: (_) =>
           ),
       ],
     );
+  }
+
+  /// Choose the supplier from the shop's parties synced to this device, or
+  /// add a new one (that needs the internet, like any new party).
+  Future<void> _pickSupplier() async {
+    final MedicineProvider mp = context.read<MedicineProvider>();
+    final List<({String id, String name})> suppliers = await mp.suppliers();
+    if (!mounted) return;
+    final Object? choice = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+                child: Text('Bought from',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink)),
+              ),
+              if (suppliers.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Text('No suppliers yet.',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                ),
+              for (final ({String id, String name}) s in suppliers)
+                ListTile(
+                  leading: Icon(Icons.storefront_outlined, color: AppColors.muted),
+                  title: Text(s.name),
+                  trailing: s.id == _supplierId ? Icon(Icons.check, color: AppColors.primary) : null,
+                  onTap: () => Navigator.of(ctx).pop(s),
+                ),
+              ListTile(
+                leading: Icon(Icons.add, color: AppColors.primary),
+                title: Text('Add new supplier',
+                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                onTap: () => Navigator.of(ctx).pop('new'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice is ({String id, String name})) {
+      setState(() {
+        _supplierId = choice.id;
+        _supplierName = choice.name;
+      });
+      return;
+    }
+    final Party? made = await Navigator.of(context).push<Party>(MaterialPageRoute<Party>(
+      builder: (_) => const PartyFormScreen(type: PartyType.supplier),
+    ));
+    if (made == null || !mounted) return;
+    await mp.rememberParty(id: made.id, type: made.type.name, name: made.name);
+    setState(() {
+      _supplierId = made.id;
+      _supplierName = made.name;
+    });
   }
 
   Widget _deleteButton() {

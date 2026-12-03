@@ -4,6 +4,7 @@ import 'package:medikabiz/core/formatters.dart';
 import 'package:medikabiz/data/models/medicine.dart';
 import 'package:medikabiz/domain/product_stock.dart';
 import 'package:medikabiz/presentation/screens/add_edit_medicine_screen.dart';
+import 'package:medikabiz/presentation/screens/medicine_detail_screen.dart';
 
 import '../support/finders.dart';
 import 'package:medikabiz/theme/app_theme.dart';
@@ -97,6 +98,48 @@ void main() {
       await answer(tester, 'Add anyway');
       expect(find.byType(AddEditMedicineScreen), findsNothing);
       expect(app.medicines.totalCount, 2);
+    });
+  });
+
+  group('bought from', () {
+    testWidgets('a stock entry records its supplier, picked from the synced list',
+        (WidgetTester tester) async {
+      final TestApp app = await start(tester);
+      await app.medicines.rememberParty(id: 's-1', type: 'supplier', name: 'Shree Pharma');
+      await app.medicines.rememberParty(id: 's-2', type: 'both', name: 'Agarwal Distributors');
+      await app.medicines.rememberParty(id: 'c-1', type: 'customer', name: 'Ramesh Kumar');
+      await app.open(tester, AddEditMedicineScreen(api: app.backend.api));
+
+      await tester.enterText(fieldLabeled('Medicine name *'), 'Dolo 650');
+      await tester.enterText(fieldLabeled('Quantity *'), '15');
+      await tester.ensureVisible(find.text('Bought from'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose supplier'));
+      await tester.pumpAndSettle();
+      // Suppliers only, by name; customers are not offered.
+      expect(find.text('Agarwal Distributors'), findsOneWidget);
+      expect(find.text('Ramesh Kumar'), findsNothing);
+      expect(find.text('Add new supplier'), findsOneWidget);
+      await tester.tap(find.text('Shree Pharma'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shree Pharma'), findsOneWidget);
+      await save(tester, 'Add medicine');
+
+      final Medicine b = app.medicines.products.single.batches.single;
+      expect(<Object?>[b.supplierId, b.supplierName], <Object?>['s-1', 'Shree Pharma']);
+      await app.open(tester, MedicineDetailScreen(medicineId: b.id));
+      expect(find.text('Bought from'), findsOneWidget);
+      expect(find.text('Shree Pharma'), findsOneWidget);
+
+      // Editing: the supplier shows, and can be cleared.
+      await app.open(tester, AddEditMedicineScreen(existing: b, api: app.backend.api));
+      await tester.ensureVisible(find.text('Bought from'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shree Pharma'), findsOneWidget);
+      await tester.tap(byTooltip('Clear bought from'));
+      await tester.pumpAndSettle();
+      await save(tester, 'Save changes');
+      expect(app.medicines.products.single.batches.single.supplierId, isNull);
     });
   });
 

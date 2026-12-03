@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AppSetting;
 use App\Models\Batch;
+use App\Models\Party;
 use App\Models\PriceChange;
 use App\Models\Product;
 use App\Models\Shop;
@@ -36,6 +37,8 @@ class SyncService
         'batches' => Batch::class,
         'stock_movements' => StockMovement::class,
         'price_changes' => PriceChange::class,
+        // Read-only on devices: the supplier list for stock entries offline.
+        'parties' => Party::class,
     ];
 
     public const PUSHABLE = ['products', 'batches', 'stock_movements'];
@@ -94,7 +97,7 @@ class SyncService
 
     public function serialize(Model $row): array
     {
-        return $row->toArray();
+        return $row instanceof Party ? $row->toSync() : $row->toArray();
     }
 
     // ---------------------------------------------------------------------
@@ -192,6 +195,9 @@ class SyncService
         if ($class === Batch::class && ! $this->productExists($shop, $data['product_id'])) {
             return $this->rejected('product_not_found');
         }
+        if ($class === Batch::class && ! $this->partyOk($shop, $data['party_id'] ?? null)) {
+            return $this->rejected('party_not_found');
+        }
 
         /** @var Model $row */
         $row = new $class;
@@ -222,6 +228,10 @@ class SyncService
         $errors = $this->validate($row::class, $data, false);
         if ($errors) {
             return $this->rejected('invalid', $errors);
+        }
+
+        if ($row instanceof Batch && ! $this->partyOk($shop, $data['party_id'] ?? null)) {
+            return $this->rejected('party_not_found');
         }
 
         $before = $row instanceof Batch ? $row->only(Batch::PRICE_FIELDS) : [];
@@ -357,6 +367,7 @@ class SyncService
             ],
             Batch::class => [
                 'product_id' => [$creating ? 'required' : 'prohibited', 'uuid'],
+                'party_id' => ['nullable', 'uuid'],
                 'batch_no' => ['nullable', 'string', 'max:64'],
                 'expiry_date' => [$req, 'date_format:Y-m-d'],
                 'mfg_date' => ['nullable', 'date_format:Y-m-d'],
@@ -376,6 +387,13 @@ class SyncService
         $v = Validator::make($data, $rules);
 
         return $v->fails() ? $v->errors()->toArray() : [];
+    }
+
+    /** No supplier, or one of the shop's own parties (deleted ones too: old stock). */
+    private function partyOk(Shop $shop, ?string $partyId): bool
+    {
+        return $partyId === null
+            || Party::withTrashed()->where('shop_id', $shop->id)->whereKey($partyId)->exists();
     }
 
     private function productExists(Shop $shop, string $productId): bool

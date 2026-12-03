@@ -85,6 +85,7 @@ builder: (_) => AddEditMedicineScreen(existing: med),
               <String>['Manufacture date', Fmt.date(med.mfgDate!)],
             if (med.category.isNotEmpty) <String>['Category', med.category],
             if (med.batchNo.isNotEmpty) <String>['Batch / lot', med.batchNo],
+            if (med.supplierName.isNotEmpty) <String>['Bought from', med.supplierName],
             if (med.barcode.isNotEmpty) <String>['Barcode', med.barcode],
             if (med.purchasePrice > 0)
               <String>[

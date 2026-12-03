@@ -339,6 +339,7 @@ class SyncEngine extends ChangeNotifier {
               'mfg_date': _ymd(b['mfg_date'] as int?),
               'mrp_paise': b['mrp_paise'],
               'purchase_rate_paise': b['purchase_rate_paise'],
+              'party_id': b['party_id'],
             });
       }
       for (final Map<String, Object?> m in await txn.rawQuery(
@@ -461,7 +462,7 @@ class SyncEngine extends ChangeNotifier {
           Map<String, dynamic>.from((body['changes'] as Map?) ?? <String, dynamic>{});
 
       await db.transaction((Transaction txn) async {
-        for (final String table in <String>['products', 'batches', 'stock_movements', 'price_changes']) {
+        for (final String table in <String>['parties', 'products', 'batches', 'stock_movements', 'price_changes']) {
           for (final dynamic row in (changes[table] as List<dynamic>?) ?? <dynamic>[]) {
             changed = true;
             await _applyServerRow(txn, table, Map<String, Object?>.from(row as Map));
@@ -486,6 +487,17 @@ class SyncEngine extends ChangeNotifier {
     final int now = DateTime.now().millisecondsSinceEpoch;
 
     switch (table) {
+      case 'parties':
+        await txn.insert(
+            'parties',
+            <String, Object?>{
+              'id': id,
+              'type': row['type'] ?? 'customer',
+              'name': row['name'] ?? '',
+              'version': row['version'] ?? 0,
+              'is_deleted': deleted ? 1 : 0,
+            },
+            conflictAlgorithm: ConflictAlgorithm.replace);
       case 'products':
       case 'batches':
         final bool hasLocalEdit = !force &&
@@ -518,6 +530,7 @@ class SyncEngine extends ChangeNotifier {
                 'mfg_date': _millis(row['mfg_date']),
                 'mrp_paise': row['mrp_paise'] ?? 0,
                 'purchase_rate_paise': row['purchase_rate_paise'] ?? 0,
+                'party_id': row['party_id'],
               };
         final Map<String, Object?> sync = <String, Object?>{
           'version': row['edit_version'] ?? 0,

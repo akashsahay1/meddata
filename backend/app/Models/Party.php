@@ -32,6 +32,27 @@ class Party extends Model
         return ['opening_balance_paise' => 'integer'];
     }
 
+    /**
+     * Parties sync down to devices: every change (and a delete) takes the
+     * shop's next version, like products and batches.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Party $party) {
+            $party->version = Shop::findOrFail($party->shop_id)->nextVersion();
+        });
+        static::deleted(function (Party $party) {
+            $party->version = Shop::findOrFail($party->shop_id)->nextVersion();
+            $party->saveQuietly();
+        });
+    }
+
+    /** What a device keeps: enough to pick and show a party offline. */
+    public function toSync(): array
+    {
+        return $this->only(['id', 'type', 'name', 'version', 'deleted_at']);
+    }
+
     public function shop(): BelongsTo
     {
         return $this->belongsTo(Shop::class);

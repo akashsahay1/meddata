@@ -21,7 +21,10 @@ class DatabaseHelper {
 
   // Old name kept on purpose: renaming it would leave installed copies empty.
   static const String _dbName = 'meddata.db';
-  static const int _dbVersion = 1;
+  static const int _dbVersion = 2;
+
+  /// The schema version this build creates or upgrades to.
+  static const int version = _dbVersion;
 
   /// Overridable for tests (in-memory / ffi factories).
   static DatabaseFactory? factoryOverride;
@@ -93,6 +96,7 @@ class DatabaseHelper {
         mfg_date INTEGER,
         mrp_paise INTEGER NOT NULL DEFAULT 0,
         purchase_rate_paise INTEGER NOT NULL DEFAULT 0,
+        party_id TEXT,
         server_qty_units INTEGER NOT NULL DEFAULT 0,
         version INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL,
@@ -141,6 +145,7 @@ class DatabaseHelper {
     ''');
     await db.execute(
         'CREATE TABLE sync_state (key TEXT PRIMARY KEY, value TEXT)');
+    await _createParties(db);
     await db.execute('CREATE INDEX idx_batches_product ON batches(product_id)');
     await db.execute('CREATE INDEX idx_batches_expiry ON batches(expiry_date)');
     await db.execute('CREATE INDEX idx_products_barcode ON products(barcode)');
@@ -150,7 +155,25 @@ class DatabaseHelper {
   }
 
   /// Add migrations here as _dbVersion increases. Never edit past steps.
-  Future<void> _onUpgrade(Database db, int oldV, int newV) async {}
+  Future<void> _onUpgrade(Database db, int oldV, int newV) async {
+    if (oldV < 2) {
+      // Dec 2026: the supplier a batch was bought from, and the shop's
+      // parties (read-only copy from the server) to pick it offline.
+      await db.execute('ALTER TABLE batches ADD COLUMN party_id TEXT');
+      await _createParties(db);
+    }
+  }
+
+  /// The shop's customers and suppliers, as last synced (read-only here).
+  static Future<void> _createParties(Database db) => db.execute('''
+      CREATE TABLE parties (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL,
+        name TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 0,
+        is_deleted INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
 
   static String normName(String name) =>
       name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
@@ -164,6 +187,7 @@ class DatabaseHelper {
         'batches',
         'products',
         'price_changes',
+        'parties',
         'outbox',
         'sync_state',
       ]) {

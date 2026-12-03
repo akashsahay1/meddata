@@ -37,9 +37,31 @@ class MedicineRepository {
       b.mrp_paise / 100.0 AS selling_price,
       b.mfg_date AS mfg_date, b.expiry_date AS expiry_date, p.notes AS notes,
       b.created_at AS created_at, b.updated_at AS updated_at,
+      b.party_id AS supplier_id,
+      (SELECT name FROM parties WHERE id = b.party_id) AS supplier_name,
       (b.is_deleted OR p.is_deleted) AS is_deleted
     FROM batches b JOIN products p ON p.id = b.product_id
   ''';
+
+  /// The shop's suppliers (and parties that are both), by name, from the
+  /// copy synced to this device: works offline.
+  Future<List<({String id, String name})>> suppliers() async {
+    final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> rows = await db.query('parties',
+        columns: <String>['id', 'name'],
+        where: "is_deleted = 0 AND type IN ('supplier', 'both')",
+        orderBy: 'name COLLATE NOCASE');
+    return <({String id, String name})>[
+      for (final Map<String, Object?> r in rows) (id: r['id']! as String, name: r['name']! as String),
+    ];
+  }
+
+  /// Keep a party just made on the server until the next sync brings it.
+  Future<void> rememberParty({required String id, required String type, required String name}) async {
+    final Database db = await _dbHelper.database;
+    await db.insert('parties', <String, Object?>{'id': id, 'type': type, 'name': name},
+        conflictAlgorithm: ConflictAlgorithm.replace);
+  }
 
   Future<List<Medicine>> getAll() async {
     final Database db = await _dbHelper.database;
@@ -568,6 +590,7 @@ class MedicineRepository {
         'mfg_date': m.mfgDate?.millisecondsSinceEpoch,
         'mrp_paise': (m.sellingPrice * 100).round(),
         'purchase_rate_paise': (m.purchasePrice * 100).round(),
+        'party_id': m.supplierId,
       };
 
   /// Local batch columns -> server field values (dates as Y-m-d).

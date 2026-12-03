@@ -518,7 +518,7 @@ class _InvoiceScanScreenState extends State<InvoiceScanScreen> {
     const Uuid uuid = Uuid();
     final List<Medicine> items = <Medicine>[
       for (final InvoiceDraftLine l in draft.lines)
-        l.toMedicine(id: uuid.v4(), now: now),
+        l.toMedicine(id: uuid.v4(), now: now).copyWith(supplierId: _supplier?.id),
     ];
     if (!mp.canAddProducts(mp.countNewProducts(items))) {
       _openUpgrade();

@@ -103,7 +103,8 @@ backend/
 | Table | Purpose |
 |-------|---------|
 | **products** | id, name, name_norm, manufacturer, category, composition, unit, pack_size, hsn, gst_rate_bp, barcode, low_stock_threshold_units, discount_bp, master_id, notes, version, created_at, updated_at, is_deleted |
-| **batches** | id, product_id (FK), batch_no, expiry_date, mfg_date, mrp_paise, purchase_rate_paise, server_qty_units, version, created_at, updated_at, is_deleted |
+| **batches** | id, product_id (FK), party_id (supplier, optional), batch_no, expiry_date, mfg_date, mrp_paise, purchase_rate_paise, server_qty_units, version, created_at, updated_at, is_deleted |
+| **parties** | id, type, name, version, is_deleted — read-only copy from the server (DB version 2), for the supplier picker offline |
 | **inv_movements** | id, batch_id, product_id, delta_units, reason (add/sell/adjust/restock), ref_type, ref_id, occurred_at, synced |
 | **price_changes** | id, batch_id, field, old_paise, new_paise, device_id, created_at |
 | **outbox** | seq (auto), mutation_id, table_name, op (upsert/delete/movement), row_id, base_version, data (JSON), status (pending/conflict/rejected), result, created_at |
@@ -126,7 +127,7 @@ Same products/batches/stock_movements/price_changes per shop, plus: users, shops
 Every device in a shop shares inventory through the server. The sync engine (60s periodic + 2s debounce after edits):
 
 1. **Push** — Send outbox mutations (batch of 200). Each carries `mutation_id` (dedup), `table`, `op`, `row_id`, `base_version`, `data`. Server responds per-mutation: `ok` (with new version), `conflict` (with server's current row), or `rejected`.
-2. **Pull** — Cursor-based: `GET sync/pull?since=<cursor>&limit=500`. Server returns changed products, batches, stock_movements, price_changes since cursor.
+2. **Pull** — Cursor-based: `GET sync/pull?since=<cursor>&limit=500`. Server returns changed products, batches, stock_movements, price_changes and parties (read-only: id, type, name) since cursor.
 3. **Conflicts** — On conflict, the server's row is applied locally immediately (so stale prices are never shown). The user's change stays in `issues` for "Use theirs / Keep mine" resolution.
 4. **Account linking** — Local data is linked to the server user id (an email change keeps it). First sync checks if server shop already has data. If both local and server have data → prompt user to merge or discard local. Another account's unsynced changes are never dropped without asking.
 5. **Stock** — Never overwritten by sync. Local stock = server_qty_units + unsynced local movements. Movements sync separately.
@@ -452,7 +453,7 @@ cd app && flutter test test/integration/
 - [x] Required fields: the `*` is red (`FieldLabel` in `ui_kit.dart`) and read out as "required"; a party's name is marked required
 - [x] About screen (Profile → Support → About Medikabiz): version, WhatsApp/call/email/website, address, policies; contact details pinned to `backend/config/legal.php` by a test. Profile showed "v1.0.0" (hard-coded) — the version now comes from `AppInfo`, pinned to `pubspec.yaml`
 - [x] Bill line discount in % or ₹: the Discount dialog has "% off MRP" / "₹ off"; rupees off a medicine are shared over its batches by amount (last takes the rest); never more than the price (app blocks, server 422 `discount_exceeds_amount`); a part return gives back its share of the rupees; bill detail, A4/80 mm and credit notes print "₹20.00" or "10%". Same maths in `gst.dart`/`GstMath.php` with shared vectors
-- [ ] Supplier (party) on each stock entry
+- [x] Supplier (party) on each stock entry: "Bought from" on the medicine form (optional; picked from the parties synced to the device, works offline; "Add new supplier" needs the internet); medicine detail and batch rows show it; supplier-bill stock gets the bill's supplier on the server. Server migration `2026_12_03_000001_add_supplier_to_batches` (gives existing parties new versions so synced devices pull them); app DB version 2
 - [ ] Schedule H / H1 / X / NRx medicines: prescription details on the bill, Prescription register with export
 - [ ] Plans: Monthly/Yearly switch, change/cancel, lost device (signed-in devices, admin cancels a Play renewal)
 - [ ] Coupons on Windows/Mac: end-to-end check from the admin panel
