@@ -543,7 +543,12 @@ cd app && flutter test test/integration/
 - [ ] `php artisan migrate --force` (never `migrate:fresh`: real shops are on the live database)
 - [ ] `php artisan medicines:import <csv>` (CSV path is now a required argument)
 - [ ] Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`
-- [ ] Set `APP_ENV=production` and `APP_DEBUG=false`, then run `php artisan config:cache`
+- [ ] Set `APP_ENV=production` and `APP_DEBUG=false`, then `sudo -u www-data php artisan optimize`. **Still on as of 4 Dec 2026** (a bad URL shows a stack trace); with `APP_ENV` local/testing the forgot-password response also carries the reset code
+- [ ] Run artisan as the web user (`sudo -u www-data php artisan …`) and `chown -R www-data:www-data storage bootstrap/cache` once; root-owned cache or log files make PHP fail. The server is Apache 2.4 (Ubuntu), not nginx
+- [ ] Razorpay (Windows/Mac payments): live `razorpay_key_id` + `razorpay_key_secret` in Admin → App settings (they win over `.env`). **Test key `rzp_test_…` live as of 4 Dec 2026**: desktop customers can't pay
+- [ ] Mail: `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` (default `log` writes reset codes to laravel.log, so nobody can reset a password). Test "Forgot password" with your own account
+- [ ] After each app build, upload `Medikabiz-Setup.exe` and `Medikabiz.dmg` to `public/downloads/` (git-ignored; `/get` and the download buttons serve them)
+- [ ] Deleted files: uploading never removes old files. Delete what the repo deleted (e.g. `app/Filament/Pages/Dashboard.php`, removed 17 Oct, broke `route:cache` on 4 Dec)
 - [ ] Google Play Billing: service-account key on the server (`GOOGLE_PLAY_CREDENTIALS`, outside the web root), its email invited in Play Console with "View financial data" + "Manage orders and subscriptions"; `GOOGLE_PLAY_RTDN_TOKEN` set and the Pub/Sub push subscription pointed at `https://www.medikabiz.com/api/v1/rtdn?token=…`; products `premium_monthly`, `premium_yearly` (subscriptions) and `premium_lifetime` (one-time) created and active in Play Console, ids matching the admin plans
 - [ ] `composer audit` reports advisories in installed packages: update them (`composer update`, run the tests) before going live
 - [ ] Rotate old DB password and admin password (exposed in git history)
@@ -555,8 +560,8 @@ cd app && flutter test test/integration/
 - [ ] PDF scans: install poppler-utils (`apt install poppler-utils`; check `pdftotext -v`) for PDFs with text, and php-imagick and Ghostscript for scanned PDFs (Ubuntu: `apt install php8.4-imagick ghostscript`, then restart PHP-FPM and the queue worker; cPanel: enable `imagick` in Select PHP Version / EasyApache and ask the host for Ghostscript). Allow PDF reads in ImageMagick's `policy.xml` (Ubuntu ships `<policy domain="coder" rights="none" pattern="PDF" />` — change to `rights="read"`). Check: `php -r 'print_r(Imagick::queryFormats("PDF"));'` and `gs --version`
 - [ ] Photo scans: `apt install tesseract-ocr tesseract-ocr-osd` (and php-imagick above), restart the queue worker; check `tesseract --version` and `tesseract --list-langs` (eng, osd)
 - [ ] Groq plan: the free tier allows 200,000 tokens a day on `gpt-oss-120b` (~20-30 photographed bills a day for all shops) and 7,000 input tokens a minute; move to the Dev tier (pay as you go) before shops rely on scans
-- [ ] Run the queue worker under supervisor: `php artisan queue:work database --sleep=3 --tries=3 --timeout=330 --max-time=3600` (`autorestart=true`, `stopwaitsecs=360`); `php artisan queue:restart` after each deploy
-- [ ] Raise upload limits to ~12 MB: PHP `upload_max_filesize` + `post_max_size` (currently 2 MB) and nginx `client_max_body_size`
+- [ ] Run the queue worker under supervisor as `user=www-data` (without a worker every supplier-bill scan fails after 15 min): `php artisan queue:work database --sleep=3 --tries=3 --timeout=330 --max-time=3600` (`autorestart=true`, `stopwaitsecs=360`); `php artisan queue:restart` after each deploy
+- [ ] Raise upload limits to ~12 MB: PHP `upload_max_filesize` + `post_max_size` (currently 2 MB) and Apache `LimitRequestBody` if set
 - [ ] Cron: `* * * * * php artisan schedule:run` (daily cleanup of old invoice scans)
 - [x] Android: release keystore `app/android/app/medikabiz-release.jks` + `app/android/key.properties` made 17 Oct 2026 (both git-ignored; keep a backup — losing it means phones must uninstall to update) (`storePassword`, `keyPassword`, `keyAlias`, `storeFile` relative to `android/app`); without it release builds are signed with the debug key
 - [ ] Build and test Windows installer (run `app/tool/build_windows_installer.ps1`; Visual Studio needs "Desktop development with C++" **and** the "C++ ATL for latest build tools" component, for flutter_secure_storage; Inno Setup 7 or 6 is also required)

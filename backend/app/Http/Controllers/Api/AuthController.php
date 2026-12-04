@@ -403,8 +403,17 @@ class AuthController extends Controller
         ];
     }
 
-    /** Send the customer welcome email and notify the admin (best-effort). */
+    /**
+     * Send the customer welcome email and notify the admin (best-effort),
+     * after the response: a slow mail server must not time out the app's
+     * sign-up (8 s) once the account already exists.
+     */
     private function sendWelcomeEmails(User $user, array $entitlement): void
+    {
+        dispatch(fn () => $this->welcome($user, $entitlement))->afterResponse();
+    }
+
+    private function welcome(User $user, array $entitlement): void
     {
         $this->safeMail(fn () => Mail::to($user->email)->send(new WelcomeMail($user, $entitlement)));
 

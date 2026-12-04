@@ -6,7 +6,7 @@
       <a href="/#pricing">Pricing</a>
       <a href="/#download">Download</a>
       <a href="/#faq">Questions</a>
-      <a class="btn btn-teal btn-sm" href="/#contact">Start free trial</a>
+      <a class="btn btn-teal btn-sm" href="/get">Start free trial</a>
     </nav>
   </div>
 </header>

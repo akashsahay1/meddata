@@ -49,6 +49,19 @@ class AuthApiTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'user@example.com', 'is_admin' => 0]);
     }
 
+    // Sign-up answers before the welcome emails go out (sent after the
+    // response), and a slow mail server gives up in 5 s, inside the app's
+    // 8 s wait for a reset code.
+    public function test_welcome_emails_still_go_out_after_sign_up(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \App\Models\AppSetting::updateOrCreate(['key' => 'support_email'], ['value' => 'admin@example.com', 'type' => 'string']);
+        $this->register()->assertCreated();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\WelcomeMail::class);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\AdminNewUserMail::class);
+        $this->assertSame(5, config('mail.mailers.smtp.timeout'));
+    }
+
     public function test_register_duplicate_email_returns_422(): void
     {
         $this->register()->assertCreated();
