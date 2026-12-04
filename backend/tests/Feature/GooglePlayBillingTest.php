@@ -265,6 +265,22 @@ class GooglePlayBillingTest extends TestCase
         $this->assertFalse($this->paid());
     }
 
+    // A shop whose Play plan lapsed and then paid on the PC by Razorpay: a
+    // later Google notice for the old Play token (expired, refunded) must
+    // not end the plan they paid for.
+    public function test_a_notice_for_an_old_play_plan_leaves_a_razorpay_plan_alone(): void
+    {
+        $this->subscribed();
+        Entitlement::where('user_id', $this->user->id)->update(['source' => 'razorpay', 'expiry_time' => now()->addYear()]);
+        $this->google([self::API.'purchases/subscriptionsv2/tokens/tok-1' => Http::response($this->subscription('SUBSCRIPTION_STATE_EXPIRED', '2026-12-13T10:00:00Z'))]);
+
+        $this->rtdn(['subscriptionNotification' => ['notificationType' => 13, 'purchaseToken' => 'tok-1', 'subscriptionId' => 'premium_monthly']])->assertOk();
+        $this->rtdn(['voidedPurchaseNotification' => ['purchaseToken' => 'tok-1', 'orderId' => 'GPA.2', 'productType' => 1]])->assertOk();
+
+        $this->assertTrue($this->paid());
+        $this->assertTrue(Entitlement::where('user_id', $this->user->id)->first()->expiry_time->isAfter(now()->addMonths(11)));
+    }
+
     public function test_a_refund_ends_even_a_lifetime_plan(): void
     {
         $this->google([self::API.'purchases/products/premium_lifetime/tokens/life' => Http::response([

@@ -224,6 +224,10 @@ class SubscriptionApiTest extends TestCase
             'device_id' => 'dev-pay',
             'plan_id' => $plan->id,
         ], $headers)->json();
+        // An old Google Play plan on the account (lapsed): paying here drops its token.
+        app(\App\Services\EntitlementService::class)
+            ->forUser(\App\Models\User::latest('id')->firstOrFail(), 'dev-pay')
+            ->update(['purchase_token' => 'old-play-token']);
 
         $this->postJson('/api/v1/payment/verify', [
             'device_id' => 'dev-pay',
@@ -238,6 +242,7 @@ class SubscriptionApiTest extends TestCase
 
         $ent = Entitlement::where('device_id', 'dev-pay')->firstOrFail();
         $this->assertSame('razorpay', $ent->source);
+        $this->assertNull($ent->purchase_token);
         $this->assertTrue($ent->is_premium);
         $this->assertTrue($ent->expiry_time->isFuture());
 

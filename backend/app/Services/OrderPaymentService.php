@@ -71,6 +71,9 @@ class OrderPaymentService
                 'razorpay_payment_id' => $razorpayPaymentId,
                 'razorpay_order_id' => $order->razorpay_order_id,
                 'coupon_id' => $order->coupon_id,
+                // An old Google Play plan's token must not let Google's later
+                // notices for it (expired, refunded) overwrite this plan.
+                'purchase_token' => null,
             ]);
             $ent->save();
 

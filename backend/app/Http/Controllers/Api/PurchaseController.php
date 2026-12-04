@@ -105,7 +105,7 @@ class PurchaseController extends Controller
                 // Refunded or charged back: the plan ends now.
                 $token = (string) $note['voidedPurchaseNotification']['purchaseToken'];
                 PurchaseLog::create(['device_id' => 'rtdn', 'purchase_token' => $token, 'event' => 'voided', 'result' => 'revoked', 'payload' => $note]);
-                Entitlement::where('purchase_token', $token)->get()->each(function (Entitlement $ent): void {
+                Entitlement::where('purchase_token', $token)->where('source', 'google_play')->get()->each(function (Entitlement $ent): void {
                     $ent->fill(['product_id' => null, 'expiry_time' => now()]);
                     $ent->refreshStatus();
                     $ent->save();
@@ -132,9 +132,12 @@ class PurchaseController extends Controller
         if (! $purchase->valid) {
             return;
         }
-        $ent = Entitlement::where('purchase_token', $token)->first();
+        // Only a plan still on Google Play: one since paid by Razorpay (or
+        // given by us) is not Google's to change.
+        $play = fn (string $t) => Entitlement::where('purchase_token', $t)->where('source', 'google_play')->first();
+        $ent = $play($token);
         if (! $ent && $purchase->linkedPurchaseToken) {
-            $ent = Entitlement::where('purchase_token', $purchase->linkedPurchaseToken)->first();
+            $ent = $play($purchase->linkedPurchaseToken);
         }
         if ($ent) {
             $this->entitlements->applyPlayPurchase($ent, $purchase);
