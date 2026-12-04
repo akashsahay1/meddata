@@ -111,6 +111,33 @@ class RazorpayService
     }
 
     /**
+     * The id of a captured payment on [$orderId], asked of Razorpay itself;
+     * null when none (or no keys, or Razorpay can't be reached).
+     */
+    public function capturedPaymentId(string $orderId): ?string
+    {
+        if (! $this->keysConfigured()) {
+            return null;
+        }
+        try {
+            $response = Http::withBasicAuth($this->keyId(), $this->keySecret())
+                ->acceptJson()->timeout(5)
+                ->get('https://api.razorpay.com/v1/orders/'.rawurlencode($orderId).'/payments');
+        } catch (\Throwable $e) {
+            Log::warning('Razorpay order check failed: '.$e->getMessage());
+
+            return null;
+        }
+        foreach ((array) $response->json('items', []) as $p) {
+            if (($p['status'] ?? null) === 'captured' && ! empty($p['id'])) {
+                return (string) $p['id'];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Verify the Razorpay checkout signature. Without keys only the dev
      * fallback (local/testing) accepts it; every other environment rejects it.
      */

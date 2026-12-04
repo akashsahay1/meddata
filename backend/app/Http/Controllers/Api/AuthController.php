@@ -155,6 +155,8 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         $user = $request->user();
+        // A Razorpay payment whose browser never came back starts here.
+        app(\App\Services\OrderPaymentService::class)->reconcile($user);
         $ent = $this->entitlements->forUser($user);
 
         return response()->json([

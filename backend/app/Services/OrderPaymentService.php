@@ -22,7 +22,10 @@ use Illuminate\Support\Facades\Mail;
  */
 class OrderPaymentService
 {
-    public function __construct(private readonly EntitlementService $entitlements) {}
+    public function __construct(
+        private readonly EntitlementService $entitlements,
+        private readonly RazorpayService $razorpay,
+    ) {}
 
     /**
      * Mark the order paid and activate the owner's entitlement. An order
@@ -91,6 +94,24 @@ class OrderPaymentService
             $razorpayPaymentId, optional($ent->expiry_time)->toIso8601String(), $wasPaid);
 
         return $ent;
+    }
+
+    /**
+     * Activates [$user]'s recent orders Razorpay has been paid for but we
+     * never heard back about (the browser tab closed after a UPI or bank
+     * page). Called whenever the app refreshes the plan.
+     * ponytail: asks Razorpay per open order (last 3 days, at most 3); add
+     * the order.paid webhook if that ever gets slow.
+     */
+    public function reconcile(User $user): void
+    {
+        $open = Payment::where('user_id', $user->id)->whereIn('status', ['created', 'failed'])
+            ->where('created_at', '>=', now()->subDays(3))->latest('id')->limit(3)->get();
+        foreach ($open as $payment) {
+            if ($paymentId = $this->razorpay->capturedPaymentId((string) $payment->razorpay_order_id)) {
+                $this->markPaid($payment, $paymentId);
+            }
+        }
     }
 
     public function markFailed(Payment $payment, string $razorpayPaymentId): void

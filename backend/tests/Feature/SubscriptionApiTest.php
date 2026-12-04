@@ -216,6 +216,34 @@ class SubscriptionApiTest extends TestCase
         $this->assertStringNotContainsString('BAD_REQUEST_ERROR', $res->getContent());
     }
 
+    // Paid by UPI on the PC, but the browser tab closed before Razorpay sent
+    // it back to us: the next plan refresh asks Razorpay and starts the plan.
+    // An order Razorpay has no captured payment for starts nothing.
+    public function test_a_paid_order_the_browser_never_reported_starts_on_refresh(): void
+    {
+        config(['services.razorpay.key_id' => 'rzp_live_x', 'services.razorpay.key_secret' => 'secret']);
+        \Illuminate\Support\Facades\Mail::fake();
+        $paid = false;
+        \Illuminate\Support\Facades\Http::fake(function (\Illuminate\Http\Client\Request $r) use (&$paid) {
+            if (str_ends_with($r->url(), '/v1/orders')) {
+                return \Illuminate\Support\Facades\Http::response(['id' => 'order_upi1', 'amount' => 99900, 'currency' => 'INR']);
+            }
+
+            return \Illuminate\Support\Facades\Http::response(['items' => [
+                ['id' => 'pay_upi1', 'status' => $paid ? 'captured' : 'failed'],
+            ]]);
+        });
+        $headers = $this->authHeaders();
+        $this->postJson('/api/v1/order/create', ['device_id' => 'pc-1', 'plan_id' => $this->yearlyPlan()->id], $headers)->assertOk();
+
+        $this->getJson('/api/v1/auth/me', $headers)->assertOk()->assertJsonPath('entitlement.premium', false);
+
+        $paid = true;
+        $this->getJson('/api/v1/auth/me', $headers)->assertOk()->assertJsonPath('entitlement.premium', true);
+        $this->assertSame('paid', \App\Models\Payment::where('razorpay_order_id', 'order_upi1')->value('status'));
+        $this->assertSame('pay_upi1', Entitlement::where('razorpay_order_id', 'order_upi1')->value('razorpay_payment_id'));
+    }
+
     public function test_payment_verify_activates_entitlement_dev_fallback(): void
     {
         $plan = $this->yearlyPlan();
