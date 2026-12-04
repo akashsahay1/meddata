@@ -94,6 +94,18 @@ class InvoiceShare {
     }
   }
 
+  /// Opens a WhatsApp chat with [phone] (customer list); false when the
+  /// number isn't usable or WhatsApp can't be opened.
+  static Future<bool> openChat(String? phone) async {
+    final String? number = whatsAppNumber(phone);
+    if (number == null) return false;
+    try {
+      return await launchUrl(Uri.https('wa.me', '/$number'), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Uri? whatsAppUri(Bill bill) {
     final String? number = whatsAppNumber(bill.customerPhone);
     if (number == null) return null;
@@ -142,7 +154,9 @@ class InvoiceShare {
       b.writeln('$k: $v');
     }
     if (bill.isCancelled) b.writeln('This bill was cancelled.');
-    b.write('Thank you!');
+    b
+      ..writeln('Thank you!')
+      ..write(InvoicePdf.madeWith);
     return b.toString();
   }
 }

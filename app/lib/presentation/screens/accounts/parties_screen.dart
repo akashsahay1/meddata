@@ -8,6 +8,7 @@ import '../../../data/models/accounting.dart';
 import '../../../services/accounting_api.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/billing_api.dart';
+import '../../../services/invoice_share.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import 'accounts_widgets.dart';
@@ -249,6 +250,17 @@ class _PartyTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (InvoiceShare.whatsAppNumber(party.phone) != null)
+                IconButton(
+                  tooltip: 'WhatsApp ${party.name}',
+                  icon: Icon(Icons.chat_outlined, color: AppColors.primary),
+                  onPressed: () async {
+                    if (!await InvoiceShare.openChat(party.phone) && context.mounted) {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(const SnackBar(content: Text('Could not open WhatsApp.')));
+                    }
+                  },
+                ),
               const SizedBox(width: 10),
               Flexible(child: BalanceLabel(party.balancePaise)),
             ],

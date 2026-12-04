@@ -59,6 +59,12 @@ class InvoicePdf {
       '${layout == InvoiceLayout.receipt80 ? '-80mm' : ''}.pdf';
 
   /// [compress] false keeps the PDF's streams readable (tests).
+  /// On every bill (PDF, receipt, WhatsApp), so customers hear of Medikabiz.
+  static const String madeWith = 'Made with Medikabiz · www.medikabiz.com';
+
+  static pw.Widget _madeWith(pw.TextStyle style) => pw.UrlLink(
+      destination: 'https://www.medikabiz.com', child: pw.Text(madeWith, style: style));
+
   static Future<Uint8List> build(Bill bill,
       {InvoiceLayout layout = InvoiceLayout.a4,
       required InvoiceFonts fonts,
@@ -131,6 +137,7 @@ class InvoicePdf {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: <pw.Widget>[
             pw.Text('This is a computer-generated invoice.', style: small),
+            _madeWith(small),
             pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}', style: small),
           ],
         ),
@@ -596,6 +603,7 @@ class InvoicePdf {
           if (!bill.hasBalance) pw.Text('Paid by: ${bill.paymentLabel}'),
           pw.SizedBox(height: 6),
           centered('Thank you. Get well soon!', style: small),
+          pw.Center(child: _madeWith(small)),
         ],
       ),
     ));

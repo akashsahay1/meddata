@@ -63,6 +63,9 @@ void main() {
     expect(find.text('₹1,200.00 to collect'), findsOneWidget);
     expect(find.text('₹5,600.00 to pay'), findsOneWidget);
     expect(find.text('Settled'), findsOneWidget);
+    // A customer with a phone can be messaged on WhatsApp from the list.
+    expect(find.byTooltip('WhatsApp Ramesh Kumar'), findsOneWidget);
+    expect(find.byTooltip('WhatsApp Asha Clinic'), findsNothing, reason: 'no phone');
     // Totals of the list.
     expect(find.text('₹1,200.00'), findsOneWidget);
     expect(find.text('₹5,600.00'), findsOneWidget);

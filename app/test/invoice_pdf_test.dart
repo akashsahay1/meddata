@@ -42,6 +42,14 @@ void main() {
     expect(InvoicePdf.fileName(bill, InvoiceLayout.receipt80), 'Invoice-MED-26-27-000042-80mm.pdf');
   });
 
+  test('every bill says Made with Medikabiz, linked to the website', () async {
+    for (final InvoiceLayout layout in InvoiceLayout.values) {
+      final Uint8List pdf = await InvoicePdf.build(Bill.fromJson(sampleBill()), layout: layout, fonts: fonts, compress: false);
+      expect(text(pdf), contains('(https://www.medikabiz.com)'), reason: '$layout');
+    }
+    expect(InvoiceShare.summary(Bill.fromJson(sampleBill())), endsWith(InvoicePdf.madeWith));
+  });
+
   test('a receipt is as long as the bill; a long A4 invoice runs over pages', () async {
     final Map<String, dynamic> long = sampleBill();
     final Map<String, dynamic> item = Map<String, dynamic>.from((long['items'] as List<dynamic>).first as Map);
