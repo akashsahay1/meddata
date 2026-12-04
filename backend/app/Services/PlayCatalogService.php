@@ -50,7 +50,6 @@ class PlayCatalogService
         return [
             ['product_id' => 'premium_monthly', 'name' => 'Monthly Plan', 'billing_period' => 'monthly', 'price' => 99, 'currency' => 'INR'],
             ['product_id' => 'premium_yearly', 'name' => 'Yearly Plan', 'billing_period' => 'yearly', 'price' => 999, 'currency' => 'INR'],
-            ['product_id' => 'premium_lifetime', 'name' => 'Lifetime', 'billing_period' => 'lifetime', 'price' => 2499, 'currency' => 'INR'],
         ];
     }
 

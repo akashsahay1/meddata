@@ -80,6 +80,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Lifetime',
                 'product_id' => 'premium_lifetime',
                 'billing_period' => 'lifetime',
+                // Not for sale (owner, 4 Dec 2026); kept so past buyers can restore it.
+                'is_active' => false,
                 'price' => 2499,
                 'currency' => 'INR',
                 'badge' => null,

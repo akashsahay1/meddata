@@ -43,6 +43,18 @@ class SubscriptionApiTest extends TestCase
             ->assertJsonStructure(['plans' => [['id', 'product_id', 'price']]]);
     }
 
+    // Owner's decision (4 Dec 2026): Lifetime is no longer sold, on any
+    // device, and the Play catalog sync doesn't bring it back.
+    public function test_lifetime_plan_is_not_offered(): void
+    {
+        $offered = fn () => collect($this->getJson('/api/v1/config')->json('plans'))->pluck('product_id')->all();
+        $this->assertNotContains('premium_lifetime', $offered());
+        $this->assertContains('premium_yearly', $offered());
+        $this->assertNotContains('premium_lifetime', array_column(app(\App\Services\PlayCatalogService::class)->list(), 'product_id'));
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->assertContains('premium_lifetime', $offered(), 'the migration is what turned it off');
+    }
+
     public function test_config_normalises_support_whatsapp_number(): void
     {
         $this->getJson('/api/v1/config')->assertJsonPath('support_whatsapp', '');
@@ -279,7 +291,9 @@ class SubscriptionApiTest extends TestCase
 
     public function test_lifetime_plan_has_no_expiry(): void
     {
+        // Lifetime isn't sold any more; this checks how one bought before works.
         $plan = Plan::where('product_id', 'premium_lifetime')->firstOrFail();
+        $plan->update(['is_active' => true]);
         $headers = $this->authHeaders();
         $order = $this->postJson('/api/v1/order/create', [
             'device_id' => 'dev-life',
