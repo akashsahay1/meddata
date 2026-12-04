@@ -115,6 +115,8 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('/images/og-medikabiz.png">', false)
             ->assertDontSee('Sign in')
             ->assertSee('<meta name="google-site-verification" content="GJ0CwLJLGr9n9TeT35OKtUsKX2NIjEP6tMyoDI3a21c">', false)
+            // One QR code for every device, pointing at /get.
+            ->assertSee('src="/images/qr-get-app.svg"', false)
             // iPhone: not out yet, so the badge is not a link.
             ->assertSee('<span class="store soon" aria-disabled="true">', false)
             ->assertSee('App Store')
@@ -155,6 +157,9 @@ class AdminPanelSmokeTest extends TestCase
                 ->assertSee('href="/privacy-policy"', false);
         }
         $this->get('/cookie-policy')->assertSee(config('session.cookie'));
+        // The Android app sends usage to Google Analytics: the policy says so, and what it never sends.
+        $this->get('/privacy-policy')->assertSee('Google Analytics for Firebase')
+            ->assertSee('Never your stock, bills, customers or prices')->assertDontSee('no tracking');
         // The company's real details, no placeholders left.
         $this->get('/contact')->assertSee('Village Ganeshi Kheda')->assertSee('Alok Singh');
         foreach (array_keys($pages) as $path) {

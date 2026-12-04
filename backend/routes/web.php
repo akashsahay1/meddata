@@ -6,6 +6,21 @@ use Illuminate\Support\Facades\Route;
 // The public website. The Filament admin panel is at /admin (AdminPanelProvider).
 Route::view('/', 'website')->name('website');
 
+// One link for every device (the QR code on the website and flyers points
+// here): Android → Google Play, Windows → the installer, anything else (a
+// Mac, an iPhone, a browser we can't tell) → the download section.
+// ponytail: Macs go to the section, not straight to the DMG: an iPad's
+// Safari says "Macintosh" too, and it can't open a DMG.
+Route::get('get', function (\Illuminate\Http\Request $request) {
+    $agent = (string) $request->userAgent();
+
+    return redirect()->away(match (true) {
+        str_contains($agent, 'Android') => config('legal.play_store_url'),
+        str_contains($agent, 'Windows') => url('/downloads/Medikabiz-Setup.exe'),
+        default => url('/#download'),
+    });
+})->name('get-app');
+
 // Legal pages, linked from the footer (Google Play and Indian law ask for these).
 foreach ([
     'privacy-policy' => 'privacy',

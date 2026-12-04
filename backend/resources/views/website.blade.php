@@ -299,6 +299,13 @@
         <p class="tip">Open the file and drag <b>Medikabiz</b> into your Applications folder.</p>
       </article>
     </div>
+    <div class="dl-qr">
+      <img src="/images/qr-get-app.svg" width="140" height="140" alt="QR code to download Medikabiz">
+      <div>
+        <h3>Scan to download</h3>
+        <p>Point your phone's camera at the code. An Android phone opens Medikabiz in Google Play. On a computer, go to <b>medikabiz.com/get</b> and it picks the right download.</p>
+      </div>
+    </div>
     <p class="dl-help">Need help installing? Message us on WhatsApp at <b>+91 70537 92466</b> and we'll set it up with you.</p>
   </div>
 </section>

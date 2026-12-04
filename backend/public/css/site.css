@@ -184,6 +184,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .dl .btn { width: 100%; }
 .dl .tip { color: var(--slate); font-size: .92rem; }
 .dl .tip b { color: var(--ink); }
+.dl-qr { margin-top: 20px; display: flex; gap: 22px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; }
+.dl-qr img { flex: none; background: #fff; border-radius: 10px; }
+.dl-qr p { color: var(--slate); margin-top: 6px; }
+.dl-qr p b { color: var(--ink); }
+@media (max-width: 600px) { .dl-qr { flex-direction: column; text-align: center; } }
 .dl-help { margin-top: 24px; color: var(--slate); }
 .dl-help b { color: var(--ink); user-select: all; }
 
