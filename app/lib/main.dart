@@ -12,6 +12,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'core/platform.dart';
 import 'data/db/database_helper.dart';
 
+import 'services/analytics.dart';
 import 'services/auth_service.dart';
 import 'services/device_id.dart';
 import 'services/notification_service.dart';
@@ -107,6 +108,8 @@ Future<void> main() async {
     settings.recheckTrialEnd(); // works offline too
     if (auth.isLoggedIn) auth.refreshMe();
   });
+
+  await Analytics.start();
 
   runApp(
     MedikabizApp(
@@ -210,6 +213,7 @@ class MedikabizApp extends StatelessWidget {
 
           return MaterialApp(
             navigatorKey: _navigator,
+            navigatorObservers: Analytics.observers,
             title: 'Medikabiz — Medicine Stock & Expiry Tracker',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,

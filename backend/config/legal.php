@@ -13,5 +13,5 @@ return [
     'play_store_url' => 'https://play.google.com/store/apps/details?id=com.medikabiz.app',
     'grievance_officer' => env('LEGAL_GRIEVANCE_OFFICER', 'Alok Singh'),
     'jurisdiction' => env('LEGAL_JURISDICTION', 'Unnao, Uttar Pradesh'),
-    'updated' => '13 November 2026',
+    'updated' => '4 December 2026',
 ];

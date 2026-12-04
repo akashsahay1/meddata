@@ -461,6 +461,10 @@ cd app && flutter test test/integration/
 - [x] Plans and lost devices: Monthly/Yearly toggle was already on the plans list. My plan (Android, Play subscription) → "Change plan" buys the other plan as a Play plan change (`ChangeSubscriptionParam`, time proration: unused days credited, old one ends); paid with another Google account → says so. "Cancel in Google Play" stops renewal. Buying lifetime (or any Play plan Google didn't link) while a subscription renews: the server stops the old renewal (`:cancel`), so nobody pays twice. "Lost your phone?" on My plan. Profile → Signed-in devices lists every sign-in (`GET /auth/devices`, platform sent at login) and signs one out (`DELETE /auth/devices/{id}`). Admin: "Sign out all devices" (user) and "Stop Google Play renewal" (entitlement). Migration `2026_12_04_000001_add_device_to_api_tokens`
 - [x] Coupons on Windows/Mac: checked end to end (`CouponJourneyTest`: made in the admin panel → applied → order at the lowered price → paid → use counted; used up, other plan, expired refused; phones can't start an order, `desktop_only`; Android shows no coupon box). Fixed: a coupon that ran out or expired between "Apply" and "Continue" was quietly dropped and the full price charged — `order/create` now refuses it (422 `coupon_invalid`) and the app says why and shows the full price
 
+### 4 Dec 2026
+- [x] Google Analytics (Firebase, project `medikabiz-app`, GA4 stream 16475988192) in the Android app only: app opens, sessions, screens (`services/analytics.dart`, `FirebaseAnalyticsObserver`). Privacy policy says so. Play Console Data safety must declare App activity + Device or other IDs (analytics)
+- [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
+
 ### Remaining from original task list
 
 - [ ] Verify notification reliability under battery optimization (real OEM device test)
@@ -499,6 +503,7 @@ cd app && flutter test test/integration/
 | Purchases add stock on the server | A purchase entry creates the batches/movements server-side; devices pull them (never counted twice) |
 | Bill refusal | Any edit to a batch since the device loaded it refuses the bill (409), even if the price is unchanged |
 | Plan belongs to the account | A plan is the account's, not the phone's: a lost phone is signed out from any device; the plan carries on. Two Play plans never renew together (the server stops the replaced one) |
+| Analytics | Android app only, Google Analytics for Firebase, usage only (screens, sessions); never stock, bills, customers or prices. Windows/Mac don't start Firebase |
 | Prescription register | Kept on the server with the bills (never deleted, like invoices); the schedule is copied onto each bill line so a later change to the medicine doesn't rewrite the register. Cancelled bills stay listed, marked |
 | Rupee discounts | A line with `discount_bp = 0` and `discount_paise > 0` had its discount in rupees (no new column); quantity changes keep the rupees as typed |
 | Schema changes | Real shops are live (Dec 2026): new additive migrations on the server, an `_onUpgrade` step on the app (bump `_dbVersion`); never `migrate:fresh` or edit a past migration |

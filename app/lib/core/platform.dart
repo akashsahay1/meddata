@@ -23,6 +23,8 @@ class AppPlatform {
   /// to the account).
   static bool get supportsPlayBilling => !kIsWeb && Platform.isAndroid;
 
+  static bool get isAndroid => !kIsWeb && Platform.isAndroid;
+
   /// Human-readable platform name (support messages, device list).
   static String get name {
     if (kIsWeb) return 'Web';

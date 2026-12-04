@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "947505144465",
+    "project_id": "medikabiz-app",
+    "storage_bucket": "medikabiz-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:947505144465:android:199853e0c1c9b5fee69530",
+        "android_client_info": {
+          "package_name": "com.medikabiz.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIYSC1igCcRZG5Kn8z0FTUI9Deg3yRjF8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
