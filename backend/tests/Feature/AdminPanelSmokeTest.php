@@ -114,8 +114,12 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('<meta property="og:image" content="http', false)
             ->assertSee('/images/og-medikabiz.png">', false)
             ->assertDontSee('Sign in')
+            ->assertSee('<meta name="google-site-verification" content="GJ0CwLJLGr9n9TeT35OKtUsKX2NIjEP6tMyoDI3a21c">', false)
+            // iPhone: not out yet, so the badge is not a link.
+            ->assertSee('<span class="store soon" aria-disabled="true">', false)
+            ->assertSee('App Store')
             // The Android app is live on Google Play: both buttons link to it.
-            ->assertDontSee('Coming soon')
+            ->assertDontSee('Coming soon on Google Play')
             ->assertSee('href="https://play.google.com/store/apps/details?id=com.medikabiz.app"', false);
         $this->assertSame(2, substr_count($this->get('/')->getContent(), 'play.google.com/store/apps/details?id=com.medikabiz.app'));
         $this->assertFileExists(public_path('images/og-medikabiz.png'));

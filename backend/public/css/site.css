@@ -68,6 +68,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .store:hover { border-color: var(--teal); }
 .store svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
 .store span { display: grid; }
+.store.soon { cursor: default; opacity: .75; }
+.store.soon:hover { border-color: #3A4B6E; }
 .store small { font: 500 .7rem/1.2 var(--body); color: #C9D3E3; }
 .hero { position: relative; overflow: hidden; }
 .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
