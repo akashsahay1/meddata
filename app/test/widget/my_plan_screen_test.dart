@@ -124,10 +124,23 @@ void main() {
     });
     await _pump(tester, s, const MyPlanScreen(desktop: false));
 
-    expect(find.text('Manage in Google Play'), findsOneWidget);
+    expect(find.text('Cancel in Google Play'), findsOneWidget);
     expect(find.text('Renew or change plan'), findsNothing);
     expect(MyPlanScreen.playSubscriptionUrl('premium_yearly').toString(),
         'https://play.google.com/store/account/subscriptions?sku=premium_yearly&package=com.medikabiz.app');
+  });
+
+  testWidgets('Windows with a plan bought on the phone: cancel there, change on the phone',
+      (WidgetTester tester) async {
+    final SettingsService s = await _settings(<String, dynamic>{
+      'premium': true, 'source': 'google_play',
+      'product_id': 'premium_monthly', 'expiry_time': inForty,
+    });
+    await _pump(tester, s, const MyPlanScreen(desktop: true));
+
+    expect(find.text('Cancel in Google Play'), findsOneWidget);
+    expect(find.textContaining('open Medikabiz on your Android phone'), findsOneWidget);
+    expect(find.text('Renew or change plan'), findsNothing, reason: 'a Play plan is not renewed with Razorpay');
   });
 
   testWidgets('a desktop plan seen on Android points back to the desktop app',

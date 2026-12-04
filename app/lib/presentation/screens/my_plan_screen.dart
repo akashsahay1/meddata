@@ -183,14 +183,20 @@ class _MyPlanScreenState extends State<MyPlanScreen> {
             mode: LaunchMode.externalApplication,
           ),
           icon: const Icon(Icons.open_in_new, size: 18),
-          label: Text(canChange ? 'Cancel in Google Play' : 'Manage in Google Play'),
+          // A subscription is cancelled on Google's page from any device
+          // (Windows opens it in the browser); only a lifetime plan has
+          // nothing to cancel.
+          label: Text(lifetime ? 'Manage in Google Play' : 'Cancel in Google Play'),
           style: _outlineStyle,
         ),
         const SizedBox(height: 8),
         Text(
-          canChange
-              ? 'Cancelling stops the renewal; the days you paid for stay.'
-              : 'Cancel, upgrade or downgrade your plan in Google Play.',
+          lifetime
+              ? 'Your plan is paid for. Nothing renews.'
+              : canChange
+                  ? 'Cancelling stops the renewal; the days you paid for stay.'
+                  : 'Cancelling stops the renewal; the days you paid for stay. '
+                      'To change the plan, open Medikabiz on your Android phone.',
           textAlign: TextAlign.center,
           style: _note,
         ),
