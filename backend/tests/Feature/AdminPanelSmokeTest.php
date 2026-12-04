@@ -116,6 +116,10 @@ class AdminPanelSmokeTest extends TestCase
             ->assertDontSee('Sign in')
             ->assertSee('googletagmanager.com/gtag/js?id=G-FL7K967QCK', false)
             ->assertSee('<meta name="google-site-verification" content="GJ0CwLJLGr9n9TeT35OKtUsKX2NIjEP6tMyoDI3a21c">', false)
+            // Every "start" and plan button downloads the app (sign-up is in the app), not WhatsApp.
+            ->assertDontSee('href="#contact">Start', false)
+            ->assertSee('href="/get">Start free for 7 days', false)
+            ->assertSee('href="/get">Choose yearly', false)
             // One QR code for every device, pointing at /get.
             ->assertSee('src="/images/qr-get-app.svg"', false)
             // iPhone: not out yet, so the badge is not a link.

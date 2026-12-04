@@ -39,7 +39,7 @@
         <p class="lede">Stock visibility. Expiry alerts. GST billing. Business reports. One app for the counter and the back office.</p>
         <p class="price-line">₹99<span>/month</span> &nbsp;·&nbsp; ₹999<span>/year</span></p>
         <div class="ctas">
-          <a class="btn btn-teal" href="#contact">Start free for 7 days</a>
+          <a class="btn btn-teal" href="/get">Start free for 7 days</a>
           <a class="btn btn-ghost" href="#features">See what it does</a>
         </div>
         <div class="get" aria-label="Download the app">
@@ -206,7 +206,7 @@
     <div class="head">
       <span class="eyebrow">Pricing</span>
       <h2 id="price">Try Medikabiz free for 7 days</h2>
-      <p class="lede">Use the whole app first, then choose monthly or yearly.</p>
+      <p class="lede">Install the app and sign up: the trial starts at once, no card needed. Then choose monthly or yearly inside the app (Google Play on Android, UPI or card on Windows and Mac).</p>
     </div>
     <div class="plans">
       <div class="plan trialcard">
@@ -216,7 +216,7 @@
           <p class="per">for 7 days</p>
           <p class="note">Try the whole app in your own shop before you pay.</p>
         </div>
-        <a class="btn btn-teal" href="#contact">Start free trial</a>
+        <a class="btn btn-teal" href="/get">Start free trial</a>
         <ul class="includes">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every feature, nothing locked</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Set up your shop and bring in your stock</li>
@@ -231,7 +231,7 @@
           <p class="per">per month</p>
           <p class="note">Pay month by month.</p>
         </div>
-        <a class="btn btn-navy" href="#contact">Choose monthly</a>
+        <a class="btn btn-navy" href="/get">Choose monthly</a>
         <ul class="includes">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Unlimited medicines, batches and bills</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>GST bills on A4 or 80 mm printers, shared on WhatsApp</li>
@@ -252,7 +252,7 @@
           <p class="per">per year</p>
           <p class="note"><b>Just ₹83 a month</b>, billed yearly. Save ₹189 compared with paying monthly.</p>
         </div>
-        <a class="btn btn-teal" href="#contact">Choose yearly</a>
+        <a class="btn btn-teal" href="/get">Choose yearly</a>
         <ul class="includes">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Unlimited medicines, batches and bills</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>GST bills on A4 or 80 mm printers, shared on WhatsApp</li>
