@@ -471,6 +471,17 @@ cd app && flutter test test/integration/
   - Customer list: WhatsApp button on every party with a phone
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
 
+### Onboarding and payments audit (4 Dec 2026)
+- [x] Razorpay: a paid order whose browser never came back starts the plan on the next refresh (`/auth/me`, `/entitlement` ask Razorpay about open orders of the last 3 days)
+- [x] Razorpay plan no longer overwritten by Google's notices for an old Play token
+- [x] Lock screen: refresh says what it found; "Use another account"; wording fits an ended plan
+- [x] Changes refused for the free-plan limit are retried when a plan starts
+- [x] Payment start shows the server's reason; Restore with nothing says so; Forgot password offers WhatsApp help
+- [x] Sign-up answers before the welcome emails (sent after the response; SMTP timeout 5 s)
+- [x] Website and header "Start free trial" / plan buttons download the app (`/get`); My plan on Windows: "Cancel in Google Play" + change on the phone
+- [ ] Server settings only the owner can do (§10): `APP_ENV=production` + `APP_DEBUG=false`, Razorpay live keys, SMTP mail, Google Play service account + RTDN, queue worker
+- [ ] Later (not onboarding/payments): counter billing and stock findings from the same audit — retry after a save timeout, barcode scanner focus, schedule changed on another device, edit-medicine stock overwrite, default expiry on a new batch, pack-size change on other batches, purchase return from stock
+
 ### Remaining from original task list
 
 - [ ] Verify notification reliability under battery optimization (real OEM device test)
