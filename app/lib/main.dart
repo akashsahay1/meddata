@@ -89,6 +89,13 @@ Future<void> main() async {
   }
 
   auth.addListener(followLogin);
+  // Medicines added near the trial's end are refused by the server's free
+  // limit; once a plan starts they go up after all.
+  bool wasPremium = settings.isPremium;
+  settings.addListener(() {
+    if (settings.isPremium && !wasPremium) sync.retryPlanLimited();
+    wasPremium = settings.isPremium;
+  });
   // A deleted account's shop is gone from the server: remove this device's
   // copy too (signing out has already stopped sync).
   auth.onAccountDeleted = () async {

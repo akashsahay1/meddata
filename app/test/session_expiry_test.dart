@@ -31,6 +31,10 @@ class _SyncServer extends ApiClient {
   int pushStatus = 200;
   int pushes = 0;
 
+  /// Set: every change is refused, a medicine for [reject] and the rest
+  /// because their medicine is missing (as the free-plan limit does).
+  String? reject;
+
   @override
   Future<_Reply> currentShop(String token) async =>
       (status: 200, body: <String, dynamic>{'has_data': false});
@@ -46,8 +50,13 @@ class _SyncServer extends ApiClient {
       status: 200,
       body: <String, dynamic>{
         'results': <Map<String, Object?>>[
-          for (final Map<String, Object?> _ in mutations)
-            <String, Object?>{'status': 'ok', 'version': 1},
+          for (final Map<String, Object?> m in mutations)
+            reject == null
+                ? <String, Object?>{'status': 'ok', 'version': 1}
+                : <String, Object?>{
+                    'status': 'rejected',
+                    'reason': m['table'] == 'products' ? reject : 'product_not_found',
+                  },
         ],
       },
     );
@@ -159,6 +168,27 @@ void main() {
       expect(sync.needsLocalDataChoice, isFalse);
       expect(sync.status, SyncStatus.idle, reason: sync.lastError);
       expect(await outboxRows(), 0);
+    });
+
+    // Added offline on the trial's last day, refused by the free limit when
+    // it synced: once a plan starts, the same changes go up after all.
+    test('changes refused for the free-plan limit are sent again after paying', () async {
+      server.reject = 'plan_limit';
+      await sync.syncNow();
+      expect(sync.issues.map((SyncIssue i) => i.reason).toSet(), <String>{'plan_limit', 'product_not_found'});
+
+      server.reject = null;
+      await sync.retryPlanLimited();
+      expect(sync.issues, isEmpty);
+      expect(await outboxRows(), 0);
+    });
+
+    test('other refusals are not retried', () async {
+      server.reject = 'invalid';
+      await sync.syncNow();
+      server.reject = null;
+      await sync.retryPlanLimited();
+      expect(sync.issues.where((SyncIssue i) => i.reason == 'invalid'), isNotEmpty);
     });
 
     for (final int status in <int>[0, 500, 503, 403]) {

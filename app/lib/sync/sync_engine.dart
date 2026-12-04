@@ -626,6 +626,18 @@ class SyncEngine extends ChangeNotifier {
     onDataChanged?.call();
   }
 
+  /// After a plan starts: send again the changes the server refused for the
+  /// free-plan limit, and the batches and stock that failed because their
+  /// medicine was refused (they go in their original order).
+  Future<void> retryPlanLimited() async {
+    final Database db = await _db.database;
+    final int n = await db.rawUpdate(
+        "UPDATE outbox SET status = 'pending', result = NULL WHERE status = 'rejected' AND ("
+        "result LIKE '%\"plan_limit\"%' OR result LIKE '%\"product_not_found\"%' "
+        "OR result LIKE '%\"batch_not_found\"%')");
+    if (n > 0) await syncNow();
+  }
+
   /// Forget a change the server rejected (e.g. invalid data, plan limit).
   Future<void> dismiss(SyncIssue issue) => useTheirs(issue);
 
