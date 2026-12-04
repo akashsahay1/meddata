@@ -200,7 +200,7 @@ class AuthService extends ChangeNotifier {
     ({int status, Map<String, dynamic>? body}) r,
   ) async {
     if (r.status == 0) {
-      return 'Cannot reach the Medikabiz server. Check your connection and make sure the backend is deployed.';
+      return 'Cannot reach the Medikabiz server. Check your internet and try again.';
     }
     if (r.status == 404 || r.status == 405) {
       return 'This Medikabiz server needs an update before this version of the app can sign in.';

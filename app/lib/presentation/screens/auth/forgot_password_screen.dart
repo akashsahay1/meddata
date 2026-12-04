@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/app_info.dart';
 
 import '../../../services/auth_service.dart';
 import '../../../theme/app_theme.dart';
@@ -150,6 +152,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       child: TextButton(
                         onPressed: _busy ? null : _sendCode,
                         child: const Text('Resend code'),
+                      ),
+                    ),
+                    // Mail can fail; without the code there's no other way in.
+                    Text('No email after 2 minutes? Check Spam, or message us.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => launchUrl(
+                            Uri.parse('https://wa.me/${AppInfo.supportWhatsApp}?text=${Uri.encodeComponent('Reset code not received for ${_email.text.trim()}')}'),
+                            mode: LaunchMode.externalApplication),
+                        icon: const Icon(Icons.chat_outlined, size: 18),
+                        label: Text('WhatsApp ${AppInfo.supportPhone}'),
                       ),
                     ),
                   ],

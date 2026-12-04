@@ -105,7 +105,10 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
     });
   }
 
+  int _eventsSeen = 0;
+
   void _onEvent(BillingEvent e) {
+    _eventsSeen++;
     if (!mounted) return;
     setState(() => _busy = e.outcome == BillingOutcome.pending);
     if (e.message != null) _snack(e.message!);
@@ -129,9 +132,16 @@ class _SubscribeViewState extends State<_PlaySubscribeView> {
 
   Future<void> _restore() async {
     setState(() => _busy = true);
+    final int seen = _eventsSeen;
     await _sub.restore();
     if (!mounted) return;
     setState(() => _busy = false);
+    // Play says nothing when there is nothing to restore.
+    await Future<void>.delayed(const Duration(seconds: 4));
+    if (mounted && _eventsSeen == seen && !context.read<SettingsService>().isPremium) {
+      _snack('No Google Play plan found for the Google account on this phone. '
+          'Paid with another Google account? Switch to it in the Play Store.');
+    }
   }
 
   /// Windows / Mac: re-reads the account's plan from the server.

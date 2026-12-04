@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medikabiz/core/app_info.dart';
 import 'package:medikabiz/presentation/screens/auth/forgot_password_screen.dart';
 import 'package:medikabiz/presentation/screens/auth/login_screen.dart';
 import 'package:medikabiz/services/api_client.dart';
@@ -100,5 +101,29 @@ void main() {
       (WidgetTester tester) async {
     await _expectVisibleSpinner(tester, const ForgotPasswordScreen(),
         'you@example.com', 'Send reset code');
+  });
+
+  // Mail can fail: once a code is "sent", the owner also gets a way to us.
+  testWidgets('after a reset code is sent, WhatsApp help is offered', (WidgetTester tester) async {
+    usePhoneScreen(tester);
+    SharedPreferences.setMockInitialValues(<String, Object>{'onboarded': true});
+    final SettingsService settings = SettingsService();
+    await settings.init();
+    final _SlowServer server = _SlowServer()..reply.complete((status: 200, body: <String, dynamic>{}));
+    final AuthService auth = AuthService(settings, 'phone-1', server, MemoryTokenStore());
+    await auth.init();
+    await tester.pumpWidget(MultiProvider(
+      providers: <ChangeNotifierProvider<ChangeNotifier>>[
+        ChangeNotifierProvider<SettingsService>.value(value: settings),
+        ChangeNotifierProvider<AuthService>.value(value: auth),
+      ],
+      child: MaterialApp(theme: AppTheme.light, home: const ForgotPasswordScreen()),
+    ));
+    await tester.enterText(find.widgetWithText(TextFormField, 'you@example.com').first, 'owner@example.com');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Send reset code'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('WhatsApp ${AppInfo.supportPhone}'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('No email after 2 minutes'), findsOneWidget);
+    expect(find.text('WhatsApp ${AppInfo.supportPhone}'), findsOneWidget);
   });
 }

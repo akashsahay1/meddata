@@ -73,6 +73,9 @@ void main() {
     await tester.tap(find.text('Restore purchase'));
     await tester.pumpAndSettle();
     expect(store.restores, 1);
+    // Nothing to restore: Play stays silent, so the app says so.
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.textContaining('No Google Play plan found'), findsOneWidget);
   });
 
   testWidgets('Android, already paid: manage the plan in Google Play',

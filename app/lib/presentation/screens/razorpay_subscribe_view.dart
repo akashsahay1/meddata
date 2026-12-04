@@ -120,9 +120,13 @@ class _RazorpaySubscribeViewState extends State<RazorpaySubscribeView> {
     }
     if (order == null) {
       setState(() => _busy = false);
+      // Only "no answer" is a connection problem; otherwise say what the
+      // server said (plan no longer sold, gateway error, ...).
       _snack(created.status == 503
           ? _paymentsUnavailable
-          : 'Could not start payment. Check your connection and try again.');
+          : created.status == 0
+              ? 'Could not start payment. Check your internet and try again.'
+              : (created.body?['message'] as String?) ?? 'Could not start payment (error ${created.status}). Please try again.');
       return;
     }
 

@@ -26,6 +26,9 @@ class _Sub extends SubscriptionService {
   /// The coupon ran out between "Apply" and "Continue".
   bool usedUp = false;
 
+  /// What order/create answers otherwise (default: no internet).
+  ({int status, Map<String, dynamic>? body}) reply = (status: 0, body: null);
+
   @override
   Future<List<SubscriptionPlan>> fetchPlans() async => plans;
 
@@ -35,7 +38,7 @@ class _Sub extends SubscriptionService {
       usedUp
           ? (status: 422, body: <String, dynamic>{
               'error': 'coupon_invalid', 'message': 'This coupon has reached its usage limit.'})
-          : (status: 0, body: null);
+          : reply;
 
   @override
   Future<Map<String, dynamic>?> validateCoupon(String code, int planId) async {
@@ -110,5 +113,31 @@ void main() {
     expect(find.text('This coupon has reached its usage limit.'), findsWidgets);
     expect(find.textContaining('connection'), findsNothing);
     expect(find.textContaining('Continue · ₹999'), findsOneWidget);
+  });
+
+  // Only "no answer" is a connection problem; a server refusal says why.
+  testWidgets('payment start: the server reason is shown, not "check your connection"',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SettingsService settings = SettingsService();
+    await settings.init();
+    final _Sub sub = _Sub(settings)
+      ..reply = (status: 422, body: <String, dynamic>{'message': 'Plan not found.'});
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MultiProvider(
+      providers: <ChangeNotifierProvider<ChangeNotifier>>[
+        ChangeNotifierProvider<SettingsService>.value(value: settings),
+        ChangeNotifierProvider<SubscriptionService>.value(value: sub),
+        ChangeNotifierProvider<AuthService>.value(
+            value: AuthService(settings, 'dev', null, MemoryTokenStore())),
+      ],
+      child: const MaterialApp(home: Scaffold(body: SubscribeView())),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Continue · '));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan not found.'), findsOneWidget);
+    expect(find.textContaining('connection'), findsNothing);
   });
 }
