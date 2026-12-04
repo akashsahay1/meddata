@@ -239,6 +239,8 @@ class SubscriptionApiTest extends TestCase
         $this->getJson('/api/v1/auth/me', $headers)->assertOk()->assertJsonPath('entitlement.premium', false);
 
         $paid = true;
+        // The lock screen's refresh (GET /entitlement) and /auth/me both do it.
+        $this->getJson('/api/v1/entitlement?device_id=pc-1', $headers)->assertOk()->assertJsonPath('premium', true);
         $this->getJson('/api/v1/auth/me', $headers)->assertOk()->assertJsonPath('entitlement.premium', true);
         $this->assertSame('paid', \App\Models\Payment::where('razorpay_order_id', 'order_upi1')->value('status'));
         $this->assertSame('pay_upi1', Entitlement::where('razorpay_order_id', 'order_upi1')->value('razorpay_payment_id'));

@@ -22,6 +22,8 @@ class EntitlementController extends Controller
     public function show(Request $request): JsonResponse
     {
         $deviceId = $request->query('device_id');
+        // A Razorpay payment whose browser never came back starts here too.
+        app(\App\Services\OrderPaymentService::class)->reconcile($request->user());
         $ent = $this->entitlements->forUser($request->user(), $deviceId ? (string) $deviceId : null);
 
         return response()->json($this->entitlements->payload($ent));
