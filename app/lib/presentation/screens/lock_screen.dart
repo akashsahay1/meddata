@@ -1,19 +1,61 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../services/auth_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import 'subscribe_view.dart';
 
-/// Shown when the 7-day trial has ended with no active subscription. The whole
-/// app is locked behind this paywall (cannot be dismissed) until the user pays.
-class LockScreen extends StatelessWidget {
+/// Shown when the 7-day trial (or a paid plan) has ended. The whole app is
+/// locked behind this paywall until the user pays, finds the plan with
+/// "refresh", or signs in with the account that has it.
+class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
 
   @override
+  State<LockScreen> createState() => _LockScreenState();
+}
+
+class _LockScreenState extends State<LockScreen> {
+  bool _checking = false;
+
+  Future<void> _refresh() async {
+    setState(() => _checking = true);
+    final String? email = context.read<AuthService>().email;
+    final SettingsService s = context.read<SettingsService>();
+    await context.read<SubscriptionService>().refresh();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    // With access the root gate swaps this screen for the app.
+    if (!s.hasAccess) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('No plan found for ${email ?? 'this account'}. '
+              'Paid with another login? Use "Use another account" below.')));
+    }
+  }
+
+  Future<void> _useAnotherAccount() async {
+    final bool ok = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: const Text('Use another account?'),
+            content: const Text('You will log out here. Log in with the email '
+                'that has your plan. Your data stays safe.'),
+            actions: <Widget>[
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Log out')),
+            ],
+          ),
+        ) ??
+        false;
+    if (ok && mounted) await context.read<AuthService>().logout();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final String? email = context.watch<AuthService>().email;
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -63,14 +105,14 @@ class LockScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text('FREE TRIAL ENDED',
+                                Text('TRIAL OR PLAN ENDED',
                                     style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 0.6,
                                         color: AppColors.onDarkFaint)),
                                 SizedBox(height: 6),
-                                Text('Your trial has ended',
+                                Text('Choose a plan to continue',
                                     style: TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w800,
@@ -106,11 +148,14 @@ class LockScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: TextButton.icon(
-                          onPressed: () =>
-                              context.read<SubscriptionService>().refresh(),
-                          icon: const Icon(Icons.refresh,
-                              size: 16, color: AppColors.primaryBright),
-                          label: const Text('I already paid, refresh',
+                          onPressed: _checking ? null : _refresh,
+                          icon: _checking
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryBright))
+                              : const Icon(Icons.refresh, size: 16, color: AppColors.primaryBright),
+                          label: Text(_checking ? 'Checking your plan…' : 'I already paid, refresh',
                               style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -128,6 +173,18 @@ class LockScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Row(children: <Widget>[
+                  Expanded(
+                    child: Text('Logged in as ${email ?? '—'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                  ),
+                  TextButton(onPressed: _useAnotherAccount, child: const Text('Use another account')),
+                ]),
               ),
               Expanded(
                 child: SubscribeView(
