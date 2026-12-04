@@ -37,7 +37,7 @@ class AdminNewPaymentMail extends Mailable
         return new Content(
             view: 'emails.admin.new_payment',
             with: [
-                'supportEmail' => AppSetting::get('support_email', 'support@medikabiz.com'),
+                'supportEmail' => AppSetting::get('support_email', 'medikabiz@gmail.com'),
             ],
         );
     }

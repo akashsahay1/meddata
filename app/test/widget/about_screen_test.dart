@@ -32,6 +32,9 @@ void main() {
     expect(find.text(AppInfo.supportPhone), findsWidgets);
     expect(find.text(AppInfo.supportEmail), findsOneWidget);
     expect(find.textContaining('Unnao'), findsOneWidget);
+    expect(AppInfo.supportEmail, 'medikabiz@gmail.com', reason: 'Alok: support uses this inbox');
+    expect(find.text('A venture of Yatharthvadi Foundation'), findsOneWidget);
+    expect(find.bySemanticsLabel('Yatharthvadi Foundation logo'), findsOneWidget);
   });
 
   testWidgets('each row opens the right place', (WidgetTester tester) async {

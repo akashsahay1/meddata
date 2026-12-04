@@ -28,7 +28,7 @@ class AdminNewUserMail extends Mailable
         return new Content(
             view: 'emails.admin.new_user',
             with: [
-                'supportEmail' => AppSetting::get('support_email', 'support@medikabiz.com'),
+                'supportEmail' => AppSetting::get('support_email', 'medikabiz@gmail.com'),
             ],
         );
     }

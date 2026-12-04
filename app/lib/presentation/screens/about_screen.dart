@@ -78,6 +78,21 @@ class AboutScreen extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink)),
           ),
+          const SizedBox(height: 16),
+          Center(
+            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset('assets/images/yatharthvadi_foundation.png',
+                    width: 44, height: 44, semanticLabel: 'Yatharthvadi Foundation logo'),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text('A venture of Yatharthvadi Foundation',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              ),
+            ]),
+          ),
           _section('Contact us'),
           _card(<Widget>[
             row(Icons.chat_outlined, 'WhatsApp', AppInfo.supportPhone,

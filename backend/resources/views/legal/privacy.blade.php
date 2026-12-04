@@ -19,6 +19,7 @@
   <tr><td>Payments</td><td>Plan bought, amount, payment reference and status</td><td>To activate your plan and keep tax records</td></tr>
   <tr><td>Device details</td><td>A device identifier, device name, app version</td><td>To link your devices to your shop and fix problems</td></tr>
   <tr><td>App usage (Android app)</td><td>Screens opened, app opens and sessions, app version, device model, Android version, approximate country, an app-instance ID (Google Analytics for Firebase). Never your stock, bills, customers or prices</td><td>To see which features shops use and improve the app</td></tr>
+  <tr><td>Website visits</td><td>Pages viewed, browser, device type, approximate location (Google Analytics cookies, see the Cookie Policy)</td><td>To see how people find and use the website</td></tr>
   <tr><td>Support messages</td><td>WhatsApp messages, emails and feedback you send us</td><td>To help you</td></tr>
 </table></div>
 <p>We never see your card, UPI or bank details. Payments are handled by Google Play (Android app) or by Razorpay (Windows and Mac apps), which is licensed by the Reserve Bank of India; we receive only the plan, its status and dates, and the payment reference.</p>
@@ -40,7 +41,7 @@
 <p>Only with the service providers we need to run Medikabiz, each under a contract or terms that limit how they use it:</p>
 <ul>
   <li><b>Our hosting provider</b>, which runs the servers that store your data.</li>
-  <li><b>Google</b> (Google Play), to take payments for plans in the Android app; and Google Analytics for Firebase, which receives the app usage above from the Android app.</li>
+  <li><b>Google</b> (Google Play), to take payments for plans in the Android app; Google Analytics for Firebase, which receives the app usage above from the Android app; and Google Analytics, which measures visits to the website.</li>
   <li><b>Razorpay</b>, to take payments for plans in the Windows and Mac apps.</li>
   <li><b>Groq, Inc.</b>, an AI service in the United States, which reads supplier bills you scan (section 6).</li>
   <li><b>Our email provider</b>, to send account and payment emails.</li>

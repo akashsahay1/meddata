@@ -208,7 +208,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 ### Model (Google Play on Android, Razorpay on Windows/Mac — owner's decision, 2 Dec 2026)
 
 - **7-day free trial** from first login. After trial with no paid subscription → full app lock (LockScreen paywall).
-- **Plans** are Google Play products: subscriptions `premium_monthly`, `premium_yearly` (one base plan each) and the one-time product `premium_lifetime`. The admin panel's plans (`/config`) give names, features and order; the app shows **Play's price**, and only plans Play actually sells.
+- **Plans** are Google Play products: subscriptions `premium_monthly`, `premium_yearly` (one base plan each) and the one-time product `premium_lifetime` (not sold since 4 Dec 2026; kept for past buyers). The admin panel's plans (`/config`) give names, features and order; the app shows **Play's price**, and only plans Play actually sells.
 - **Android app:** bought through Google Play Billing. **Renewal / cancel / refunds** happen in Google Play; the server follows them through Real-Time Developer Notifications.
 - **Windows and Mac apps:** Razorpay browser checkout with admin-panel coupons (e.g. MEDIKABIZ30, MEDIKABIZ70). One-time payments that don't renew. `order/create` refuses a device that synced as Android or iOS (403 `desktop_only`). (13 Nov 2026 the other system removed Razorpay for Play only; on 2 Dec 2026 the owner brought it back for desktop.)
 - A plan belongs to the account, so a plan bought on either side unlocks every device.
@@ -463,6 +463,12 @@ cd app && flutter test test/integration/
 
 ### 4 Dec 2026
 - [x] Google Analytics (Firebase, project `medikabiz-app`, GA4 stream 16475988192) in the Android app only: app opens, sessions, screens (`services/analytics.dart`, `FirebaseAnalyticsObserver`). Privacy policy says so. Play Console Data safety must declare App activity + Device or other IDs (analytics)
+- [x] Alok's WhatsApp requests (group "MedikaBiz Dev - Akash Sir", export with `python3 docs/whatsapp/sync.py`, `group.txt` gitignored):
+  - Lifetime plan no longer sold (migration turns `premium_lifetime` off; past buyers still restore it; Play catalog sync no longer lists it). Deactivate the product in Play Console and drop "lifetime" from the Play listing text
+  - Support email is medikabiz@gmail.com (app About, website, emails; check the admin setting `support_email` and `.env` `LEGAL_EMAIL` on the server)
+  - Website: Google Analytics tag G-FL7K967QCK on every page (cookie policy lists `_ga`), Facebook / Instagram / LinkedIn / YouTube in the footer, "A venture of Yatharthvadi Foundation" with its logo (footer and app About)
+  - Bills say "Made with Medikabiz · www.medikabiz.com" (A4, receipt, WhatsApp text)
+  - Customer list: WhatsApp button on every party with a phone
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
 
 ### Remaining from original task list
@@ -527,7 +533,8 @@ cd app && flutter test test/integration/
 | Mouse cursor | The hand on everything clickable, the arrow when disabled (owner, 16 Oct). Flutter now defaults buttons/ink to the arrow on desktop, so the theme sets the cursor for buttons, FAB, menus, tabs, switches; each `InkWell` / dropdown passes `WidgetStateMouseCursor.clickable`; `TapTarget` and bare `GestureDetector`s add a `MouseRegion` |
 | Distribution | Owner's decision (13 Nov 2026): the Android app goes to the **Google Play Store** (app id `com.medikabiz.app`, Play App Signing, our keystore is the upload key). Windows/Mac installers stay on the website |
 | Desktop layout | Decided by width (`AdaptiveLayout.isDesktop`, ≥ 900 px), not by OS; the Windows window has a 900×620 minimum so it always gets the rail. Wide windows get their own layouts (tables, columns, full width), not the phone screens stretched or centred |
-| Who runs the service | Owner's decision (13 Nov 2026): the website and legal pages name **Medikabiz** as the provider (`config/legal.php`), with the existing address and grievance officer. No foundation / Section 8 / social-work wording anywhere |
+| Who runs the service | Owner's decision (13 Nov 2026): the website and legal pages name **Medikabiz** as the provider (`config/legal.php`), with the existing address and grievance officer. No Section 8 / social-work wording. Changed 4 Dec 2026 (Alok): one line "A venture of Yatharthvadi Foundation" with its logo, in the website footer and app About |
+| Plans for sale | 4 Dec 2026 (Alok): Monthly and Yearly only; Lifetime turned off, past buyers keep it |
 
 ---
 

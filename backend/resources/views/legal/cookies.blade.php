@@ -13,8 +13,9 @@
   <tr><th>Cookie</th><th>What it does</th><th>How long</th></tr>
   <tr><td>{{ config('session.cookie') }}</td><td>Keeps a visit or a sign-in to the website working</td><td>{{ config('session.lifetime') }} minutes of inactivity</td></tr>
   <tr><td>XSRF-TOKEN</td><td>Protects forms against misuse from other websites</td><td>{{ config('session.lifetime') }} minutes</td></tr>
+  <tr><td>_ga, _ga_FL7K967QCK</td><td>Google Analytics: counts visits and which pages are read, without your name</td><td>Up to 2 years</td></tr>
 </table></div>
-<p>These are strictly necessary, so they don't need your consent. You can block or delete cookies in your browser settings; parts of the website, such as signing in, may then stop working.</p>
+<p>The first two are strictly necessary, so they don't need your consent. You can block or delete cookies in your browser settings; parts of the website, such as signing in, may then stop working.</p>
 
 <h2>3. Fonts</h2>
 <p>The website loads its fonts from Google Fonts. Your browser contacts Google's servers to fetch them, which shares your IP address with Google. Google Fonts does not set cookies.</p>

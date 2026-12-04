@@ -39,7 +39,7 @@ class PaymentReceiptMail extends Mailable
         return new Content(
             view: 'emails.payment_receipt',
             with: [
-                'supportEmail' => AppSetting::get('support_email', 'support@medikabiz.com'),
+                'supportEmail' => AppSetting::get('support_email', 'medikabiz@gmail.com'),
             ],
         );
     }

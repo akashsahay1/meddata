@@ -33,7 +33,7 @@ class WelcomeMail extends Mailable
         return new Content(
             view: 'emails.welcome',
             with: [
-                'supportEmail' => AppSetting::get('support_email', 'support@medikabiz.com'),
+                'supportEmail' => AppSetting::get('support_email', 'medikabiz@gmail.com'),
             ],
         );
     }

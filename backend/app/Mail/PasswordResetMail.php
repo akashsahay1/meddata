@@ -29,7 +29,7 @@ class PasswordResetMail extends Mailable
         return new Content(
             view: 'emails.password_reset',
             with: [
-                'supportEmail' => AppSetting::get('support_email', 'support@medikabiz.com'),
+                'supportEmail' => AppSetting::get('support_email', 'medikabiz@gmail.com'),
             ],
         );
     }

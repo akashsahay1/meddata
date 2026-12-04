@@ -8,7 +8,7 @@ class AppInfo {
   static const int build = 5;
 
   static const String website = 'https://www.medikabiz.com';
-  static const String supportEmail = 'support@medikabiz.com';
+  static const String supportEmail = 'medikabiz@gmail.com';
   static const String supportPhone = '+91 70537 92466';
   static const String supportWhatsApp = '917053792466';
   static const String address = 'C/o Alok Singh, Village Ganeshi Kheda, '

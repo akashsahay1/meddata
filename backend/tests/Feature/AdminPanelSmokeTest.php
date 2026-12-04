@@ -114,6 +114,7 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('<meta property="og:image" content="http', false)
             ->assertSee('/images/og-medikabiz.png">', false)
             ->assertDontSee('Sign in')
+            ->assertSee('googletagmanager.com/gtag/js?id=G-FL7K967QCK', false)
             ->assertSee('<meta name="google-site-verification" content="GJ0CwLJLGr9n9TeT35OKtUsKX2NIjEP6tMyoDI3a21c">', false)
             // One QR code for every device, pointing at /get.
             ->assertSee('src="/images/qr-get-app.svg"', false)
@@ -145,25 +146,33 @@ class AdminPanelSmokeTest extends TestCase
             '/disclaimer' => 'Disclaimer',
             '/contact' => 'Contact Us',
         ];
-        $home = $this->get('/')->assertOk()->assertDontSee('Yatharthvadi')->assertDontSee('Section 8');
+        // Footer (every page): Alok's line and logo, the support inbox, social pages.
+        $home = $this->get('/')->assertOk()->assertDontSee('Section 8')
+            ->assertSee('A venture of Yatharthvadi Foundation')->assertSee('src="/images/yatharthvadi-foundation.png"', false)
+            ->assertSee('mailto:medikabiz@gmail.com', false)
+            ->assertSee('href="https://www.instagram.com/medikabiz"', false)
+            ->assertSee('href="https://www.youtube.com/@MedikaBiz"', false);
+        $this->assertFileExists(public_path('images/yatharthvadi-foundation.png'));
         foreach ($pages as $path => $title) {
             $home->assertSee('href="'.$path.'"', false);
             $this->get($path)
                 ->assertOk()
                 ->assertSee("<h1>{$title}</h1>", false)
                 ->assertSee('Medikabiz')
-                ->assertDontSee('Yatharthvadi')
+                // Google Analytics on every page; the provider is still Medikabiz.
+                ->assertSee('googletagmanager.com/gtag/js?id=G-FL7K967QCK', false)
                 ->assertDontSee('Section 8')
                 ->assertSee('href="/privacy-policy"', false);
         }
-        $this->get('/cookie-policy')->assertSee(config('session.cookie'));
+        $this->get('/cookie-policy')->assertSee(config('session.cookie'))->assertSee('_ga');
         // The Android app sends usage to Google Analytics: the policy says so, and what it never sends.
         $this->get('/privacy-policy')->assertSee('Google Analytics for Firebase')
             ->assertSee('Never your stock, bills, customers or prices')->assertDontSee('no tracking');
         // The company's real details, no placeholders left.
         $this->get('/contact')->assertSee('Village Ganeshi Kheda')->assertSee('Alok Singh');
         foreach (array_keys($pages) as $path) {
-            $this->get($path)->assertDontSee('[', false);
+            // Outside scripts (the analytics tag has a []).
+            $this->assertStringNotContainsString('[', preg_replace('#<script.*?</script>#s', '', $this->get($path)->getContent()), $path);
         }
     }
 

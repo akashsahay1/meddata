@@ -29,7 +29,7 @@
                         <td style="padding:20px 32px; border-top:1px solid #eceff1; background-color:#fafbfc;">
                             <p style="margin:0; color:#8a97a3; font-size:12px; line-height:18px;">
                                 You are receiving this email because an action occurred on your Medikabiz account.
-                                If this wasn't you, please contact {{ $supportEmail ?? 'support@medikabiz.com' }}.
+                                If this wasn't you, please contact {{ $supportEmail ?? 'medikabiz@gmail.com' }}.
                             </p>
                             <p style="margin:8px 0 0; color:#b0bac3; font-size:12px;">
                                 &copy; {{ now()->year }} Medikabiz. All rights reserved.

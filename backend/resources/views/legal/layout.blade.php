@@ -28,6 +28,7 @@
 .legal th { font-family: var(--display); color: var(--ink); }
 .table-wrap { overflow-x: auto; }
 </style>
+@include('partials.analytics')
 </head>
 <body>
 @include('partials.site-header')
