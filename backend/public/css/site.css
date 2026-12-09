@@ -237,11 +237,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .foot-brand img { height: 36px; width: auto; margin-bottom: 12px; }
 .foot-brand .foot-venture { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .foot-brand .foot-venture img { height: 44px; width: 44px; margin: 0; border-radius: 8px; background: #fff; }
-.foot-brand .foot-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.foot-brand .foot-social a { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: #fff; transition: transform .15s; }
+.foot-brand .foot-social { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
+.foot-brand .foot-social a { display: grid; place-items: center; width: 44px; height: 44px; padding: 4px; background-clip: content-box !important; border-radius: 50%; color: #fff; transition: transform .15s; }
 .foot-brand .foot-social a:hover, .foot-brand .foot-social a:focus-visible { color: #fff; transform: translateY(-2px); }
 .foot-brand .foot-social a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.foot-brand .foot-social svg { fill: currentColor; }
+.foot-brand .foot-social svg { fill: currentColor; width: 22px; height: 22px; }
 .foot-social .social-facebook { background: #1877F2; }
 .foot-social .social-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
 .foot-social .social-linkedin { background: #0A66C2; }
