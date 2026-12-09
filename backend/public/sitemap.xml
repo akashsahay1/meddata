@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <url>
+       <loc>https://www.medikabiz.com/</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>1.0000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/privacy-policy</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/terms</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/refund-policy</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/delivery-policy</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/cookie-policy</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/disclaimer</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/delete-account</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+  <url>
+       <loc>https://www.medikabiz.com/contact</loc>
+       <lastmod>2026-12-09T11:09:29+00:00</lastmod>
+       <priority>0.8000</priority>
+  </url>
+</urlset>
