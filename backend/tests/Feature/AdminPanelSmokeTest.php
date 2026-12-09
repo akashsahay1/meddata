@@ -155,7 +155,11 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('A venture of Yatharthvadi Foundation')->assertSee('src="/images/yatharthvadi-foundation.png"', false)
             ->assertSee('mailto:medikabiz@gmail.com', false)
             ->assertSee('href="https://www.instagram.com/medikabiz"', false)
-            ->assertSee('href="https://www.youtube.com/@MedikaBiz"', false);
+            ->assertSee('href="https://www.youtube.com/@MedikaBiz"', false)
+            // Social pages are icons right under the foundation line, named for screen readers.
+            ->assertSeeInOrder(['A venture of Yatharthvadi Foundation', 'class="foot-social"',
+                'class="social-facebook"', 'aria-label="Medikabiz on Facebook"', 'aria-label="Medikabiz on Instagram"',
+                'aria-label="Medikabiz on LinkedIn"', 'aria-label="Medikabiz on YouTube"', 'foot-product'], false);
         $this->assertFileExists(public_path('images/yatharthvadi-foundation.png'));
         foreach ($pages as $path => $title) {
             $home->assertSee('href="'.$path.'"', false);

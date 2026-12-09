@@ -466,7 +466,7 @@ cd app && flutter test test/integration/
 - [x] Alok's WhatsApp requests (group "MedikaBiz Dev - Akash Sir", export with `python3 docs/whatsapp/sync.py`, `group.txt` gitignored):
   - Lifetime plan no longer sold (migration turns `premium_lifetime` off; past buyers still restore it; Play catalog sync no longer lists it). Deactivate the product in Play Console and drop "lifetime" from the Play listing text
   - Support email is medikabiz@gmail.com (app About, website, emails; check the admin setting `support_email` and `.env` `LEGAL_EMAIL` on the server)
-  - Website: Google Analytics tag G-FL7K967QCK on every page (cookie policy lists `_ga`), Facebook / Instagram / LinkedIn / YouTube in the footer, "A venture of Yatharthvadi Foundation" with its logo (footer and app About)
+  - Website: Google Analytics tag G-FL7K967QCK on every page (cookie policy lists `_ga`), Facebook / Instagram / LinkedIn / YouTube as brand-coloured icons under the foundation line in the footer (9 Dec 2026), "A venture of Yatharthvadi Foundation" with its logo (footer and app About)
   - Bills say "Made with Medikabiz · www.medikabiz.com" (A4, receipt, WhatsApp text)
   - Customer list: WhatsApp button on every party with a phone
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)

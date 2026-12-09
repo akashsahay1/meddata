@@ -5,6 +5,11 @@
         <img src="/images/medikabiz_logo_web.png" alt="Medikabiz" width="137" height="36">
         <p>Pharmacy management, made simpler.</p>
         <p class="foot-venture"><img src="/images/yatharthvadi-foundation.png" alt="Yatharthvadi Foundation logo" width="44" height="44"> A venture of Yatharthvadi Foundation</p>
+        <ul class="foot-social">
+          @foreach (config('legal.social') as $name => $url)
+            <li><a class="social-{{ strtolower($name) }}" href="{{ $url }}" rel="noopener" target="_blank" aria-label="Medikabiz on {{ $name }}" title="{{ $name }}">@include('partials.social-icon', ['name' => $name])</a></li>
+          @endforeach
+        </ul>
       </div>
       <nav aria-labelledby="foot-product">
         <h2 id="foot-product">Product</h2>
@@ -33,9 +38,6 @@
           <li><a href="/contact">Contact us</a></li>
           <li><a href="https://wa.me/{{ config('legal.whatsapp') }}">WhatsApp {{ config('legal.phone') }}</a></li>
           <li><a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a></li>
-          @foreach (config('legal.social') as $name => $url)
-            <li><a href="{{ $url }}" rel="noopener" target="_blank">{{ $name }}</a></li>
-          @endforeach
         </ul>
       </div>
     </div>

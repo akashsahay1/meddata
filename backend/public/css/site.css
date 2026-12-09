@@ -237,6 +237,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .foot-brand img { height: 36px; width: auto; margin-bottom: 12px; }
 .foot-brand .foot-venture { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .foot-brand .foot-venture img { height: 44px; width: 44px; margin: 0; border-radius: 8px; background: #fff; }
+.foot-brand .foot-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.foot-brand .foot-social a { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: #fff; transition: transform .15s; }
+.foot-brand .foot-social a:hover, .foot-brand .foot-social a:focus-visible { color: #fff; transform: translateY(-2px); }
+.foot-brand .foot-social a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.foot-brand .foot-social svg { fill: currentColor; }
+.foot-social .social-facebook { background: #1877F2; }
+.foot-social .social-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+.foot-social .social-linkedin { background: #0A66C2; }
+.foot-social .social-youtube { background: #FF0000; }
 .foot-legal { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--navy-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: .85rem; }
 @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .foot-grid { grid-template-columns: 1fr; } }
