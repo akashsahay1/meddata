@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Delete Your Account')
+@section('meta_title', 'Delete Account: MedikaBiz – Account & Data Deletion')
+@section('description', 'Learn how to request deletion of your MedikaBiz account and associated personal data. Find information about the account deletion process and data handling.')
 @section('content')
 <style>
 .del-form { display: grid; gap: 16px; max-width: 460px; margin: 8px 0 24px; }

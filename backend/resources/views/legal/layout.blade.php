@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>@yield('title') · Medikabiz</title>
-<meta name="description" content="@yield('title') for {{ config('legal.company') }}, the pharmacy stock and billing app.">
+<title>@yield('meta_title', $__env->yieldContent('title').' · Medikabiz')</title>
+<meta name="description" content="@yield('description')">
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +33,7 @@
 <body>
 @include('partials.site-header')
 
+@section('page')
 <section class="band dark legal-hero">
   <div class="wrap">
     <span class="eyebrow">Legal</span>
@@ -46,6 +47,7 @@
     @yield('content')
   </article>
 </main>
+@show
 
 @include('partials.site-footer')
 </body>

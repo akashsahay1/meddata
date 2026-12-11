@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="google-site-verification" content="GJ0CwLJLGr9n9TeT35OKtUsKX2NIjEP6tMyoDI3a21c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Medikabiz</title>
+<title>Pharmacy Management Software for Medical Stores | MedikaBiz</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Pharmacy inventory, expiry alerts, GST billing and reports for Indian medical shops. 7-day free trial, then ₹99 a month or ₹999 a year.">
+<meta name="description" content="Manage medicine stock, billing, expiry tracking, customer dues and pharmacy reports with MedikaBiz, an easy-to-use pharmacy management software for medical stores.">
+<meta name="keywords" content="Pharmacy Management Software, Pharmacy Billing Software, Medical Store Management Software, Pharmacy Inventory Management, Medicine Stock Management, Pharmacy POS Software, Medicine Expiry Tracking, Chemist Shop Software, Pharmacy Business Management, Medical Shop Billing Software">
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <meta property="og:type" content="website">

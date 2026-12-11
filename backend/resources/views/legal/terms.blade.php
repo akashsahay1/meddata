@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Terms of Service')
+@section('meta_title', 'Terms and Conditions | MedikaBiz – Terms of Use')
+@section('description', 'Read the MedikaBiz Terms and Conditions to understand the rules, user responsibilities, subscription terms and conditions for accessing and using our pharmacy management software.')
 @section('content')
 <div class="summary">
   <p><b>In short:</b> Medikabiz is a tool to help you run your pharmacy. You stay responsible for your shop, your medicines, your bills and your tax filings. Try it free for 7 days; after that, a plan is paid in advance and doesn't renew by itself. Your data is yours.</p>

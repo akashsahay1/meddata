@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Contact Us')
+@section('meta_title', 'Contact MedikaBiz: Pharmacy Management Software Support')
+@section('description', 'Contact MedikaBiz for pharmacy management software enquiries, product assistance, billing and inventory support. Our team is here to help medical store owners.')
 @section('content')
 <div class="summary">
   <p><b>Fastest:</b> message us on WhatsApp at <b>{{ config('legal.phone') }}</b>. We help with installing, setting up your shop, plans and payments.</p>

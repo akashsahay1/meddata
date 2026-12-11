@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Privacy Policy')
+@section('meta_title', 'Privacy Policy: MedikaBiz – Pharmacy Management Software')
+@section('description', 'Read the MedikaBiz Privacy Policy to understand how we collect, use, store and protect your personal information when you use our pharmacy management software and website.')
 @section('content')
 <div class="summary">
   <p><b>In short:</b> we collect what the app needs to run your shop: your account, your shop's details, its stock and bills. We use it only to provide Medikabiz. We don't sell it and we don't show ads. The Android app uses Google Analytics only to count how the app is used (section 2), never to advertise. You can ask us to see, correct or delete your data at any time.</p>

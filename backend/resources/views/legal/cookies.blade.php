@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Cookie Policy')
+@section('meta_title', 'Cookies Policy: MedikaBiz – Pharmacy Management Software')
+@section('description', 'Read the MedikaBiz Cookies Policy to understand how cookies and similar technologies are used on our website to improve user experience, analyse website traffic and support website functionality.')
 @section('content')
 <div class="summary">
   <p><b>In short:</b> our website uses only the cookies it needs to work securely. No advertising cookies, no tracking, no analytics.</p>

@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Refund & Cancellation Policy')
+@section('meta_title', 'Refund Policy | MedikaBiz – Subscription & Payment Terms')
+@section('description', 'Read the MedikaBiz Refund Policy to understand the terms and conditions for subscription payments, refund eligibility, cancellation requests and refund procedures.')
 @section('content')
 <div class="summary">
   <p><b>In short:</b> try every feature free for 7 days before you pay. Plans bought in the Android app go through Google Play and renew until you cancel them there; cancel any time and you keep your plan to the end of the period you paid for. If you were charged twice, or paid and your plan didn't start, you get a full refund. Plans bought in the Windows or Mac app are paid once through Razorpay and don't renew by themselves, so there is nothing to cancel.</p>

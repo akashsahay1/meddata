@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Delivery Policy')
+@section('meta_title', 'Delivery Policy | MedikaBiz – Software Subscription Access')
+@section('description', 'Read the MedikaBiz Delivery Policy to understand how software access is provided after subscription purchase, account activation and applicable service delivery terms.')
 @section('content')
 <p>Medikabiz is software. Nothing physical is shipped.</p>
 

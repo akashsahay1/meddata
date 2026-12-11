@@ -1,5 +1,7 @@
 @extends('legal.layout')
 @section('title', 'Disclaimer')
+@section('meta_title', 'Disclaimer | MedikaBiz – Pharmacy Management Software')
+@section('description', 'Read the MedikaBiz Disclaimer to understand the limitations of information, responsibilities and terms associated with using our website and pharmacy management software.')
 @section('content')
 <h2>Not medical advice</h2>
 <p>Medikabiz is business software for stock, billing and accounts. It doesn't give medical, pharmaceutical or dosage advice, doesn't check prescriptions, and is not a substitute for the judgement of a registered pharmacist.</p>
