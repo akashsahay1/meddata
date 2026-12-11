@@ -137,6 +137,23 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('Sign in');
     }
 
+    public function test_the_about_page_says_who_is_behind_medikabiz(): void
+    {
+        $this->get('/')->assertSee('href="/about"', false);
+        $this->get('/about')->assertSee('U85490UP2024NPL211720')->assertSee('767610555')
+            ->assertSee('https://www.mca.gov.in', false);
+
+        config(['legal.foundation.cin' => null, 'legal.foundation.duns' => null]);
+        $this->get('/about')->assertOk()
+            ->assertSee('About Medikabiz')
+            ->assertSee('Yatharthvadi Foundation')->assertSee('src="/images/yatharthvadi-foundation.png"', false)
+            ->assertSee('Section 8 company')->assertSee('Suryabhan Singh')
+            ->assertSee('href="https://www.yatharthvadi.org/"', false)
+            ->assertSee('googletagmanager.com/gtag/js?id=G-FL7K967QCK', false)
+            // A number we don't have yet is left out, never a placeholder.
+            ->assertDontSee('CIN')->assertDontSee('D-U-N-S');
+    }
+
     // Razorpay and Indian data-protection rules expect these pages; each is
     // linked from the footer of every page.
     public function test_the_legal_pages_open_from_the_footer(): void
@@ -150,16 +167,19 @@ class AdminPanelSmokeTest extends TestCase
             '/disclaimer' => 'Disclaimer',
             '/contact' => 'Contact Us',
         ];
-        // Footer (every page): Alok's line and logo, the support inbox, social pages.
+        // Footer (every page): Alok's line, the support inbox, social pages.
         $home = $this->get('/')->assertOk()->assertDontSee('Section 8')
-            ->assertSee('A venture of Yatharthvadi Foundation')->assertSee('src="/images/yatharthvadi-foundation.png"', false)
+            ->assertDontSee('src="/images/yatharthvadi-foundation.png"', false)
             ->assertSee('mailto:medikabiz@gmail.com', false)
             ->assertSee('href="https://www.instagram.com/medikabiz"', false)
             ->assertSee('href="https://www.youtube.com/@MedikaBiz"', false)
-            // Social pages are icons right under the foundation line, named for screen readers.
-            ->assertSeeInOrder(['A venture of Yatharthvadi Foundation', 'class="foot-social"',
+            // Social pages are icons under the logo, named for screen readers; the address is in
+            // the Contact column, and the bottom line links to the foundation's website.
+            ->assertSeeInOrder(['class="foot-social"',
                 'class="social-facebook"', 'aria-label="Medikabiz on Facebook"', 'aria-label="Medikabiz on Instagram"',
-                'aria-label="Medikabiz on LinkedIn"', 'aria-label="Medikabiz on YouTube"', 'foot-product'], false);
+                'aria-label="Medikabiz on LinkedIn"', 'aria-label="Medikabiz on YouTube"', 'foot-product',
+                'mailto:medikabiz@gmail.com', 'class="foot-address">Yatharthvadi Foundation<br>Village Ganeshi Kheda', 'class="foot-legal"',
+                'A venture of <a href="https://www.yatharthvadi.org/"'], false);
         $this->assertFileExists(public_path('images/yatharthvadi-foundation.png'));
         foreach ($pages as $path => $title) {
             $home->assertSee('href="'.$path.'"', false);
@@ -177,7 +197,7 @@ class AdminPanelSmokeTest extends TestCase
         $this->get('/privacy-policy')->assertSee('Google Analytics for Firebase')
             ->assertSee('Never your stock, bills, customers or prices')->assertDontSee('no tracking');
         // The company's real details, no placeholders left.
-        $this->get('/contact')->assertSee('Village Ganeshi Kheda')->assertSee('Alok Singh');
+        $this->get('/contact')->assertSee('Village Ganeshi Kheda')->assertDontSee('C/o ')->assertSee('Alok Singh');
         foreach (array_keys($pages) as $path) {
             // Outside scripts (the analytics tag has a []).
             $this->assertStringNotContainsString('[', preg_replace('#<script.*?</script>#s', '', $this->get($path)->getContent()), $path);

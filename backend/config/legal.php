@@ -5,7 +5,7 @@
 // rules expect a postal address and a named grievance officer.
 return [
     'company' => 'Medikabiz',
-    'address' => env('LEGAL_ADDRESS', 'C/o Alok Singh, Village Ganeshi Kheda, Post Dhanikhera, Unnao, Uttar Pradesh 209801, India'),
+    'address' => env('LEGAL_ADDRESS', 'Village Ganeshi Kheda, Post Dhanikhera, Unnao, Uttar Pradesh 209863, India'),
     'email' => env('LEGAL_EMAIL', 'medikabiz@gmail.com'),
     'phone' => '+91 70537 92466',
     'whatsapp' => '917053792466',
@@ -19,6 +19,22 @@ return [
         'YouTube' => 'https://www.youtube.com/@MedikaBiz',
     ],
     'grievance_officer' => env('LEGAL_GRIEVANCE_OFFICER', 'Alok Singh'),
+    // The organisation behind Medikabiz (About page, /about). Facts as on
+    // yatharthvadi.org; a number left empty is not shown.
+    'foundation' => [
+        'name' => 'Yatharthvadi Foundation',
+        'type' => 'Section 8 company (not-for-profit)',
+        'cin' => 'U85490UP2024NPL211720',
+        'duns' => '767610555',
+        'address' => 'Village Ganeshi Khera, Post Dhanikhera, Unnao, Uttar Pradesh 209863, India',
+        'email' => 'info@yatharthvadi.org',
+        'website' => 'https://www.yatharthvadi.org/',
+        'people' => [
+            'Alok Singh' => 'Founder & CEO',
+            'Suryabhan Singh' => 'Co-Founder',
+            'Avdhesh Singh' => 'Director',
+        ],
+    ],
     'jurisdiction' => env('LEGAL_JURISDICTION', 'Unnao, Uttar Pradesh'),
     'updated' => '4 December 2026',
 ];

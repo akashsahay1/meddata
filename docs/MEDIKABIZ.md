@@ -469,6 +469,7 @@ cd app && flutter test test/integration/
   - Website: Google Analytics tag G-FL7K967QCK on every page (cookie policy lists `_ga`), Facebook / Instagram / LinkedIn / YouTube as brand-coloured icons under the foundation line in the footer (9 Dec 2026), "A venture of Yatharthvadi Foundation" with its logo (footer and app About)
   - Bills say "Made with Medikabiz · www.medikabiz.com" (A4, receipt, WhatsApp text)
   - Customer list: WhatsApp button on every party with a phone
+- [x] Website About page (`/about`, linked from header and footer): what Medikabiz is and who is behind it.
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
 
 ### Onboarding and payments audit (4 Dec 2026)
@@ -544,7 +545,7 @@ cd app && flutter test test/integration/
 | Mouse cursor | The hand on everything clickable, the arrow when disabled (owner, 16 Oct). Flutter now defaults buttons/ink to the arrow on desktop, so the theme sets the cursor for buttons, FAB, menus, tabs, switches; each `InkWell` / dropdown passes `WidgetStateMouseCursor.clickable`; `TapTarget` and bare `GestureDetector`s add a `MouseRegion` |
 | Distribution | Owner's decision (13 Nov 2026): the Android app goes to the **Google Play Store** (app id `com.medikabiz.app`, Play App Signing, our keystore is the upload key). Windows/Mac installers stay on the website |
 | Desktop layout | Decided by width (`AdaptiveLayout.isDesktop`, ≥ 900 px), not by OS; the Windows window has a 900×620 minimum so it always gets the rail. Wide windows get their own layouts (tables, columns, full width), not the phone screens stretched or centred |
-| Who runs the service | Owner's decision (13 Nov 2026): the website and legal pages name **Medikabiz** as the provider (`config/legal.php`), with the existing address and grievance officer. No Section 8 / social-work wording. Changed 4 Dec 2026 (Alok): one line "A venture of Yatharthvadi Foundation" with its logo, in the website footer and app About |
+| Who runs the service | Owner's decision (13 Nov 2026): the website and legal pages name **Medikabiz** as the provider (`config/legal.php`), with the existing address and grievance officer. No Section 8 / social-work wording. Changed 4 Dec 2026 (Alok): one line "A venture of Yatharthvadi Foundation" with its logo, in the website footer and app About. Changed 11 Dec 2026 (Akash): in the website footer that line is at the bottom, without the logo, and links to yatharthvadi.org; the address is in the Contact column under the foundation's name. The About page (`/about`) gives the foundation's details (type, people, address, CIN and D-U-N-S, all in `config/legal.php`). The legal pages still name Medikabiz |
 | Plans for sale | 4 Dec 2026 (Alok): Monthly and Yearly only; Lifetime turned off, past buyers keep it |
 
 ---

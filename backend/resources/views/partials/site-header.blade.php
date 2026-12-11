@@ -6,6 +6,7 @@
       <a href="/#pricing">Pricing</a>
       <a href="/#download">Download</a>
       <a href="/#faq">Questions</a>
+      <a href="/about">About</a>
       <a class="btn btn-teal btn-sm" href="/get">Start free trial</a>
     </nav>
   </div>

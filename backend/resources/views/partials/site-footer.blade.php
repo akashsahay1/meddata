@@ -4,7 +4,6 @@
       <div class="foot-brand">
         <img src="/images/medikabiz_logo_web.png" alt="Medikabiz" width="137" height="36">
         <p>Pharmacy management, made simpler.</p>
-        <p class="foot-venture"><img src="/images/yatharthvadi-foundation.png" alt="Yatharthvadi Foundation logo" width="44" height="44"> A venture of Yatharthvadi Foundation</p>
         <ul class="foot-social">
           @foreach (config('legal.social') as $name => $url)
             <li><a class="social-{{ strtolower($name) }}" href="{{ $url }}" rel="noopener" target="_blank" aria-label="Medikabiz on {{ $name }}" title="{{ $name }}">@include('partials.social-icon', ['name' => $name])</a></li>
@@ -35,15 +34,17 @@
       <div>
         <h2>Contact</h2>
         <ul>
+          <li><a href="/about">About us</a></li>
           <li><a href="/contact">Contact us</a></li>
           <li><a href="https://wa.me/{{ config('legal.whatsapp') }}">WhatsApp {{ config('legal.phone') }}</a></li>
           <li><a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a></li>
+          <li class="foot-address">{{ config('legal.foundation.name') }}<br>{{ config('legal.address') }}</li>
         </ul>
       </div>
     </div>
     <div class="foot-legal">
       <span>© {{ date('Y') }} {{ config('legal.company') }}. All rights reserved.</span>
-      <span>{{ config('legal.address') }}</span>
+      <span>A venture of <a href="{{ config('legal.foundation.website') }}" target="_blank" rel="noopener">{{ config('legal.foundation.name') }}</a></span>
     </div>
   </div>
 </footer>

@@ -21,6 +21,9 @@ Route::get('get', function (\Illuminate\Http\Request $request) {
     });
 })->name('get-app');
 
+// Who is behind Medikabiz.
+Route::view('about', 'about')->name('about');
+
 // Legal pages, linked from the footer (Google Play and Indian law ask for these).
 foreach ([
     'privacy-policy' => 'privacy',
