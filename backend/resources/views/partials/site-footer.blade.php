@@ -17,6 +17,7 @@
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/#download">Download</a></li>
           <li><a href="/#faq">Questions</a></li>
+          <li><a href="/installation-guide">Installation Guide</a></li>
         </ul>
       </nav>
       <nav aria-labelledby="foot-legal">

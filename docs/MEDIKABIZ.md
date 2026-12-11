@@ -470,6 +470,7 @@ cd app && flutter test test/integration/
   - Bills say "Made with Medikabiz · www.medikabiz.com" (A4, receipt, WhatsApp text)
   - Customer list: WhatsApp button on every party with a phone
 - [x] Website About page (`/about`, linked from header and footer): what Medikabiz is and who is behind it.
+- [x] Installation Guide page (`/installation-guide`, linked in the footer) with a PDF to download. The PDF is made from `docs/guide/guide.html` (command in the file); copy it to `backend/public/guide/` too
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
 
 ### Onboarding and payments audit (4 Dec 2026)

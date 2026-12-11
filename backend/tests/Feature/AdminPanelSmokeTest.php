@@ -137,6 +137,17 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSee('Sign in');
     }
 
+    public function test_the_installation_guide_page_downloads_the_pdf(): void
+    {
+        $this->get('/')->assertSee('href="/installation-guide"', false);
+        $this->get('/installation-guide')->assertOk()
+            ->assertSee('<h1>Installation Guide</h1>', false)
+            ->assertSee('Download Installation Guide')
+            ->assertSee('href="/guide/Medikabiz-Installation-Guide.pdf?v=', false);
+        $this->assertFileExists(public_path('guide/Medikabiz-Installation-Guide.pdf'));
+        $this->assertFileExists(public_path('guide/cover.webp'));
+    }
+
     public function test_the_about_page_says_who_is_behind_medikabiz(): void
     {
         $this->get('/')->assertSee('href="/about"', false);

@@ -24,6 +24,9 @@ Route::get('get', function (\Illuminate\Http\Request $request) {
 // Who is behind Medikabiz.
 Route::view('about', 'about')->name('about');
 
+// How to install and start (a page with the PDF, public/guide).
+Route::view('installation-guide', 'installation-guide')->name('installation-guide');
+
 // Legal pages, linked from the footer (Google Play and Indian law ask for these).
 foreach ([
     'privacy-policy' => 'privacy',

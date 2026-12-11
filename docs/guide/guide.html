@@ -1,0 +1,101 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><title>Medikabiz Installation Guide</title>
+<!-- Make the PDF: chrome --headless --no-pdf-header-footer --print-to-pdf=../Medikabiz-Installation-Guide.pdf guide.html -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--navy:#071D3B;--teal:#00785C;--mint:#DFF5EE;--slate:#50617D;--line:#DCE5EE}
+body{margin:0;font:500 13pt/1.5 Figtree,"Segoe UI",sans-serif;color:#0B1730}
+.p{width:210mm;height:297mm;padding:15mm 16mm 20mm;position:relative;overflow:hidden;break-after:page;background:#fff}.p:last-child{break-after:auto}
+.p>footer{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font-size:9pt;color:var(--slate);border-top:1px solid var(--line);padding-top:2.5mm}
+h1,h2,h3{font-family:"Hanken Grotesk","Segoe UI",sans-serif;margin:0;line-height:1.15}
+p{margin:0}
+.top{display:flex;gap:6mm;align-items:center;margin-bottom:7mm}
+.n{flex:none;width:17mm;height:17mm;border-radius:5mm;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 24pt "Hanken Grotesk"}
+.top h2{font-size:24pt;font-weight:800}.top p{color:var(--slate);font-size:12pt}
+ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:3.6mm}
+ol li{counter-increment:s;position:relative;padding-left:11mm;min-height:8mm}
+ol li::before{content:counter(s);position:absolute;left:0;top:-.5mm;width:7.6mm;height:7.6mm;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 10.5pt "Hanken Grotesk"}
+b{font-weight:700}.k{background:var(--mint);color:#005A45;border-radius:1.6mm;padding:.2mm 1.8mm;font-weight:700;white-space:nowrap}
+.box{border:1px solid var(--line);border-radius:5mm;padding:5.5mm 6mm}.box h3{font-size:14.5pt;margin-bottom:3.5mm}.box h3 small{display:block;font:500 10pt Figtree;color:var(--slate);margin-top:.8mm}
+.tip{background:#FFF4DF;border-radius:4mm;padding:4mm 5mm;margin-top:5mm}.ok{background:var(--mint)}
+.two{display:grid;grid-template-columns:1fr 66mm;gap:8mm;align-items:start}
+.ph{border:2.2mm solid #15171B;border-radius:7mm;overflow:hidden;background:#fff}.ph img{display:block;width:100%}
+.cap{text-align:center;font-size:9.5pt;color:var(--slate);margin-top:2mm}
+.stack{display:grid;gap:5mm}
+table{width:100%;border-collapse:collapse;font-size:12.5pt}td,th{text-align:left;padding:2.6mm 3mm;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:"Hanken Grotesk"}
+.cover{background:var(--navy);color:#fff;padding-top:22mm}.cover h1{font-size:41pt;font-weight:800;margin:18mm 0 5mm}.cover .l{font-size:15pt;color:#DCE6F3;max-width:140mm}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:14mm}.steps div{background:#0E2A52;border:1px solid #1E3B66;border-radius:4mm;padding:4.2mm 5mm;display:flex;gap:4mm;align-items:center;font:700 13pt "Hanken Grotesk"}.steps i{font-style:normal;color:#00D6A4;font-size:19pt;width:7mm}
+.qr{margin-top:13mm;display:flex;gap:7mm;align-items:center}.qr img{width:36mm;background:#fff;border-radius:3mm;padding:2mm}.qr b{font-size:15pt}.cover>footer{color:#B8C5D9;border-color:#1E3B66}
+</style></head><body>
+
+<section class="p cover"><img src="img/medikabiz_logo_web.png" style="height:17mm" alt="Medikabiz">
+<h1>Installation<br>Guide</h1><p class="l">From installing the app to paying for your plan. Follow the steps in order.</p>
+<div class="steps"><div><i>1</i>Install the app</div><div><i>2</i>Create your account</div><div><i>3</i>Add your shop details</div><div><i>4</i>Add your medicines</div><div><i>5</i>Make your first bill</div><div><i>6</i>Pay for your plan</div></div>
+<div class="qr"><img src="img/qr-get-app.svg" alt="QR code to download"><div><b>Scan to download</b><p>or open www.medikabiz.com/get</p><p style="margin-top:4mm">Need help? WhatsApp or call<br><b>+91 70537 92466</b></p></div></div>
+<footer><span>www.medikabiz.com</span><span>A venture of Yatharthvadi Foundation</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">1</div><div><h2>Install the app</h2><p>Choose your device. You can use more than one.</p></div></div>
+<div class="stack">
+<div class="box"><h3>Android phone or tablet<small>Android 7.0 or newer</small></h3><ol><li>Scan the QR code on page 1, or open the <b>Play Store</b> and search <b>Medikabiz</b>.</li><li>Tap <span class="k">Install</span>.</li><li>When it finishes, tap <span class="k">Open</span>.</li></ol></div>
+<div class="box"><h3>Windows computer<small>Windows 10 or 11, 64-bit</small></h3><ol><li>Open <b>www.medikabiz.com</b> in your browser and click <span class="k">Download for Windows</span>.</li><li>Open the downloaded file, <b>Medikabiz-Setup.exe</b>.</li><li>If you see "Windows protected your PC", click <span class="k">More info</span>, then <span class="k">Run anyway</span>.</li><li>Tick <b>Create a desktop shortcut</b>, then click <span class="k">Next</span> and <span class="k">Install</span>.</li><li>Click <span class="k">Finish</span>. Medikabiz opens.</li></ol></div>
+<div class="box"><h3>Mac<small>macOS 12 or newer</small></h3><ol><li>Open <b>www.medikabiz.com</b> and click <span class="k">Download for Mac</span>.</li><li>Open the file and drag <b>Medikabiz</b> into <b>Applications</b>.</li></ol></div></div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 2</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">2</div><div><h2>Create your account</h2><p>Free for 7 days. No payment details needed.</p></div></div>
+<div class="two"><div><ol><li>Open Medikabiz. Read the welcome screens, or tap <span class="k">Skip</span>.</li><li>On the log in screen, tap <span class="k">Start free trial</span> at the bottom.</li><li>Fill in the form:
+<table style="margin-top:2mm"><tr><td><b>Full name</b></td><td>Your name</td></tr><tr><td><b>Email</b></td><td>An email you can open. You log in with it.</td></tr><tr><td><b>Phone</b></td><td>Your mobile number (optional)</td></tr><tr><td><b>Password</b></td><td>8 characters or more</td></tr></table></li><li>Tap <span class="k">Create account</span>.</li></ol>
+<div class="tip ok"><b>Done.</b> Your 7-day trial starts now, with every feature open.</div>
+<div class="tip"><b>Using a second device?</b> Do not create another account. Tap <b>Log in</b> and use the same email and password. Your stock and bills will appear there too.</div>
+<div class="tip"><b>Write down your email and password</b> and keep them safe.</div></div>
+<div><div class="ph"><img src="img/signup.jpg" alt=""></div><p class="cap">Create your account</p></div></div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 3</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">3</div><div><h2>Add your shop details</h2><p>These are printed on every bill.</p></div></div>
+<ol style="margin-bottom:6mm"><li>On a phone, tap the <b>person icon</b> at the top right of Home. On a computer, click <b>Profile</b> on the left.</li><li>Tap <span class="k">Shop &amp; invoice details</span>.</li><li>Fill in your <b>shop name, address, phone, drug licence no., GSTIN</b> and <b>state</b>.</li><li>Tap <span class="k">Save</span> at the bottom.</li></ol>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm;align-items:start"><div><div class="ph"><img src="img/home.jpg" alt=""></div><p class="cap">Home: person icon, top right</p></div><div><div class="ph"><img src="img/profile.jpg" alt=""></div><p class="cap">Profile: Shop &amp; invoice details</p></div><div><div class="ph"><img src="img/shop.jpg" alt=""></div><p class="cap">Fill in and save</p></div></div>
+<div class="tip"><b>No GST number?</b> Leave GSTIN empty. You can add it later.</div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 4</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">4</div><div><h2>Add your medicines</h2><p>Choose the way that suits you.</p></div></div>
+<div class="two"><div class="stack"><div class="box"><h3>One by one</h3><ol><li>Tap <span class="k">+</span> at the bottom of Home.</li><li>Fill in <b>name, quantity, prices</b> and <b>expiry date</b>.</li><li>Tablets: also fill in <b>Tablets per strip</b>.</li><li>Tap <span class="k">Add medicine</span>.</li></ol></div>
+<div class="box"><h3>All at once, from Excel</h3><ol><li>Open <b>Profile</b> and tap <span class="k">Import stock from Excel / CSV</span>.</li><li>Choose your file. Each row needs a <b>medicine name, quantity</b> and <b>expiry date</b>.</li><li>Check the columns and rows, then import.</li></ol></div>
+<div class="box"><h3>From a supplier's bill</h3><ol><li>On the Add Medicine screen, tap <span class="k">Scan invoice</span>.</li><li>Take a photo of the bill or choose a file.</li><li>Check every line against the paper bill before saving.</li></ol></div></div>
+<div><div class="ph"><img src="img/add.jpg" alt=""></div><p class="cap">Add Medicine</p></div></div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 5</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">5</div><div><h2>Make your first bill</h2><p>You need internet to make a bill.</p></div></div>
+<div class="two"><div><ol><li>On Home, tap <span class="k">New bill</span>.</li><li>Type the medicine name, or scan its barcode. Tap it to add it.</li><li>Change the quantity with <b>−</b> and <b>+</b>. A strip medicine is added one strip at a time.</li><li>Add the customer's name and phone if you want to. You can leave this empty.</li><li>Choose how the customer paid: <b>Cash, UPI, Card</b> or <b>Credit</b>.</li><li>Check the total and tap <span class="k">Create bill</span>.</li></ol>
+<div class="tip ok"><b>Stock goes down by itself.</b> Medikabiz uses the batch that expires first.</div>
+<div class="tip"><b>Credit</b> means the customer pays later. Choose the customer's account so the balance is remembered.</div></div>
+<div><div class="ph"><img src="img/bill.jpg" alt=""></div><p class="cap">New bill</p></div></div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 6</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">6</div><div><h2>Pay on an Android phone</h2><p>Through Google Play.</p></div></div>
+<div class="two"><div><ol><li>On Home, tap <span class="k">Subscribe</span> on the free trial bar. Or open <b>Profile</b> and tap <span class="k">Upgrade to Pro</span>.</li><li>Choose <b>Monthly</b> or <b>Yearly</b>.</li><li>Tap the green <span class="k">Subscribe</span> button.</li><li>Google Play opens. Choose how to pay (UPI, card or another way it offers) and confirm.</li><li>Wait for <b>"Thank you! Medikabiz Pro is unlocked."</b></li></ol>
+<table style="margin-top:6mm"><tr><th>Plan</th><th>Price</th></tr><tr><td>Monthly</td><td><b>₹99</b> a month</td></tr><tr><td>Yearly</td><td><b>₹999</b> a year</td></tr></table>
+<div class="tip"><b>Google Play plans renew by themselves.</b> To stop, open Play Store → your profile picture → Payments &amp; subscriptions → Subscriptions → Medikabiz → Cancel. You keep your plan until the paid time ends.</div>
+<div class="tip ok"><b>One plan, all devices.</b> Pay once and log in with the same account on your computer.</div></div>
+<div><div class="ph"><img src="img/pay-phone.jpg" alt=""></div><p class="cap">Choose a plan and subscribe</p></div></div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 7</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">6</div><div><h2>Pay on a Windows computer or Mac</h2><p>Through Razorpay. Skip this page if you paid on your phone.</p></div></div>
+<div style="display:grid;grid-template-columns:1fr 78mm;gap:8mm;align-items:start"><div><ol><li>Open <b>Profile</b> and click <span class="k">Upgrade to Pro</span>.</li><li>Choose <b>Monthly</b> or <b>Yearly</b>.</li><li>Click <span class="k">Continue</span>. A payment page opens in your browser.</li><li>Pay, and wait for <b>Payment successful</b>.</li><li>Go back to Medikabiz. It unlocks by itself. If not, click <span class="k">I've paid — check now</span>.</li></ol></div>
+<div><div class="ph" style="border-width:1.2mm;border-radius:3mm"><img src="img/pay-desktop.jpg" alt=""></div><p class="cap">Choose a plan</p></div></div>
+<div class="tip"><b>These plans do not renew by themselves.</b> When yours ends, pay again to continue.</div>
+<h3 style="font-size:17pt;margin:9mm 0 4mm">Check that your plan is active</h3>
+<div style="display:grid;grid-template-columns:1fr 88mm;gap:8mm;align-items:start"><ol><li>Open <b>Profile</b> and tap <span class="k">My plan</span>.</li><li>You should see your plan's name and a green <b>Active</b> label.</li></ol><div class="ph" style="border-width:1.2mm;border-radius:3mm"><img src="img/plan.jpg" alt=""></div></div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 8</span></footer></section>
+
+<section class="p"><div class="top"><div class="n">?</div><div><h2>If something goes wrong</h2><p>Try these first.</p></div></div>
+<table><tr><th style="width:62mm">Problem</th><th>What to do</th></tr>
+<tr><td><b>I forgot my password</b></td><td>On the log in screen, tap <b>Forgot password?</b></td></tr>
+<tr><td><b>I paid, but the app is still locked</b></td><td>Check you are logged in with the account you paid from. On the lock screen, tap <b>I already paid, refresh</b>.</td></tr>
+<tr><td><b>New phone, and my plan is missing</b></td><td>Log in with the same Medikabiz account. If it is still missing, open the plan screen and tap <b>Restore purchase</b>, using the same Google account you paid with.</td></tr>
+<tr><td><b>The payment failed, but money was taken</b></td><td>Do not pay again. Wait a few minutes, then message us with your payment number.</td></tr>
+<tr><td><b>"Could not load plans"</b></td><td>Check your internet, then tap <b>Retry</b>.</td></tr>
+<tr><td><b>I can't make a bill</b></td><td>Check your internet. Bills need it.</td></tr>
+<tr><td><b>My trial has ended</b></td><td>Choose a plan to open the app again (step 6).</td></tr></table>
+<div class="box" style="background:var(--navy);color:#fff;border:0;margin-top:12mm;padding:9mm"><h3 style="font-size:20pt">We are here to help</h3><p>WhatsApp or call: <b style="font-size:15pt">+91 70537 92466</b></p><p>Email: <b>medikabiz@gmail.com</b></p><p>Website: <b>www.medikabiz.com</b></p></div>
+<div class="tip"><b>Keep it safe.</b> Never share your password, UPI PIN or OTP with anyone. We will never ask for them.</div>
+<footer><span>Medikabiz Installation Guide</span><span>Page 9</span></footer></section>
+</body></html>
