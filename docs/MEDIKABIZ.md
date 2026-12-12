@@ -471,6 +471,7 @@ cd app && flutter test test/integration/
   - Customer list: WhatsApp button on every party with a phone
 - [x] Website About page (`/about`, linked from header and footer): what Medikabiz is and who is behind it.
 - [x] Installation Guide page (`/installation-guide`, linked in the footer) with a PDF to download. The PDF is made from `docs/guide/guide.html` (command in the file); copy it to `backend/public/guide/` too
+- [x] Floating WhatsApp button (bottom right) on every website page for customer support, to +91 70537 92466 (`config/legal.php` `whatsapp`), with the message "Hello, I need help with Medikabiz" (Alok, 12 Dec 2026). It comes with the footer partial, so new pages get it too
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
 
 ### Onboarding and payments audit (4 Dec 2026)

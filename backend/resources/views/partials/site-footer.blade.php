@@ -49,3 +49,4 @@
     </div>
   </div>
 </footer>
+@include('partials.whatsapp-button')

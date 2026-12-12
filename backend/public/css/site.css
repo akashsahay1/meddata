@@ -249,3 +249,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .foot-legal { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--navy-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: .85rem; }
 @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .foot-grid { grid-template-columns: 1fr; } }
+/* Floating WhatsApp button (every page, from the footer partial) */
+.wa-float { position: fixed; z-index: 50; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #25D366; color: #fff; box-shadow: 0 6px 18px rgba(11, 23, 48, .28); transition: transform .15s ease; }
+.wa-float svg { fill: currentColor; }
+.wa-float:hover { transform: scale(1.07); }
+.wa-float:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 50%; }
+@media (max-width: 600px) { .wa-float { width: 54px; height: 54px; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } .wa-float:hover { transform: none; } }

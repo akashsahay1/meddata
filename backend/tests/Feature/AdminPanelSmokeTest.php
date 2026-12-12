@@ -215,6 +215,20 @@ class AdminPanelSmokeTest extends TestCase
         }
     }
 
+    // Alok (12 Dec 2026): a floating WhatsApp button for customer support on every page.
+    public function test_every_website_page_has_the_floating_whatsapp_button(): void
+    {
+        $paths = ['/', '/about', '/installation-guide', '/privacy-policy', '/terms', '/refund-policy',
+            '/delivery-policy', '/cookie-policy', '/disclaimer', '/contact', '/delete-account'];
+        foreach ($paths as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'class="wa-float"'), $path);
+            $this->assertStringContainsString(
+                'class="wa-float" href="https://wa.me/917053792466?text=Hello%2C%20I%20need%20help%20with%20Medikabiz"', $html, $path);
+            $this->assertStringContainsString('aria-label="Chat with us on WhatsApp"', $html, $path);
+        }
+    }
+
     public function test_dashboard_renders_with_shop_data(): void
     {
         $this->seedShop();
