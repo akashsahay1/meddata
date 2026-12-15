@@ -478,7 +478,7 @@ cd app && flutter test test/integration/
 ### Onboarding and payments audit (4 Dec 2026)
 - [x] Razorpay: a paid order whose browser never came back starts the plan on the next refresh (`/auth/me`, `/entitlement` ask Razorpay about open orders of the last 3 days)
 - [x] Razorpay plan no longer overwritten by Google's notices for an old Play token
-- [x] Lock screen: refresh says what it found; "Use another account"; wording fits an ended plan
+- [x] Lock screen: refresh says what it found; "Log out" button beside the login email (was "Use another account"; Alok, 13 Dec 2026); wording fits an ended plan
 - [x] Changes refused for the free-plan limit are retried when a plan starts
 - [x] Payment start shows the server's reason; Restore with nothing says so; Forgot password offers WhatsApp help
 - [x] Sign-up answers before the welcome emails (sent after the response; SMTP timeout 5 s)

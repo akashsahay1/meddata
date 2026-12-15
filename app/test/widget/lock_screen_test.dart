@@ -1,5 +1,5 @@
 // The lock screen after a trial or plan ends: "refresh" says what it found,
-// and an owner signed in with the wrong login can switch accounts (paid on
+// and an owner signed in with the wrong login can log out (paid on
 // another email) instead of being stuck.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +25,7 @@ class _Sub extends SubscriptionService {
 }
 
 void main() {
-  testWidgets('refresh says no plan was found; Use another account logs out',
+  testWidgets('refresh says no plan was found; Log out asks, then logs out',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'auth_token_secure': true,
@@ -55,9 +55,11 @@ void main() {
     expect(sub.refreshes, 1);
     expect(find.textContaining('No plan found for old@example.com'), findsOneWidget);
 
-    await tester.tap(find.text('Use another account'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out?'), findsOneWidget);
+    expect(auth.isLoggedIn, isTrue, reason: 'asks first');
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Log out')));
     await tester.pumpAndSettle();
     expect(auth.isLoggedIn, isFalse);
   });

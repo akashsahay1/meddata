@@ -32,17 +32,17 @@ class _LockScreenState extends State<LockScreen> {
     if (!s.hasAccess) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('No plan found for ${email ?? 'this account'}. '
-              'Paid with another login? Use "Use another account" below.')));
+              'Paid with another login? Log out below and use that one.')));
     }
   }
 
-  Future<void> _useAnotherAccount() async {
+  Future<void> _logout() async {
     final bool ok = await showDialog<bool>(
           context: context,
           builder: (BuildContext ctx) => AlertDialog(
-            title: const Text('Use another account?'),
-            content: const Text('You will log out here. Log in with the email '
-                'that has your plan. Your data stays safe.'),
+            title: const Text('Log out?'),
+            content: const Text('To use a plan you already have, log in with the email '
+                'that has it. Your data stays safe.'),
             actions: <Widget>[
               TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
               TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Log out')),
@@ -183,7 +183,8 @@ class _LockScreenState extends State<LockScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
                   ),
-                  TextButton(onPressed: _useAnotherAccount, child: const Text('Use another account')),
+                  TextButton.icon(
+                      onPressed: _logout, icon: const Icon(Icons.logout, size: 18), label: const Text('Log out')),
                 ]),
               ),
               Expanded(
