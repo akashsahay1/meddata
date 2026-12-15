@@ -5,7 +5,7 @@
 // rules expect a postal address and a named grievance officer.
 return [
     'company' => 'Medikabiz',
-    'address' => env('LEGAL_ADDRESS', 'Village Ganeshi Kheda, Post Dhanikhera, Unnao, Uttar Pradesh 209863, India'),
+    'address' => env('LEGAL_ADDRESS', 'Village Ganeshi Khera, Post Dhanikhera, Unnao, Uttar Pradesh 209863, India'),
     'email' => env('LEGAL_EMAIL', 'medikabiz@gmail.com'),
     'phone' => '+91 70537 92466',
     'whatsapp' => '917053792466',

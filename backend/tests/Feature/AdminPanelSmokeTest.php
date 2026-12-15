@@ -193,7 +193,7 @@ class AdminPanelSmokeTest extends TestCase
             ->assertSeeInOrder(['class="foot-social"',
                 'class="social-facebook"', 'aria-label="Medikabiz on Facebook"', 'aria-label="Medikabiz on Instagram"',
                 'aria-label="Medikabiz on LinkedIn"', 'aria-label="Medikabiz on YouTube"', 'foot-product',
-                'mailto:medikabiz@gmail.com', 'class="foot-address">Yatharthvadi Foundation<br>Village Ganeshi Kheda', 'class="foot-legal"',
+                'mailto:medikabiz@gmail.com', 'class="foot-address">Yatharthvadi Foundation<br>Village Ganeshi Khera', 'class="foot-legal"',
                 'A venture of <a href="https://www.yatharthvadi.org/"'], false);
         $this->assertFileExists(public_path('images/yatharthvadi-foundation.png'));
         foreach ($pages as $path => $title) {
@@ -212,7 +212,7 @@ class AdminPanelSmokeTest extends TestCase
         $this->get('/privacy-policy')->assertSee('Google Analytics for Firebase')
             ->assertSee('Never your stock, bills, customers or prices')->assertDontSee('no tracking');
         // The company's real details, no placeholders left.
-        $this->get('/contact')->assertSee('Village Ganeshi Kheda')->assertDontSee('C/o ')->assertSee('Alok Singh');
+        $this->get('/contact')->assertSee('Village Ganeshi Khera')->assertDontSee('C/o ')->assertSee('Alok Singh');
         foreach (array_keys($pages) as $path) {
             // Outside scripts (the analytics tag has a []).
             $this->assertStringNotContainsString('[', preg_replace('#<script.*?</script>#s', '', $this->get($path)->getContent()), $path);

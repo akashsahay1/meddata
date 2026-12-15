@@ -11,6 +11,6 @@ class AppInfo {
   static const String supportEmail = 'medikabiz@gmail.com';
   static const String supportPhone = '+91 70537 92466';
   static const String supportWhatsApp = '917053792466';
-  static const String address = 'C/o Alok Singh, Village Ganeshi Kheda, '
-      'Post Dhanikhera, Unnao, Uttar Pradesh 209801, India';
+  static const String address = 'Village Ganeshi Khera, '
+      'Post Dhanikhera, Unnao, Uttar Pradesh 209863, India';
 }
