@@ -154,7 +154,7 @@ Every device in a shop shares inventory through the server. The sync engine (60s
 ### Auth (public, throttled)
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| POST | `/auth/register` | Create account |
+| POST | `/auth/register` | Create account (`phone` required: 10-digit Indian mobile, kept as 10 digits; `terms_accepted` must be true when sent) |
 | POST | `/auth/login` | Login → Bearer token |
 | POST | `/auth/forgot-password` | Request reset code |
 | POST | `/auth/reset-password` | Reset with code |
@@ -473,6 +473,7 @@ cd app && flutter test test/integration/
 - [x] Installation Guide page (`/installation-guide`, linked in the footer) with a PDF to download. The PDF is made from `docs/guide/guide.html` (command in the file); copy it to `backend/public/guide/` too
 - [x] Floating WhatsApp button (bottom right) on every website page for customer support, to +91 70537 92466 (`config/legal.php` `whatsapp`), with the message "Hello, I need help with Medikabiz" (Alok, 12 Dec 2026). It comes with the footer partial, so new pages get it too
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
+- [x] Sign-up (Alok, 14 Dec 2026): mobile number is required (10 digits starting 6–9; +91, 0, spaces and dashes are fine, stored as the 10 digits), and "I agree to the Terms of use" must be ticked (the link opens `/terms`). App blocks until both are right; server refuses a missing or wrong number and `terms_accepted: false`. Older app versions, which have no tick, can still sign up but now need the number. When the terms were accepted is not stored (owner's decision: no migration for it)
 - [x] Website (14 Dec 2026): own 404 page (`errors/404.blade.php`; the API still answers in JSON); the four download buttons are the same size
 
 ### Onboarding and payments audit (4 Dec 2026)

@@ -39,20 +39,31 @@ class AuthController extends Controller
      */
     public function register(Request $request): JsonResponse
     {
+        if (is_string($request->input('phone'))) {
+            $request->merge(['phone' => self::normalisePhone($request->input('phone'))]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(8)],
-            'phone' => ['nullable', 'string', 'max:32'],
+            'phone' => ['required', 'string', 'regex:/^[6-9][0-9]{9}$/'],
+            // The app refuses to sign up until "I agree" is ticked and then
+            // sends true. Older app versions leave it out and still sign up.
+            'terms_accepted' => ['sometimes', 'accepted'],
             'device_id' => ['nullable', 'string', 'max:255'],
             'platform' => ['nullable', 'string', 'max:32'],
+        ], [
+            'phone.required' => 'Enter your mobile number.',
+            'phone.regex' => 'Enter a 10-digit mobile number.',
+            'terms_accepted.accepted' => 'Please agree to the Terms of use.',
         ]);
 
         // is_admin is intentionally NOT taken from input; new API users are never admins.
         $user = new User;
         $user->name = $data['name'];
         $user->email = $data['email'];
-        $user->phone = $data['phone'] ?? null;
+        $user->phone = $data['phone'];
         $user->password = Hash::make($data['password']);
         $user->is_admin = false;
         $user->save();
@@ -391,6 +402,23 @@ class AuthController extends Controller
     }
 
     /* ---------------- helpers ---------------- */
+
+    /**
+     * An Indian mobile number as its 10 digits: drops spaces and dashes,
+     * and a leading +91, 91 or 0.
+     */
+    private static function normalisePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', $phone) ?? '';
+        if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
+            return substr($digits, 2);
+        }
+        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            return substr($digits, 1);
+        }
+
+        return $digits;
+    }
 
     private function userPayload(User $user): array
     {

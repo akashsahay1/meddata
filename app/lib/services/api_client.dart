@@ -175,14 +175,16 @@ class ApiClient {
     required String name,
     required String email,
     required String password,
-    String? phone,
+    required String phone,
+    required bool termsAccepted,
     String? deviceId,
   }) =>
       postResult('/auth/register', <String, dynamic>{
         'name': name,
         'email': email,
         'password': password,
-        if (phone != null && phone.isNotEmpty) 'phone': phone,
+        'phone': phone,
+        'terms_accepted': termsAccepted,
         'device_id': ?deviceId,
         // Names the device in Profile → Signed-in devices.
         'platform': AppPlatform.name,

@@ -172,13 +172,15 @@ class AuthService extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
-    String? phone,
+    required String phone,
+    required bool termsAccepted,
   }) async {
     final ({int status, Map<String, dynamic>? body}) r = await _api.register(
       name: name,
       email: email,
       password: password,
       phone: phone,
+      termsAccepted: termsAccepted,
       deviceId: deviceId,
     );
     return _handleAuthResult(r);

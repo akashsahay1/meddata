@@ -29,7 +29,47 @@ class AuthApiTest extends TestCase
             'name' => 'Test User',
             'email' => 'user@example.com',
             'password' => 'secret123',
+            'phone' => '9876543210',
+            'terms_accepted' => true,
         ], $overrides));
+    }
+
+    public function test_register_needs_a_mobile_number(): void
+    {
+        $this->register(['phone' => ''])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.phone.0', 'Enter your mobile number.');
+        $this->register(['phone' => '12345'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.phone.0', 'Enter a 10-digit mobile number.');
+        $this->assertDatabaseMissing('users', ['email' => 'user@example.com']);
+    }
+
+    public function test_register_keeps_the_mobile_number_as_ten_digits(): void
+    {
+        $this->register(['phone' => '+91 98765-43210'])
+            ->assertCreated()
+            ->assertJsonPath('user.phone', '9876543210');
+        $this->register(['email' => 'two@example.com', 'phone' => '09876543211'])
+            ->assertCreated()
+            ->assertJsonPath('user.phone', '9876543211');
+    }
+
+    public function test_register_refuses_terms_not_accepted(): void
+    {
+        $this->register(['terms_accepted' => false])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.terms_accepted.0', 'Please agree to the Terms of use.');
+        $this->assertDatabaseMissing('users', ['email' => 'user@example.com']);
+    }
+
+    // Older app versions have no "I agree" tick: they still sign up.
+    public function test_register_from_an_older_app_without_the_terms_tick(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Old App', 'email' => 'old@example.com',
+            'password' => 'secret123', 'phone' => '9876543210',
+        ])->assertCreated();
     }
 
     public function test_register_returns_token_user_and_premium_trial_entitlement(): void

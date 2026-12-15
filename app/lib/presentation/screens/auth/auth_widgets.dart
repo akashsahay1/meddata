@@ -198,6 +198,21 @@ class AuthValidators {
     return re.hasMatch(v.trim()) ? null : 'Enter a valid email';
   }
 
+  /// An Indian mobile number, like the server: 10 digits starting 6–9;
+  /// spaces, dashes and a leading +91 or 0 are fine.
+  static String? phone(String? v) {
+    String digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return 'Enter your mobile number';
+    if (digits.length == 12 && digits.startsWith('91')) {
+      digits = digits.substring(2);
+    } else if (digits.length == 11 && digits.startsWith('0')) {
+      digits = digits.substring(1);
+    }
+    return RegExp(r'^[6-9]\d{9}$').hasMatch(digits)
+        ? null
+        : 'Enter a 10-digit mobile number';
+  }
+
   static String? password(String? v) {
     if (v == null || v.isEmpty) return 'Enter a password';
     if (v.length < 8) return 'At least 8 characters';

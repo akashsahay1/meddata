@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/app_info.dart';
 
 import '../../../services/auth_service.dart';
 import '../../../theme/app_theme.dart';
@@ -7,7 +10,10 @@ import '../../widgets/ui_kit.dart';
 import 'auth_widgets.dart';
 
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  /// Opens a link (tests pass a fake; the app opens it outside the app).
+  final Future<void> Function(Uri uri)? open;
+
+  const SignupScreen({super.key, this.open});
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -21,6 +27,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _password = TextEditingController();
   bool _busy = false;
   bool _obscure = true;
+  bool _agreed = false;
 
   @override
   void dispose() {
@@ -41,6 +48,7 @@ class _SignupScreenState extends State<SignupScreen> {
         email: _email.text.trim(),
         phone: _phone.text.trim(),
         password: _password.text,
+        termsAccepted: _agreed,
       ),
       Future<String?>.delayed(const Duration(milliseconds: 300), () => null),
     ]);
@@ -54,6 +62,20 @@ class _SignupScreenState extends State<SignupScreen> {
     } else {
       // Success: pop back; the root gate rebuilds into the app (trial active).
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
+    }
+  }
+
+  Future<void> _openTerms() async {
+    final Uri uri = Uri.parse('${AppInfo.website}/terms');
+    if (widget.open != null) return widget.open!(uri);
+    final bool ok = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    ).catchError((Object _) => false);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open ${uri.toString()}')),
+      );
     }
   }
 
@@ -90,10 +112,11 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 16),
                   LabeledField(
-                    label: 'Phone (optional)',
-                    hint: 'Mobile number',
+                    label: 'Mobile number',
+                    hint: '10-digit mobile number',
                     controller: _phone,
                     keyboardType: TextInputType.phone,
+                    validator: AuthValidators.phone,
                   ),
                   const SizedBox(height: 16),
                   _PasswordField(
@@ -102,7 +125,13 @@ class _SignupScreenState extends State<SignupScreen> {
                     onToggle: () => setState(() => _obscure = !_obscure),
                     onSubmitted: (_) => _signup(),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
+                  _TermsTick(
+                    value: _agreed,
+                    onChanged: (bool v) => setState(() => _agreed = v),
+                    onOpenTerms: _openTerms,
+                  ),
+                  const SizedBox(height: 16),
                   if (_busy)
                     SizedBox(
                       width: double.infinity,
@@ -116,10 +145,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     )
                   else
-                    PrimaryButton(
-                      label: 'Create account',
-                      onPressed: _signup,
-                    ),
+                    PrimaryButton(label: 'Create account', onPressed: _signup),
                 ],
               ),
             ),
@@ -218,6 +244,96 @@ class _PasswordField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "I agree to the Terms of use" tick. Sign-up is refused until it is ticked.
+class _TermsTick extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback onOpenTerms;
+
+  const _TermsTick({
+    required this.value,
+    required this.onChanged,
+    required this.onOpenTerms,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle text = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColors.ink,
+    );
+    return FormField<bool>(
+      initialValue: value,
+      validator: (bool? v) =>
+          v == true ? null : 'Tick this to agree to the Terms of use',
+      builder: (FormFieldState<bool> field) {
+        final bool ticked = field.value ?? false;
+        void set(bool v) {
+          field.didChange(v);
+          // Once a "please tick" error is showing, clear it as soon as it's ticked.
+          if (field.hasError) field.validate();
+          onChanged(v);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Checkbox(
+                  value: ticked,
+                  semanticLabel: 'I agree to the Terms of use',
+                  onChanged: (bool? v) => set(v ?? false),
+                ),
+                Expanded(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      GestureDetector(
+                        onTap: () => set(!ticked),
+                        child: Text('I agree to the ', style: text),
+                      ),
+                      TextButton(
+                        onPressed: onOpenTerms,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                        ),
+                        child: Text(
+                          'Terms of use',
+                          style: text.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (field.hasError)
+              Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(
+                  field.errorText!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
