@@ -229,6 +229,20 @@ class AdminPanelSmokeTest extends TestCase
         }
     }
 
+    // A wrong website link shows our own page (header, footer, way back home);
+    // the app's API still answers a wrong path in JSON.
+    public function test_unknown_website_page_shows_the_custom_404_page(): void
+    {
+        $html = $this->get('/no-such-page')->assertNotFound()->getContent();
+        $this->assertStringContainsString("This page isn't here", html_entity_decode($html, ENT_QUOTES));
+        $this->assertStringContainsString('<meta name="robots" content="noindex">', $html);
+        $this->assertStringContainsString('href="/installation-guide"', $html);
+        $this->assertSame(1, substr_count($html, 'class="wa-float"'));
+        $this->assertStringNotContainsString('noindex', $this->get('/about')->getContent());
+
+        $this->get('/api/v1/no-such-endpoint')->assertNotFound()->assertJsonStructure(['message']);
+    }
+
     public function test_dashboard_renders_with_shop_data(): void
     {
         $this->seedShop();

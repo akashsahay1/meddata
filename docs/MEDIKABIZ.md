@@ -473,6 +473,7 @@ cd app && flutter test test/integration/
 - [x] Installation Guide page (`/installation-guide`, linked in the footer) with a PDF to download. The PDF is made from `docs/guide/guide.html` (command in the file); copy it to `backend/public/guide/` too
 - [x] Floating WhatsApp button (bottom right) on every website page for customer support, to +91 70537 92466 (`config/legal.php` `whatsapp`), with the message "Hello, I need help with Medikabiz" (Alok, 12 Dec 2026). It comes with the footer partial, so new pages get it too
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
+- [x] Website (14 Dec 2026): own 404 page (`errors/404.blade.php`; the API still answers in JSON)
 
 ### Onboarding and payments audit (4 Dec 2026)
 - [x] Razorpay: a paid order whose browser never came back starts the plan on the next refresh (`/auth/me`, `/entitlement` ask Razorpay about open orders of the last 3 days)
