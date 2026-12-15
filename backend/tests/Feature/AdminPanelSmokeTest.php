@@ -5,12 +5,16 @@ namespace Tests\Feature;
 use App\Filament\Resources\Shops\Pages\ViewShop;
 use App\Filament\Resources\Shops\RelationManagers\DevicesRelationManager;
 use App\Filament\Resources\Shops\RelationManagers\ProductsRelationManager;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Widgets\ProductCategoryChart;
 use App\Filament\Widgets\RecentShops;
 use App\Filament\Widgets\ShopGrowthChart;
 use App\Filament\Widgets\StatsOverview;
 use App\Models\Batch;
+use App\Models\Entitlement;
 use App\Models\MedicineMaster;
+use App\Models\Payment;
+use App\Models\Plan;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Models\ShopDevice;
@@ -241,6 +245,59 @@ class AdminPanelSmokeTest extends TestCase
         $this->assertStringNotContainsString('noindex', $this->get('/about')->getContent());
 
         $this->get('/api/v1/no-such-endpoint')->assertNotFound()->assertJsonStructure(['message']);
+    }
+
+    // The Users list says who is on a monthly or yearly plan, who is only on
+    // the free trial, and what each has paid.
+    public function test_users_list_shows_each_users_plan_and_what_they_paid(): void
+    {
+        $this->actingAs($this->admin());
+        $monthly = Plan::where('product_id', 'premium_monthly')->firstOrFail();
+        $yearly = Plan::where('product_id', 'premium_yearly')->firstOrFail();
+        $monthly->update(['price' => 99]);
+        $yearly->update(['price' => 999]);
+        $make = function (string $name, array $ent): User {
+            $user = User::create(['name' => $name, 'email' => Str::slug($name).'@example.com', 'password' => 'secret-password']);
+            Entitlement::create(['device_id' => $name, 'user_id' => $user->id] + $ent);
+
+            return $user;
+        };
+        $past = ['trial_started_at' => now()->subDays(40), 'trial_ends_at' => now()->subDays(33)];
+        $play = $make('Play Yearly', $past + ['plan_id' => $yearly->id, 'product_id' => 'premium_yearly', 'source' => 'google_play',
+            'status' => 'active', 'expiry_time' => now()->addYear()]);
+        $razorpay = $make('Razorpay Monthly', $past + ['plan_id' => $monthly->id, 'product_id' => 'premium_monthly', 'source' => 'razorpay',
+            'status' => 'active', 'expiry_time' => now()->addMonth()]);
+        foreach (['paid' => 99, 'created' => 999, 'failed' => 999] as $status => $amount) {
+            Payment::create(['device_id' => 'pc', 'user_id' => $razorpay->id, 'plan_id' => $monthly->id, 'amount' => $amount, 'status' => $status]);
+        }
+        Payment::create(['device_id' => 'pc', 'user_id' => $razorpay->id, 'plan_id' => $monthly->id, 'amount' => 49.5, 'status' => 'paid']);
+        $trial = $make('On Trial', ['source' => 'trial', 'trial_started_at' => now(), 'trial_ends_at' => now()->addDays(7)]);
+        $trialEnded = $make('Trial Over', $past + ['source' => 'trial']);
+        // The stored status is stale until the app next asks: the date decides.
+        $planEnded = $make('Plan Over', $past + ['plan_id' => $monthly->id, 'product_id' => 'premium_monthly', 'source' => 'google_play',
+            'status' => 'active', 'expiry_time' => now()->subDay()]);
+        $gift = $make('Given Free', $past + ['plan_id' => $yearly->id, 'product_id' => 'premium_yearly', 'source' => 'manual',
+            'status' => 'active', 'expiry_time' => now()->addYear()]);
+
+        $list = Livewire::test(ListUsers::class)->assertSuccessful();
+        foreach ([
+            [$play, 'yearly', '₹999.00 / year'], [$razorpay, 'monthly', '₹148.50'], [$trial, 'trial', '—'],
+            [$trialEnded, 'trial_ended', '—'], [$planEnded, 'plan_ended', '₹99.00 / month'], [$gift, 'yearly', '₹0.00'],
+            [$this->admin(), 'none', '—'],
+        ] as [$user, $plan, $paid]) {
+            $list->assertTableColumnStateSet('plan', $plan, $user)->assertTableColumnStateSet('paid', $paid, $user);
+        }
+        $list->assertSee('Yearly premium')->assertSee('Monthly premium')->assertSee('Free trial')
+            ->assertSee('Google Play plan price')->assertSee('Total by Razorpay');
+
+        $all = collect([$play, $razorpay, $trial, $trialEnded, $planEnded, $gift]);
+        foreach ([
+            'yearly' => [$play, $gift], 'monthly' => [$razorpay], 'trial' => [$trial], 'ended' => [$trialEnded, $planEnded],
+        ] as $plan => $expected) {
+            Livewire::test(ListUsers::class)->filterTable('plan', $plan)
+                ->assertCanSeeTableRecords($expected)
+                ->assertCanNotSeeTableRecords($all->reject(fn (User $u) => collect($expected)->contains($u)));
+        }
     }
 
     public function test_dashboard_renders_with_shop_data(): void

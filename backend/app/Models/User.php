@@ -8,6 +8,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -52,6 +53,18 @@ class User extends Authenticatable implements FilamentUser
     public function entitlement(): HasOne
     {
         return $this->hasOne(Entitlement::class)->latestOfMany();
+    }
+
+    /** Users on the free trial now, with no paid plan running. */
+    public function scopeOnTrial(Builder $query): void
+    {
+        $query->whereHas('entitlement', fn (Builder $e) => $e->withoutPaidAccess()->where('trial_ends_at', '>', now()));
+    }
+
+    /** Razorpay orders. Google Play purchases are not recorded here. */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     /**

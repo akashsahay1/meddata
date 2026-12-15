@@ -474,6 +474,7 @@ cd app && flutter test test/integration/
 - [x] Floating WhatsApp button (bottom right) on every website page for customer support, to +91 70537 92466 (`config/legal.php` `whatsapp`), with the message "Hello, I need help with Medikabiz" (Alok, 12 Dec 2026). It comes with the footer partial, so new pages get it too
 - [x] One download link, `medikabiz.com/get` (Android → Google Play, Windows → installer, else → `/#download`), and its QR code on the website (Download section) and for print (`docs/medikabiz-download-qr.png`)
 - [x] Sign-up (Alok, 14 Dec 2026): mobile number is required (10 digits starting 6–9; +91, 0, spaces and dashes are fine, stored as the 10 digits), and "I agree to the Terms of use" must be ticked (the link opens `/terms`). App blocks until both are right; server refuses a missing or wrong number and `terms_accepted: false`. Older app versions, which have no tick, can still sign up but now need the number. When the terms were accepted is not stored (owner's decision: no migration for it)
+- [x] Admin → Users (15 Dec 2026): each user's plan as a badge (Monthly / Yearly / Lifetime premium, Free trial, Plan ended, Trial ended) with its date, a Plan filter, and what they paid. Razorpay amounts are the recorded payments added up; Google Play amounts are not stored, so a Play user shows the plan's current price, labelled "Google Play plan price"
 - [x] Website (14 Dec 2026): own 404 page (`errors/404.blade.php`; the API still answers in JSON); the four download buttons are the same size
 
 ### Onboarding and payments audit (4 Dec 2026)
