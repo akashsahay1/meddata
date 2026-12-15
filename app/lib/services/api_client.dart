@@ -177,6 +177,7 @@ class ApiClient {
     required String password,
     required String phone,
     required bool termsAccepted,
+    String? referralCode,
     String? deviceId,
   }) =>
       postResult('/auth/register', <String, dynamic>{
@@ -185,6 +186,8 @@ class ApiClient {
         'password': password,
         'phone': phone,
         'terms_accepted': termsAccepted,
+        if (referralCode != null && referralCode.isNotEmpty)
+          'referral_code': referralCode,
         'device_id': ?deviceId,
         // Names the device in Profile → Signed-in devices.
         'platform': AppPlatform.name,

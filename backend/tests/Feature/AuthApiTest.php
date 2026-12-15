@@ -55,6 +55,38 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('user.phone', '9876543211');
     }
 
+    public function test_register_saves_the_referral_code_however_it_is_typed(): void
+    {
+        $code = \App\Models\ReferralCode::create(['code' => 'MB7K4P']);
+        $this->register(['referral_code' => ' mb-7k 4p '])->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => 'user@example.com', 'referral_code_id' => $code->id]);
+    }
+
+    public function test_register_refuses_a_wrong_or_switched_off_referral_code(): void
+    {
+        \App\Models\ReferralCode::create(['code' => 'MBOFF2', 'is_active' => false]);
+        foreach (['MBXXXX', 'MBOFF2', str_repeat('A', 50), ['MBOFF2']] as $code) {
+            $this->register(['referral_code' => $code])
+                ->assertStatus(422)
+                ->assertJsonPath('message', 'This referral code is not right. Check it or leave it empty.');
+        }
+        $this->assertDatabaseMissing('users', ['email' => 'user@example.com']);
+    }
+
+    public function test_register_works_without_a_referral_code(): void
+    {
+        $this->register(['referral_code' => ' '])->assertCreated();
+        $this->assertDatabaseHas('users', ['email' => 'user@example.com', 'referral_code_id' => null]);
+    }
+
+    // Files are uploaded to the live server by hand: sign-up must not stop
+    // if they get there before the referral code migration has run.
+    public function test_register_without_a_code_works_before_the_referral_migration(): void
+    {
+        (require database_path('migrations/2026_12_15_000001_create_referral_codes.php'))->down();
+        $this->register()->assertCreated();
+    }
+
     public function test_register_refuses_terms_not_accepted(): void
     {
         $this->register(['terms_accepted' => false])

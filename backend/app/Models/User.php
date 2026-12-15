@@ -10,13 +10,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'is_admin'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'is_admin', 'referral_code_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -53,6 +54,26 @@ class User extends Authenticatable implements FilamentUser
     public function entitlement(): HasOne
     {
         return $this->hasOne(Entitlement::class)->latestOfMany();
+    }
+
+    /** The MR's code the user signed up with, if any. */
+    public function referralCode(): BelongsTo
+    {
+        return $this->belongsTo(ReferralCode::class);
+    }
+
+    /**
+     * Users who bought a [$period] (monthly, yearly) plan themselves, on
+     * Google Play or Razorpay, even if it has ended since. A plan given
+     * free by an admin is not a purchase.
+     */
+    public function scopeBought(Builder $query, string $period): void
+    {
+        $query
+            ->where(fn (Builder $q) => $q
+                ->whereHas('payments', fn (Builder $p) => $p->where('status', 'paid')->where('amount', '>', 0))
+                ->orWhereHas('entitlement', fn (Builder $e) => $e->where('source', 'google_play')))
+            ->whereHas('entitlement', fn (Builder $e) => $e->onPeriod($period));
     }
 
     /** Users on the free trial now, with no paid plan running. */

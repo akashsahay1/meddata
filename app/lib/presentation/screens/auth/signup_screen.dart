@@ -25,6 +25,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _password = TextEditingController();
+  final TextEditingController _referralCode = TextEditingController();
   bool _busy = false;
   bool _obscure = true;
   bool _agreed = false;
@@ -35,6 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _email.dispose();
     _phone.dispose();
     _password.dispose();
+    _referralCode.dispose();
     super.dispose();
   }
 
@@ -49,6 +51,7 @@ class _SignupScreenState extends State<SignupScreen> {
         phone: _phone.text.trim(),
         password: _password.text,
         termsAccepted: _agreed,
+        referralCode: _referralCode.text.trim(),
       ),
       Future<String?>.delayed(const Duration(milliseconds: 300), () => null),
     ]);
@@ -124,6 +127,12 @@ class _SignupScreenState extends State<SignupScreen> {
                     obscure: _obscure,
                     onToggle: () => setState(() => _obscure = !_obscure),
                     onSubmitted: (_) => _signup(),
+                  ),
+                  const SizedBox(height: 16),
+                  LabeledField(
+                    label: 'Referral code (optional)',
+                    hint: 'If someone gave you a code',
+                    controller: _referralCode,
                   ),
                   const SizedBox(height: 12),
                   _TermsTick(

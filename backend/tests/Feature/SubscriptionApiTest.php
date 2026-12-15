@@ -51,7 +51,8 @@ class SubscriptionApiTest extends TestCase
         $this->assertNotContains('premium_lifetime', $offered());
         $this->assertContains('premium_yearly', $offered());
         $this->assertNotContains('premium_lifetime', array_column(app(\App\Services\PlayCatalogService::class)->list(), 'product_id'));
-        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        // That migration itself, not "the last one": newer ones come after it.
+        (require database_path('migrations/2026_12_04_000002_stop_selling_lifetime_plan.php'))->down();
         $this->assertContains('premium_lifetime', $offered(), 'the migration is what turned it off');
     }
 

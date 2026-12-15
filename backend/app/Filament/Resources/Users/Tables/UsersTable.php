@@ -2,10 +2,14 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\ReferralCode;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -38,6 +42,10 @@ class UsersTable
                 TextColumn::make('email')
                     ->label('Email address')
                     ->searchable(),
+                TextColumn::make('referralCode.code')
+                    ->label('Referral code')
+                    ->placeholder('—')
+                    ->searchable(),
                 ...self::planColumns(),
                 IconColumn::make('is_admin')
                     ->boolean(),
@@ -54,6 +62,11 @@ class UsersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('referralCode')
+                    ->label('Referral code')
+                    ->relationship('referralCode', 'code')
+                    ->searchable()
+                    ->preload(),
                 self::planFilter(),
                 TernaryFilter::make('is_admin')
                     ->label('Admin'),
@@ -62,6 +75,27 @@ class UsersTable
                     ->nullable(),
             ])
             ->recordActions([
+                // For a user who forgot to type the code at sign-up.
+                Action::make('setReferralCode')
+                    ->label('Set referral code')
+                    ->icon('fas-tag')
+                    ->iconButton()
+                    ->tooltip('Set referral code')
+                    ->color('gray')
+                    ->modalHeading(fn (User $record): string => 'Referral code of '.$record->name)
+                    ->modalWidth('md')
+                    ->fillForm(fn (User $record): array => ['referral_code_id' => $record->referral_code_id])
+                    ->schema([
+                        Select::make('referral_code_id')
+                            ->label('Referral code')
+                            ->options(fn (): array => ReferralCode::orderBy('code')->pluck('code', 'id')->all())
+                            ->searchable()
+                            ->placeholder('No code'),
+                    ])
+                    ->action(function (array $data, User $record): void {
+                        $record->update(['referral_code_id' => $data['referral_code_id']]);
+                        Notification::make()->success()->title('Referral code saved')->send();
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([

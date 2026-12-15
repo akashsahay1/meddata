@@ -8,6 +8,7 @@ use App\Mail\PasswordResetMail;
 use App\Mail\WelcomeMail;
 use App\Models\ApiToken;
 use App\Models\AppSetting;
+use App\Models\ReferralCode;
 use App\Models\User;
 use App\Services\AccountDeletionService;
 use App\Services\EntitlementService;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -42,6 +44,9 @@ class AuthController extends Controller
         if (is_string($request->input('phone'))) {
             $request->merge(['phone' => self::normalisePhone($request->input('phone'))]);
         }
+        if (is_string($request->input('referral_code'))) {
+            $request->merge(['referral_code' => ReferralCode::normalise($request->input('referral_code')) ?: null]);
+        }
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -51,12 +56,15 @@ class AuthController extends Controller
             // The app refuses to sign up until "I agree" is ticked and then
             // sends true. Older app versions leave it out and still sign up.
             'terms_accepted' => ['sometimes', 'accepted'],
+            // Optional, but a code that is typed must be one we made and still on.
+            'referral_code' => ['bail', 'nullable', 'string', 'max:20', Rule::exists('referral_codes', 'code')->where('is_active', true)],
             'device_id' => ['nullable', 'string', 'max:255'],
             'platform' => ['nullable', 'string', 'max:32'],
         ], [
             'phone.required' => 'Enter your mobile number.',
             'phone.regex' => 'Enter a 10-digit mobile number.',
             'terms_accepted.accepted' => 'Please agree to the Terms of use.',
+            'referral_code' => 'This referral code is not right. Check it or leave it empty.',
         ]);
 
         // is_admin is intentionally NOT taken from input; new API users are never admins.
@@ -66,6 +74,11 @@ class AuthController extends Controller
         $user->phone = $data['phone'];
         $user->password = Hash::make($data['password']);
         $user->is_admin = false;
+        // Touched only when a code was typed, so sign-up without one works
+        // even if this file reaches the server before its migration has run.
+        if (isset($data['referral_code'])) {
+            $user->referral_code_id = ReferralCode::where('code', $data['referral_code'])->value('id');
+        }
         $user->save();
 
         $ent = $this->entitlements->ensureTrial($user, $data['device_id'] ?? null);
