@@ -63,7 +63,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav a:not(.btn) { color: var(--mist); text-decoration: none; font-weight: 600; font-size: .95rem; padding: 12px 0; }
 .nav a:not(.btn):hover { color: #fff; }
 .btn-sm { min-height: 44px; padding: 0 18px; font-size: .92rem; border-radius: 12px; }
-.get { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Two equal columns: every store button is as wide as the widest one. */
+.get { display: inline-grid; grid-template-columns: repeat(2, 1fr); gap: 10px; justify-self: start; }
+@media (max-width: 380px) { .get { display: grid; grid-template-columns: 1fr; justify-self: stretch; } }
 .store { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px 6px 12px; border-radius: 12px; background: #000; border: 1px solid #3A4B6E; color: #fff; text-decoration: none; font: 700 1.05rem/1.1 var(--display); }
 .store:hover { border-color: var(--teal); }
 .store svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
